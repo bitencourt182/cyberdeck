@@ -46,21 +46,37 @@ public class MainActivity extends Activity {
    if(favs().contains(f.name)&&(current==null||!current.name.equals(f.name))){status.setText("Já existe uma conexão com esse nome.");return;}
    SharedPreferences.Editor e=favs().edit();if(current!=null&&!current.name.equals(f.name))e.remove(current.name);
    if(current!=null&&!current.encode().equals(f.encode()))passwords.forget(current.name);
-   e.putString(f.name,f.encode()).apply();if(current!=null)dropUnusedPairing(current.host);hideKeyboard(name);home();
+   e.putString(f.name,f.encode()).apply();if(current!=null){dropUnusedPairing(current.host);if(!current.name.equals(f.name))sizes().edit().putInt(f.name,resolution(current.name)).remove(current.name).apply();}hideKeyboard(name);home();
   }catch(IllegalArgumentException e){status.setText(e.getMessage());}});
  }
  void choose(Favorites f,String notice){
   active=false;connecting=false;onHome=false;getWindow().getDecorView().setSystemUiVisibility(0);page();backButton();label(f.name,25,FG);label(f.user+"@"+f.host,14,MUTED);
   if(notice!=null)label(notice,15,ERROR);
   Button ssh=button("Terminal SSH"),desktop=button("Desktop · Streaming (beta)"),edit=button("Editar conexão"),remove=button("Excluir conexão");
-  layout.addView(ssh);layout.addView(desktop);layout.addView(edit);
+  Button size=button("Resolução: "+Resolution.label(resolution(f.name)));
+  layout.addView(ssh);layout.addView(desktop);layout.addView(size);layout.addView(edit);size.setOnClickListener(v->pickResolution(f));
   if(passwords.has(f.name)){Button forget=button("Esquecer senhas salvas");layout.addView(forget);forget.setOnClickListener(v->{passwords.forget(f.name);choose(f);});}
   if(streams.paired(f.host)){Button unpair=button("Esquecer pareamento do streaming");layout.addView(unpair);unpair.setOnClickListener(v->{streams.forget(f.host);choose(f);});}
   layout.addView(remove);
   ssh.setOnClickListener(v->credentials(f,false));desktop.setOnClickListener(v->streaming(f));edit.setOnClickListener(v->form(f));
-  remove.setOnClickListener(v->new AlertDialog.Builder(this).setMessage("Excluir “"+f.name+"” deste celular?").setPositiveButton("Excluir",(a,b)->{passwords.forget(f.name);favs().edit().remove(f.name).apply();dropUnusedPairing(f.host);home();}).setNegativeButton("Cancelar",null).show());
+  remove.setOnClickListener(v->new AlertDialog.Builder(this).setMessage("Excluir “"+f.name+"” deste celular?").setPositiveButton("Excluir",(a,b)->{passwords.forget(f.name);favs().edit().remove(f.name).apply();sizes().edit().remove(f.name).apply();dropUnusedPairing(f.host);home();}).setNegativeButton("Cancelar",null).show());
  }
  void choose(Favorites f){choose(f,null);}
+ SharedPreferences sizes(){return getSharedPreferences("resolution-v1",MODE_PRIVATE);}
+ int resolution(String name){int n=sizes().getInt(name,Resolution.DEFAULT);return Resolution.valid(n)?n:Resolution.DEFAULT;}
+ void setResolution(Favorites f,int side){sizes().edit().putInt(f.name,side).apply();choose(f);}
+ void pickResolution(Favorites f){
+  int now=resolution(f.name),n=Resolution.PRESETS.length,checked=n;String[] items=new String[n+1];
+  for(int i=0;i<n;i++){items[i]=Resolution.label(Resolution.PRESETS[i]);if(Resolution.PRESETS[i]==now)checked=i;}
+  items[n]=checked==n?Resolution.label(now):"Personalizada…";
+  new AlertDialog.Builder(this).setTitle("Resolução do desktop").setSingleChoiceItems(items,checked,(d,i)->{d.dismiss();if(i<n)setResolution(f,Resolution.PRESETS[i]);else customResolution(f);}).setNegativeButton("Cancelar",null).show();
+ }
+ void customResolution(Favorites f){
+  EditText side=new EditText(this);side.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);side.setSingleLine(true);side.setText(String.valueOf(resolution(f.name)));side.selectAll();
+  LinearLayout box=new LinearLayout(this);box.setPadding(dp(22),dp(4),dp(22),0);box.addView(side,new LinearLayout.LayoutParams(-1,-2));
+  AlertDialog d=new AlertDialog.Builder(this).setTitle("Tamanho do lado").setMessage("A tela é sempre quadrada. Use um número entre "+Resolution.MIN+" e "+Resolution.MAX+". Quanto maior, menores as letras.").setView(box).setPositiveButton("Usar",null).setNegativeButton("Cancelar",null).show();
+  d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{try{int n=Resolution.parse(side.getText().toString());d.dismiss();setResolution(f,n);}catch(IllegalArgumentException e){side.setError(e.getMessage());}});
+ }
  void dropUnusedPairing(String host){
   for(Object saved:favs().getAll().values())try{if(Favorites.decode((String)saved).host.equalsIgnoreCase(host))return;}catch(RuntimeException ignored){}
   streams.forget(host);
@@ -148,7 +164,7 @@ public class MainActivity extends Activity {
  }
  StreamHost.Launch openStream(Favorites f,int token)throws Exception{
   runOnUiThread(()->{if(token==generation)status.setText("Abrindo a tela da VM…");});
-  return connectHost(f,streams.pin(f.host),token).open(StreamView.SIZE,StreamView.SIZE,StreamView.FPS,StreamNative.launchQuery());
+  return connectHost(f,streams.pin(f.host),token).open(resolution(f.name),resolution(f.name),StreamView.FPS,StreamNative.launchQuery());
  }
  private StreamHost connectHost(Favorites f,java.security.cert.X509Certificate pin,int token)throws Exception{
   StreamHost h=new StreamHost(f.host,StreamHost.HTTP,StreamHost.HTTPS,streams.identity(),pin);

@@ -1,0 +1,15 @@
+#!/bin/bash
+# Square size for the virtual desktop. Usage: pocketlink-resolution [SIDE]
+# Sunshine runs it before each launch with SUNSHINE_CLIENT_WIDTH/HEIGHT; needs DISPLAY and XAUTHORITY.
+set -euo pipefail
+n=${1:-${SUNSHINE_CLIENT_WIDTH:-}}
+[[ -n ${1:-} ]] || [[ $n == "${SUNSHINE_CLIENT_HEIGHT:-}" ]] || { echo 'Só resoluções quadradas; mantendo a atual.'; exit 0; }
+[[ $n =~ ^[1-9][0-9]{2,3}$ ]] && ((n >= 480 && n <= 2160 && n % 8 == 0)) || { echo 'Resolução fora do limite.' >&2; exit 1; }
+o=$(xrandr | awk '/ connected/{print $1; exit}'); m=${n}x$n
+# Xvfb always advertises 1280x1024 at first; Sunshine trusts RandR, so set a matching mode.
+if ! xrandr | grep -qE "^ +$m "; then
+  xrandr --newmode "$m" $((n * n * 60 / 1000000 + 1)) "$n" $((n + 1)) $((n + 2)) $((n + 3)) "$n" $((n + 1)) $((n + 2)) $((n + 3)) 2>/dev/null || :
+  xrandr --addmode "$o" "$m"
+fi
+xrandr --output "$o" --mode "$m"
+xrandr | grep -q "current $n x $n,"

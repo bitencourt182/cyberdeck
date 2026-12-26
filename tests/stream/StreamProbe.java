@@ -23,7 +23,7 @@ public class StreamProbe {
   if(a.length==0||!Arrays.asList("pair","info","stream","quit").contains(a[0]))throw new Usage("comando: pair | info | stream | quit");
   Map<String,String> o=new HashMap<>();List<String> actions=new ArrayList<>();
   for(int i=1;i<a.length;i+=2){if(i+1==a.length||!a[i].startsWith("--"))throw new Usage(a[i]);if(a[i].equals("--do"))actions.add(a[i+1]);else o.put(a[i].substring(2),a[i+1]);}
-  for(String k:o.keySet())if(!Arrays.asList("host","state","device","approver","ssh-user","ssh-port","ssh-pin","seconds","out").contains(k))throw new Usage("--"+k);
+  for(String k:o.keySet())if(!Arrays.asList("host","state","device","approver","ssh-user","ssh-port","ssh-pin","seconds","out","size").contains(k))throw new Usage("--"+k);
   for(String t:actions)act(null,null,t); // validate before touching the network
   String host=need(o,"host");Path state=Paths.get(need(o,"state"));
   if(!Files.isDirectory(state))Files.createDirectories(state,PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")));
@@ -45,8 +45,8 @@ public class StreamProbe {
  }
  static int stream(StreamHost client,Map<String,String> o,List<String> actions)throws Exception{
   int seconds=Integer.parseInt(o.getOrDefault("seconds","10"));Path out=Paths.get(need(o,"out"));
-  long begin=System.nanoTime();
-  StreamHost.Launch launch=client.open(1080,1080,30,StreamNative.launchQuery());
+  int side=Resolution.parse(o.getOrDefault("size","1080"));long begin=System.nanoTime();
+  StreamHost.Launch launch=client.open(side,side,30,StreamNative.launchQuery());
   long[] n=new long[4];int[] size=new int[3];CountDownLatch first=new CountDownLatch(1),over=new CountDownLatch(1);StreamException[] reason=new StreamException[1];
   try(OutputStream file=new BufferedOutputStream(Files.newOutputStream(out))){
    StreamSession session=new StreamSession(new StreamSession.Video(){

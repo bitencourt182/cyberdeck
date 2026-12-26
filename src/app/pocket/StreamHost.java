@@ -49,7 +49,7 @@ final class StreamHost {
   i.running=need(root,"state").endsWith("_SERVER_BUSY")?number(root,"currentgame"):0;
   String codecs=text(root,"ServerCodecModeSupport");i.codecs=codecs==null?0:number(root,"ServerCodecModeSupport");return i;
  }
- /** Opens the Desktop app, resuming it when it is already running and ending any other app first. */
+ /** Always launches afresh: Sunshine applies the requested size on launch, not on resume. The Desktop app owns no process, so ending it closes no window. */
  Launch open(int width,int height,int fps,String coreQuery)throws StreamException{
   Info i=info();
   if(!i.paired)throw new StreamException(StreamException.Kind.PAIRING,"O servidor não reconhece este celular.",null,true);
@@ -61,15 +61,14 @@ final class StreamHost {
    byte[] key=new byte[16],iv=new byte[16];SecureRandom random=new SecureRandom();random.nextBytes(key);int id=random.nextInt();ByteBuffer.wrap(iv).putInt(id);
    String query="appid="+app+"&mode="+width+"x"+height+"x"+fps+"&additionalStates=1&sops=0&rikey="+hex(key)+"&rikeyid="+id
     +"&localAudioPlayMode=1&surroundAudioInfo=196610&remoteControllersBitmap=0&gcmap=0&gcpersist=0"+coreQuery;
-   if(i.running==app)try{return launch("resume",query,i,key,iv,width,height,fps);}catch(Status e){if(capture(e))throw refused(e);}
    if(i.running!=0)call(true,"/cancel","",LAUNCH_MS,null);
-   return launch("launch",query,i,key,iv,width,height,fps);
+   return launch(query,i,key,iv,width,height,fps);
   }catch(Status e){throw refused(e);}
  }
  /** Ends the running app on the host. */
  void quit()throws StreamException{try{call(true,"/cancel","",LAUNCH_MS,null);}catch(Status e){throw refused(e);}}
- private Launch launch(String verb,String query,Info i,byte[] key,byte[] iv,int w,int h,int fps)throws StreamException,Status{
-  Element r=call(true,"/"+verb,query,LAUNCH_MS,null);String ok=text(r,verb.equals("launch")?"gamesession":"resume");
+ private Launch launch(String query,Info i,byte[] key,byte[] iv,int w,int h,int fps)throws StreamException,Status{
+  Element r=call(true,"/launch",query,LAUNCH_MS,null);String ok=text(r,"gamesession");
   if(ok==null||ok.equals("0"))throw new Status(500,"");
   return new Launch(host,i,text(r,"sessionUrl0"),key,iv,w,h,fps);
  }

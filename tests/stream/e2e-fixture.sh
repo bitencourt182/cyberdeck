@@ -13,7 +13,7 @@ mount -t overlay overlay -o "lowerdir=$FIXTURE/root/usr/bin:/usr/bin" /usr/bin
 [[ -d /usr/share/X11/xkb ]]
 x() { LD_LIBRARY_PATH="$FIXTURE/root/usr/lib/x86_64-linux-gnu" "$@"; }
 export DISPLAY=:7 LC_ALL=C.UTF-8
-x Xvfb :7 -screen 0 1080x1080x24 -noreset -nolisten tcp -fp built-ins >"$d/xvfb.log" 2>&1 &
+x Xvfb :7 -screen 0 2160x2160x24 -noreset -nolisten tcp -fp built-ins >"$d/xvfb.log" 2>&1 &
 for i in {1..50}; do x xsetroot -solid '#205080' 2>/dev/null && break; sleep .1; done
 PATH="$FIXTURE/root/usr/bin:$PATH"; [[ ${NO_ALIASES:-} ]] && x setxkbmap -layout br || (export LD_LIBRARY_PATH="$FIXTURE/root/usr/lib/x86_64-linux-gnu"; sh "$root/tools/guest-abnt2.sh")
 x xsetroot -cursor_name left_ptr
@@ -35,7 +35,10 @@ av1_mode = 1
 min_log_level = 1
 credentials_file = $d/home/creds.json
 file_state = $d/home/state.json
+file_apps = $d/apps.json
 C
+printf '{"env":{},"apps":[{"name":"Desktop","prep-cmd":[{"do":"%s","undo":""}]}]}' "$root/tools/guest/pocketlink-resolution" >"$d/apps.json"
+x "$root/tools/guest/pocketlink-resolution" 1080
 (L="$FIXTURE/root/usr/lib/x86_64-linux-gnu"; export LD_LIBRARY_PATH="$L:$L/pulseaudio" HOME="$d/home" XDG_CONFIG_HOME="$d/home/c" XDG_RUNTIME_DIR="$d/run" DBUS_SYSTEM_BUS_ADDRESS="unix:path=$d/no" DBUS_SESSION_BUS_ADDRESS="unix:path=$d/no"
  cd "$FIXTURE/sun/squashfs-root"; ./usr/bin/sunshine "$d/sunshine.conf" --creds fixture fixture-only >"$d/creds.log" 2>&1 </dev/null || :
  exec ./usr/bin/sunshine "$d/sunshine.conf" >"$d/sunshine.log" 2>&1 </dev/null) &
@@ -64,5 +67,5 @@ else p pair --host 127.0.0.1 --state "$d/state" --approver "$d/approve"; fi
 p info --host 127.0.0.1 --state "$d/state"
 p stream --host 127.0.0.1 --state "$d/state" --seconds "${SECONDS_TO_STREAM:-5}" --out "$d/first.h264" "$@"
 if [[ ${KILL_SERVER:-} ]]; then (sleep 4; pkill -9 sunshine) & p stream --host 127.0.0.1 --state "$d/state" --seconds 60 --out "$d/killed.h264" || :; p info --host 127.0.0.1 --state "$d/state" || :; exit 0; fi
-p stream --host 127.0.0.1 --state "$d/state" --seconds 2 --out "$d/resumed.h264"
+for n in 720 1440 2160 904 1080; do p stream --host 127.0.0.1 --state "$d/state" --seconds 3 --size $n --out "$d/size-$n.h264"; done
 p quit --host 127.0.0.1 --state "$d/state"; p info --host 127.0.0.1 --state "$d/state"

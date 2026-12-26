@@ -7,7 +7,7 @@ class StreamUi(unittest.TestCase):
  def setUp(self): self.main=(S/'MainActivity.java').read_text()
  def test_version_and_network_policy(self):
   m=ET.parse(P/'AndroidManifest.xml').getroot()
-  self.assertEqual((m.get(A+'versionCode'),m.get(A+'versionName'),m.get('package')),('17','0.17','app.pocket'))
+  self.assertEqual((m.get(A+'versionCode'),m.get(A+'versionName'),m.get('package')),('18','0.18','app.pocket'))
   app=m.find('application')
   self.assertEqual(app.get(A+'usesCleartextTraffic'),'false'); self.assertEqual(app.get(A+'allowBackup'),'false')
  def test_favorite_offers_terminal_and_streaming_only(self):

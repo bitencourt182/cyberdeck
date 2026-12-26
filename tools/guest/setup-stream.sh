@@ -10,21 +10,17 @@ install -d -o usuario -g usuario -m 700 "$C" "$H/.local/bin"
 
 cat > "$H/.local/bin/pocketlink-desktop" <<'E'
 #!/bin/bash
-# Headless 1080x1080 X display plus i3. Run by pocketlink-desktop.service.
+# Headless square X display (1080 at boot, up to 2160) plus i3. Run by pocketlink-desktop.service.
 set -euo pipefail
 umask 077
 export DISPLAY=:1 XAUTHORITY="$HOME/.Xauthority"
 rm -f -- "$XAUTHORITY"; : > "$XAUTHORITY"
 python -c 'import secrets; print("add :1 MIT-MAGIC-COOKIE-1 " + secrets.token_hex(16))' | xauth -q -f "$XAUTHORITY"
-"$HOME/.local/opt/sunshine-ct129/xvfb/usr/bin/Xvfb" :1 -screen 0 1080x1080x24 -noreset -nolisten tcp -auth "$XAUTHORITY" &
+"$HOME/.local/opt/sunshine-ct129/xvfb/usr/bin/Xvfb" :1 -screen 0 2160x2160x24 -noreset -nolisten tcp -auth "$XAUTHORITY" &
 x=$!
 trap 'kill "$x" 2>/dev/null || :' EXIT
 for i in {1..50}; do xdpyinfo >/dev/null 2>&1 && break; kill -0 "$x"; sleep .1; done
-# Xvfb 26.1 advertises a 1280x1024 RandR output whatever -screen says; Sunshine trusts RandR.
-o=$(xrandr | awk '/ connected/{print $1; exit}')
-xrandr --newmode 1080x1080 69.12 1080 1081 1082 1083 1080 1081 1082 1083
-xrandr --addmode "$o" 1080x1080
-xrandr --output "$o" --mode 1080x1080
+"$HOME/.local/bin/pocketlink-resolution" 1080
 "$HOME/.local/bin/pocketlink-abnt2"
 dbus-run-session -- i3
 E
@@ -47,7 +43,7 @@ av1_mode = 1
 min_log_level = info
 file_apps = /home/usuario/.config/pocketlink-stream/apps.json
 E
-echo '{"env":{},"apps":[{"name":"Desktop"}]}' > "$C/apps.json"
+echo '{"env":{},"apps":[{"name":"Desktop","prep-cmd":[{"do":"/home/usuario/.local/bin/pocketlink-resolution","undo":""}]}]}' > "$C/apps.json"
 chmod 755 "$H/.local/bin/pocketlink-desktop"; chmod 600 "$C"/*
 chown usuario:usuario "$H/.local/bin/pocketlink-desktop" "$C"/*
 

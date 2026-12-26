@@ -46,12 +46,12 @@ public class StreamPairCheck {
    check(s.requests.stream().noneMatch(r->r.contains("pin=")||r.contains("="+seen[0]+"&")),"PIN na rede");
    StreamHost paired=host(s,client,pin);check(paired.info().paired,"não pareado");
 
-   // launch, resume, cancel
+   // launch; whatever runs is ended first, so the new size always applies
    StreamHost.Launch l=open(paired);check(l.sessionUrl.equals("rtspenc://127.0.0.1:48010")&&l.appVersion.equals("7.1.431.-1")&&l.codecs==1&&l.key.length==16&&l.iv.length==16,"launch");
    String req=s.requests.get(s.requests.size()-1);check(req.contains("/launch?")&&req.contains("appid=881448767")&&req.contains("mode=1080x1080x30")&&req.contains("rikey="+FakeGameStream.hex(l.key))&&req.contains("rikeyid="+java.nio.ByteBuffer.wrap(l.iv).getInt())&&req.contains("&corever=1"),req);
-   StreamHost.Launch l2=open(paired);check(s.requests.get(s.requests.size()-1).contains("/resume?")&&!Arrays.equals(l.key,l2.key),"resume");
+   int m=s.requests.size();StreamHost.Launch l2=paired.open(720,720,30,"");String again=String.join("\n",s.requests.subList(m,s.requests.size()));
+   check(again.indexOf("/cancel?")>0&&again.indexOf("mode=720x720x30")>again.indexOf("/cancel?")&&!again.contains("/resume?")&&!Arrays.equals(l.key,l2.key)&&l2.width==720,again);
    s.running=7;int n=s.requests.size();open(paired);String tail=String.join("\n",s.requests.subList(n,s.requests.size()));check(tail.indexOf("/cancel?")>0&&tail.indexOf("/launch?")>tail.indexOf("/cancel?")&&!tail.contains("/resume?"),tail);
-   s.resumeError="<root status_code=\"503\" status_message=\"No running app to resume\"><resume>0</resume></root>";open(paired);check(s.requests.get(s.requests.size()-1).contains("/launch?"),"resume perdido");s.resumeError=null;
    s.running=0;s.launchError="<root status_code=\"503\" status_message=\"Failed to initialize video capture/encoding. Is a display connected and turned on?\"><gamesession>0</gamesession></root>";fails(StreamException.Kind.CAPTURE,()->open(paired));s.launchError=null;
    String apps=s.apps;s.apps="<App><AppTitle>Steam</AppTitle><ID>3</ID></App>";fails(StreamException.Kind.HOST,()->open(paired));s.apps=apps;
 

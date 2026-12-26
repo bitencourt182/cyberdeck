@@ -6,15 +6,15 @@ import android.widget.*;
 
 /** Square remote screen above the notebook deck. Create and close on the main thread. */
 final class StreamView extends LinearLayout implements SurfaceHolder.Callback {
- static final int SIZE=1080,FPS=30;
+ static final int FPS=30;
  interface Listener {void ended(StreamException reason);}
  private final StreamHost.Launch launch;private final Listener listener;
  private final FrameLayout viewport;private final SurfaceView screen;private final TextView status;private final NotebookDeck deck;
  private H264Decoder decoder;private StreamSession session;
- private int imageWidth=SIZE,imageHeight=SIZE;private boolean showing,closed;
+ private int imageWidth,imageHeight;private boolean showing,closed;
 
  StreamView(Activity a,StreamHost.Launch launch,Listener listener){
-  super(a);this.launch=launch;this.listener=listener;setOrientation(VERTICAL);setBackgroundColor(MainActivity.BG);setKeepScreenOn(true);
+  super(a);this.launch=launch;imageWidth=launch.width;imageHeight=launch.height;this.listener=listener;setOrientation(VERTICAL);setBackgroundColor(MainActivity.BG);setKeepScreenOn(true);
   viewport=new FrameLayout(a);addView(viewport,new LayoutParams(-1,0));
   screen=new SurfaceView(a);screen.setContentDescription("Tela da VM");screen.getHolder().addCallback(this);
   viewport.addView(screen,new FrameLayout.LayoutParams(0,0,Gravity.CENTER));

@@ -5,7 +5,7 @@ import java.util.concurrent.locks.ReentrantLock;
 
 /** One stream: starts the core, routes video to a sink and input to the host, and reports a single ending. */
 final class StreamSession implements StreamNative.Listener {
- static final int KBPS=7000,NO_DECODER=-9001;
+ static final int NO_DECODER=-9001;
  interface Video {
   /** Returns 0, or NO_DECODER. */
   int setup(int width,int height,int fps);
@@ -31,7 +31,7 @@ final class StreamSession implements StreamNative.Listener {
   try{
    if(closed)return;
    owner=this;
-   int r=StreamNative.start(this,l.host,l.appVersion,l.gfeVersion,l.sessionUrl,l.codecs,l.width,l.height,l.fps,KBPS,l.key,l.iv);
+   int r=StreamNative.start(this,l.host,l.appVersion,l.gfeVersion,l.sessionUrl,l.codecs,l.width,l.height,l.fps,Resolution.kbps(l.width,l.height),l.key,l.iv);
    if(r!=0){owner=null;end(stage(0,r));}
   }finally{CORE.unlock();}
  }
