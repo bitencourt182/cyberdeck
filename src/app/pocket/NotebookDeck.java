@@ -3,15 +3,14 @@ package app.pocket;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.*;
-import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.view.*;
 import android.widget.*;
 
-/** Base of a notebook opened flat: hinge, keyboard, then a centred touchpad. Nothing covers the framebuffer. */
+/** Cyberdeck base, opened flat like a notebook: hinge, keyboard, then a centred touchpad. Nothing covers the framebuffer. */
 final class NotebookDeck extends LinearLayout {
- interface Input {void move(float dx,float dy);void click(int button);void keys(int[] symbols,boolean ctrl,boolean shift,boolean superKey);}
- private static final int KEY=0,PAD=1;
+ interface Input {void move(float dx,float dy);void click(int button);void scroll(int clicks);void keys(int[] symbols,boolean ctrl,boolean shift,boolean superKey);}
+ private static final int KEY=0,PAD=1,MOD=2,HOT=3,GO=4;
  private static final int HOME=0xff50,END=0xff57;
  final Input input;
  final LinearLayout keyboard,palm;
@@ -19,11 +18,11 @@ final class NotebookDeck extends LinearLayout {
  int layer=CompactAbnt.LETTERS;
  boolean shift,ctrl,superKey;
  NotebookDeck(Context c,Input input){
-  super(c);this.input=input;setOrientation(VERTICAL);setBackgroundColor(0xff121316);
-  addView(new Hinge(c),new LayoutParams(-1,dp(18)));
-  keyboard=new LinearLayout(c);keyboard.setOrientation(VERTICAL);keyboard.setPadding(dp(2),dp(2),dp(2),dp(2));keyboard.setBackground(face(0xff060708,0xff24262b,6));
+  super(c);this.input=input;setOrientation(VERTICAL);setBackgroundColor(0xff131518);
+  addView(new Hinge(c),new LayoutParams(-1,dp(22)));
+  keyboard=new LinearLayout(c);keyboard.setOrientation(VERTICAL);keyboard.setPadding(dp(2),dp(2),dp(2),dp(2));keyboard.setBackground(plate(0xff050607,0xff050607,0xff2b2f36,8));
   LayoutParams well=new LayoutParams(-1,0);well.setMargins(dp(3),dp(3),dp(3),0);addView(keyboard,well);
-  palm=new LinearLayout(c);palm.setGravity(Gravity.CENTER_HORIZONTAL);palm.setWeightSum(1);palm.setPadding(0,dp(8),0,dp(10));addView(palm,new LayoutParams(-1,0,1));
+  palm=new LinearLayout(c);palm.setBackground(new Chassis(getResources().getDisplayMetrics().density,true));palm.setGravity(Gravity.CENTER_HORIZONTAL);palm.setWeightSum(1);palm.setPadding(0,dp(8),0,dp(10));addView(palm,new LayoutParams(-1,0,1));
   drawKeyboard();drawPad();
  }
  /** Keys stay close to square: rows are capped and the palm rest takes the remaining height. */
@@ -38,12 +37,30 @@ final class NotebookDeck extends LinearLayout {
   palm.addView(side,new LayoutParams(0,-1,.78f));
   LinearLayout clicks=new LinearLayout(getContext());side.addView(clicks,new LayoutParams(-1,dp(44)));
   keycap(clicks,"","Clique esquerdo",1,false,PAD,()->input.click(1));
-  keycap(clicks,"•••","Clique do meio",.6f,false,PAD,()->input.click(2)).setTextColor(0xff6d9ede);
+  Wheel wheel=new Wheel(getContext());wheel.setBackground(plate(0xff08090a,0xff08090a,0xff3b4048,5));
+  LayoutParams middle=new LayoutParams(0,-1,.8f);middle.setMargins(dp(1),dp(1),dp(1),dp(1));clicks.addView(wheel,middle);scroller(wheel);
   keycap(clicks,"","Clique direito",1,false,PAD,()->input.click(4));
-  View pad=new View(getContext());pad.setContentDescription("Touchpad. Toque para clique esquerdo.");
-  pad.setBackground(face(0xff191b1f,0xff34373e,8));
+  View pad=new Pad(getContext());pad.setContentDescription("Touchpad. Toque para clique esquerdo.");
+  pad.setBackground(plate(0xff1b1e23,0xff15171b,0xff3b4048,14));
   LayoutParams space=new LayoutParams(-1,0,1);space.setMargins(dp(1),dp(3),dp(1),dp(1));side.addView(pad,space);
   pointer(pad);
+ }
+ /** Drag moves the page with the finger, one wheel click per step; the drag may leave the wheel. A tap is still a middle click. */
+ void scroller(Wheel wheel){
+  wheel.setContentDescription("Rolagem. Deslize para cima ou para baixo. Toque para clique do meio.");
+  wheel.setOnClickListener(v->{v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);input.click(2);});
+  wheel.setOnTouchListener(new OnTouchListener(){
+   float y,rest,distance;boolean active;final float step=dp(18);
+   public boolean onTouch(View v,MotionEvent e){switch(e.getActionMasked()){
+    case MotionEvent.ACTION_DOWN:y=e.getY();rest=distance=0;active=true;break;
+    case MotionEvent.ACTION_POINTER_DOWN:case MotionEvent.ACTION_CANCEL:active=false;break;
+    case MotionEvent.ACTION_MOVE:if(active){
+     float dy=e.getY()-y;y=e.getY();distance+=Math.abs(dy);rest+=dy;wheel.turn(dy);int clicks=(int)(rest/step);
+     if(clicks!=0){rest-=clicks*step;v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);input.scroll(clicks);}
+    }break;
+    case MotionEvent.ACTION_UP:if(active&&distance<=ViewConfiguration.get(getContext()).getScaledTouchSlop())v.performClick();active=false;break;
+   }return true;}
+  });
  }
  void pointer(View target){
   target.setOnClickListener(v->{v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);input.click(1);});
@@ -57,29 +74,27 @@ final class NotebookDeck extends LinearLayout {
    }return true;}
   });
  }
- GradientDrawable face(int fill,int edge,int radius){
-  GradientDrawable shape=new GradientDrawable();shape.setColor(fill);shape.setCornerRadius(dp(radius));shape.setStroke(dp(1),edge);return shape;
- }
+ Plate plate(int top,int bottom,int edge,int cut){return new Plate(getResources().getDisplayMetrics().density,top,bottom,edge,cut);}
  void drawKeyboard(){
   keyboard.removeAllViews();
   LinearLayout top=row(keyboard,.72f);
   int[] nav={AbntKeyboard.ESC,AbntKeyboard.TAB,HOME,END,AbntKeyboard.LEFT,AbntKeyboard.UP,AbntKeyboard.DOWN,AbntKeyboard.RIGHT,AbntKeyboard.DEL};
-  for(int k:nav)keycap(top,k==HOME?"Home":k==END?"End":CompactAbnt.label(k),null,1,false,KEY,()->send(k));
+  for(int k:nav)keycap(top,k==HOME?"Home":k==END?"End":CompactAbnt.label(k),null,1,false,k==AbntKeyboard.ESC?HOT:MOD,()->send(k));
   int[][] rows=CompactAbnt.rows(layer,shift);
   for(int r=0;r<rows.length;r++){
    LinearLayout keys=row(keyboard,1);
-   if(r==2)keycap(keys,layer==CompactAbnt.NUMBERS?"#+=":"⇧",layer==CompactAbnt.NUMBERS?"Mais símbolos":"Shift",1.45f,shift,KEY,()->{shift=!shift;drawKeyboard();});
+   if(r==2)keycap(keys,layer==CompactAbnt.NUMBERS?"#+=":"⇧",layer==CompactAbnt.NUMBERS?"Mais símbolos":"Shift",1.45f,shift,MOD,()->{shift=!shift;drawKeyboard();});
    for(int c:rows[r])keycap(keys,CompactAbnt.label(c),null,1,false,KEY,()->send(c));
-   if(r==2)keycap(keys,"⌫","Backspace",1.45f,false,KEY,()->send(AbntKeyboard.BACK));
+   if(r==2)keycap(keys,"⌫","Backspace",1.45f,false,MOD,()->send(AbntKeyboard.BACK));
   }
   LinearLayout bottom=row(keyboard,1);
-  keycap(bottom,layer==CompactAbnt.NUMBERS?"ABC":"123","Alternar números e símbolos",1.1f,layer==CompactAbnt.NUMBERS,KEY,()->switchLayer(CompactAbnt.NUMBERS));
-  keycap(bottom,layer==CompactAbnt.ACCENTS?"ABC":"´~","Alternar acentos",1.1f,layer==CompactAbnt.ACCENTS,KEY,()->switchLayer(CompactAbnt.ACCENTS));
-  keycap(bottom,"Ctrl","Control",1.1f,ctrl,KEY,()->{ctrl=!ctrl;drawKeyboard();});
-  Button win=keycap(bottom,"Super","Super. Toque e depois pressione a tecla do atalho. Segure para enviar Super sozinha.",1.35f,superKey,KEY,()->{superKey=!superKey;drawKeyboard();});
+  keycap(bottom,layer==CompactAbnt.NUMBERS?"ABC":"123","Alternar números e símbolos",1.1f,layer==CompactAbnt.NUMBERS,MOD,()->switchLayer(CompactAbnt.NUMBERS));
+  keycap(bottom,layer==CompactAbnt.ACCENTS?"ABC":"´~","Alternar acentos",1.1f,layer==CompactAbnt.ACCENTS,MOD,()->switchLayer(CompactAbnt.ACCENTS));
+  keycap(bottom,"Ctrl","Control",1.1f,ctrl,MOD,()->{ctrl=!ctrl;drawKeyboard();});
+  Button win=keycap(bottom,"Super","Super. Toque e depois pressione a tecla do atalho. Segure para enviar Super sozinha.",1.35f,superKey,MOD,()->{superKey=!superKey;drawKeyboard();});
   win.setOnLongClickListener(v->{v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);superKey=false;compose.clear();send(0xffeb);drawKeyboard();return true;});
   keycap(bottom,"","Espaço",3.1f,false,KEY,()->send(' '));
-  keycap(bottom,"Enter",null,1.6f,false,KEY,()->send(AbntKeyboard.ENTER));
+  keycap(bottom,"Enter",null,1.6f,false,GO,()->send(AbntKeyboard.ENTER));
  }
  void switchLayer(int next){layer=layer==next?CompactAbnt.LETTERS:next;shift=false;compose.clear();drawKeyboard();}
  void send(int symbol){
@@ -96,28 +111,63 @@ final class NotebookDeck extends LinearLayout {
  LinearLayout row(LinearLayout parent,float weight){LinearLayout r=new LinearLayout(getContext());r.setBaselineAligned(false);parent.addView(r,new LayoutParams(-1,0,weight));return r;}
  Button keycap(LinearLayout row,String label,String description,float weight,boolean on,int kind,Runnable action){
   Button b=new Button(getContext());b.setText(label);if(description!=null)b.setContentDescription(description);
-  b.setAllCaps(false);b.setStateListAnimator(null);b.setMaxLines(1);b.setTypeface(Typeface.MONOSPACE);b.setGravity(Gravity.CENTER);
+  b.setAllCaps(false);b.setStateListAnimator(null);b.setMaxLines(1);b.setGravity(Gravity.CENTER);b.setIncludeFontPadding(false);
+  if(android.os.Build.VERSION.SDK_INT>=28)b.setFallbackLineSpacing(false); // arrows come from a taller system font
   // Legends are sized in dp: a large system font must not clip inside a fixed key.
-  b.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP,label.length()>3?11:label.length()>1?12:16);
+  b.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP,label.length()>3?12:label.length()>1?13:17);
   b.setPadding(0,0,0,0);b.setMinimumWidth(0);b.setMinWidth(0);b.setMinimumHeight(0);b.setMinHeight(0);
-  b.setTextColor(on?0xffb9d7ff:0xfff0f3fa);b.setShadowLayer(dp(2),0,0,0x809ac4ff);
-  GradientDrawable cap=face(0,on?0xff6d9ede:0xff363940,4);cap.setOrientation(GradientDrawable.Orientation.TOP_BOTTOM);
-  cap.setColors(on?new int[]{0xff26374b,0xff1b2838}:new int[]{0xff22252a,0xff17191c});
+  // Two-tone caps: letters, darker blue modifiers, one amber Esc and one blue Enter.
+  int ink=on||kind==HOT||kind==GO?0xff0a0c10:kind==MOD?0xffa9c8ff:0xfff0f3fa;
+  b.setTextColor(ink);if(ink!=0xff0a0c10)b.setShadowLayer(dp(2),0,0,0x809ac4ff);
+  Plate cap=on?plate(0xffa9c8ff,0xff7fabf5,0xffd4e4ff,4):kind==HOT?plate(0xffffbe45,0xffe79a0c,0xffffd27d,4):kind==GO?plate(0xff5b9aff,0xff3b82f6,0xff8dbaff,4)
+   :kind==MOD?plate(0xff17212f,0xff101823,0xff2d3e57,4):plate(0xff25282e,0xff181a1e,0xff3b4048,4);
   b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x60ffffff),cap,null));
   LayoutParams lp=new LayoutParams(0,-1,weight);lp.setMargins(dp(1),dp(1),dp(1),dp(1));row.addView(b,lp);
   b.setOnClickListener(v->{v.performHapticFeedback(kind==PAD?HapticFeedbackConstants.VIRTUAL_KEY:HapticFeedbackConstants.KEYBOARD_TAP);action.run();});return b;
  }
- /** Lid edge and two barrels seen from above, as on a laptop lying open at 180 degrees. */
- private static final class Hinge extends View {
+ /** Ribbed scroll wheel; the ribs follow the finger. */
+ private static final class Wheel extends View {
+  private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);private float offset;
+  Wheel(Context c){super(c);}
+  void turn(float dy){offset+=dy;invalidate();}
+  @Override protected void onDraw(Canvas c){
+   float d=getResources().getDisplayMetrics().density,gap=7*d,h=getHeight(),w=getWidth(),first=((offset%gap)+gap)%gap;
+   paint.setStrokeWidth(2*d);paint.setStrokeCap(Paint.Cap.ROUND);
+   for(float y=first;y<h;y+=gap){
+    if(y<5*d||y>h-5*d)continue;
+    float edge=1-Math.abs(2*y/h-1);paint.setColor(0xff6d9ede);paint.setAlpha((int)(60+195*edge));
+    c.drawLine(w*.3f,y,w*.7f,y,paint);
+   }
+  }
+ }
+ /** Touchpad with corner marks, so its reach is visible on a dark case. */
+ private static final class Pad extends View {
   private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+  Pad(Context c){super(c);}
+  @Override protected void onDraw(Canvas c){
+   float d=getResources().getDisplayMetrics().density,w=getWidth(),h=getHeight(),m=16*d,l=9*d,x=w/2,y=h/2;
+   paint.setStrokeWidth(1.5f*d);paint.setColor(0xff4a515c);
+   c.drawLine(w-m-l,m,w-m,m,paint);c.drawLine(w-m,m,w-m,m+l,paint);
+   c.drawLine(m,h-m,m+l,h-m,paint);c.drawLine(m,h-m-l,m,h-m,paint);
+   c.drawLine(x-l/2,y,x+l/2,y,paint);c.drawLine(x,y-l/2,x,y+l/2,paint);
+  }
+ }
+ /** Spine between the halves: two barrels, with the nameplate and warning stripes between them. */
+ private static final class Hinge extends View {
+  private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);private final Path stripe=new Path();
   Hinge(Context c){super(c);setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);}
   @Override protected void onDraw(Canvas c){
-   float w=getWidth(),h=getHeight(),d=getResources().getDisplayMetrics().density;
-   paint.setShader(null);paint.setColor(0xff1b1d21);c.drawRect(0,0,w,h*.3f,paint);
-   paint.setColor(0xff000000);c.drawRect(0,h*.3f,w,h*.86f,paint);
-   paint.setColor(0xff34373e);c.drawRect(0,h*.86f,w,h*.86f+d,paint);
-   paint.setShader(new LinearGradient(0,h*.2f,0,h*.95f,new int[]{0xff17181b,0xff565b64,0xff1d1f23},new float[]{0,.4f,1},Shader.TileMode.CLAMP));
-   for(float x:new float[]{w*.1f,w*.68f})c.drawRoundRect(x,h*.2f,x+w*.22f,h*.95f,3*d,3*d,paint);
+   float w=getWidth(),h=getHeight(),d=getResources().getDisplayMetrics().density,top=h*.16f,low=h*.9f;
+   paint.setColor(0xff000000);c.drawRect(0,0,w,h,paint);
+   paint.setColor(0xff3b4048);c.drawRect(0,h-d,w,h,paint);
+   paint.setShader(new LinearGradient(0,top,0,low,new int[]{0xff17181b,0xff5a606a,0xff1d1f23},new float[]{0,.4f,1},Shader.TileMode.CLAMP));
+   for(float x:new float[]{w*.05f,w*.77f})c.drawRoundRect(x,top,x+w*.18f,low,2*d,2*d,paint);
+   paint.setShader(null);paint.setTypeface(getResources().getFont(R.font.chakra_petch));paint.setTextSize(11*d);paint.setLetterSpacing(.3f);
+   String name="CYBERDECK";float tw=paint.measureText(name),base=(top+low)/2-(paint.ascent()+paint.descent())/2,from=w/2-tw/2;
+   paint.setColor(MainActivity.AMBER);c.drawText(name,from,base,paint);
+   for(float x:new float[]{w*.25f,w*.75f-4*8*d})if(x+4*8*d<from||x>from+tw)for(int i=0;i<3;i++){
+    float a=x+4*d+i*8*d;stripe.rewind();stripe.moveTo(a+4*d,top+3*d);stripe.lineTo(a+8*d,top+3*d);stripe.lineTo(a+4*d,low-3*d);stripe.lineTo(a,low-3*d);stripe.close();c.drawPath(stripe,paint);
+   }
   }
  }
 }

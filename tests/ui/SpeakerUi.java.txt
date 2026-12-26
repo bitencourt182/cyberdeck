@@ -1,0 +1,12 @@
+package app.pocket;
+import org.junit.*;import org.junit.runner.RunWith;import org.robolectric.*;import org.robolectric.annotation.*;
+@RunWith(RobolectricTestRunner.class) @Config(sdk=32,manifest=Config.NONE)
+public class SpeakerUi {
+ // Robolectric does not implement short[] writes, so this covers opening, format and lifetime, not sound.
+ @Test public void opensAndCloses(){
+  Speaker s=new Speaker();s.open(48000,2);short[] pcm=new short[5760*2];pcm[0]=9000;
+  for(int i=0;i<200;i++)s.play(pcm,240);
+  s.release();s.play(pcm,240);s.open(48000,2);
+  Assert.assertEquals("chegou (1 s), mas o celular não tocou.",s.report(40));
+ }
+}

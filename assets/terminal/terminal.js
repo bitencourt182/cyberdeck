@@ -2,7 +2,7 @@
 (() => {
   const term = new Terminal({fontSize:14,scrollback:1200,cursorBlink:true,
     allowProposedApi:false,allowTransparency:false,linkHandler:{activate:()=>{}},
-    theme:{background:'#101418',foreground:'#eff5f4',cursor:'#98e6cc'}});
+    theme:{background:'#0b0c0e',foreground:'#f0f3fa',cursor:'#ffb020'}});
   const fit = new FitAddon.FitAddon(); term.loadAddon(fit);
   const el = document.getElementById('term'); term.open(el); fit.fit();
   const nav = document.querySelector('nav');

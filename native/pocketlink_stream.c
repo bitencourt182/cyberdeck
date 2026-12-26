@@ -218,6 +218,7 @@ API(jint, sendButton)(JNIEnv *env, jclass c, jint button, jboolean down) {
     (void)env; (void)c; return LiSendMouseButtonEvent(down ? BUTTON_ACTION_PRESS : BUTTON_ACTION_RELEASE, button);
 }
 API(jint, sendMove)(JNIEnv *env, jclass c, jint dx, jint dy) { (void)env; (void)c; return LiSendMouseMoveEvent((short)dx, (short)dy); }
+API(jint, sendScroll)(JNIEnv *env, jclass c, jint clicks) { (void)env; (void)c; return LiSendScrollEvent((signed char)clicks); }
 API(jint, sendText)(JNIEnv *env, jclass c, jbyteArray utf8) {
     (void)c;
     char text[32]; jsize n = (*env)->GetArrayLength(env, utf8);

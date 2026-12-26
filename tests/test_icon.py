@@ -9,6 +9,8 @@ class Icon(unittest.TestCase):
   resource=ET.parse(P/'res/mipmap-anydpi-v26/ic_launcher.xml').getroot()
   self.assertEqual(resource.tag,'adaptive-icon')
   fg=resource.find('foreground').get(A+'drawable').split('/')[-1]
+  back=resource.find('background').get(A+'drawable').split('/')[-1]
+  self.assertIn('M0,0H108V108H0Z',(P/f'res/drawable/{back}.xml').read_text()) # the screen reaches every edge
   art=ET.parse(P/f'res/drawable/{fg}.xml').getroot()
   self.assertGreaterEqual(len(art.findall('path')),4)
 if __name__=='__main__':unittest.main()

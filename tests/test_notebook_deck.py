@@ -8,7 +8,8 @@ class NotebookDeck(unittest.TestCase):
  def test_touchpad_keeps_all_three_clicks(self):
   deck = P.read_text()
   pad = deck.split(' void drawPad()',1)[1].split(' void pointer(',1)[0]
-  for button in (1,2,4): self.assertIn(f'input.click({button})',pad)
+  for button in (1,2,4): self.assertIn(f'input.click({button})',pad if button!=2 else deck)
+  self.assertIn('scroller(wheel)',pad); self.assertIn('input.scroll(clicks)',deck)
  def test_keyboard_and_touchpad_share_the_screen_without_a_keypad(self):
   deck = P.read_text()
   self.assertNotIn('Mudar para', deck); self.assertNotIn('drawNumpad', deck)

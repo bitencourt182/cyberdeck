@@ -1,7 +1,7 @@
 package app.pocket;
 import android.app.*;import android.graphics.*;import android.view.*;import android.widget.*;import java.io.*;
 import org.junit.*;import org.junit.runner.RunWith;import org.robolectric.*;import org.robolectric.annotation.*;import org.robolectric.shadows.*;
-@RunWith(RobolectricTestRunner.class) @Config(sdk=32,manifest=Config.NONE,qualifiers="w360dp-h800dp-xxhdpi") @GraphicsMode(GraphicsMode.Mode.NATIVE)
+@RunWith(RobolectricTestRunner.class) @Config(sdk=32,qualifiers="w360dp-h800dp-xxhdpi") @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class ResolutionUi {
  Button find(View v,String s){if(v instanceof Button&&((Button)v).getText().toString().startsWith(s))return (Button)v;if(v instanceof ViewGroup)for(int i=0;i<((ViewGroup)v).getChildCount();i++){Button b=find(((ViewGroup)v).getChildAt(i),s);if(b!=null)return b;}return null;}
  EditText edit(View v){if(v instanceof EditText)return (EditText)v;if(v instanceof ViewGroup)for(int i=0;i<((ViewGroup)v).getChildCount();i++){EditText b=edit(((ViewGroup)v).getChildAt(i));if(b!=null)return b;}return null;}
@@ -9,9 +9,9 @@ public class ResolutionUi {
  void idle(){ShadowLooper.idleMainLooper();}
  @Test public void pick()throws Exception{
   MainActivity a=Robolectric.buildActivity(MainActivity.class).setup().get();View root=a.getWindow().getDecorView();
-  Favorites f=new Favorites("PocketLink","vm","22","user","");a.favs().edit().putString(f.name,f.encode()).commit();a.choose(f);idle();
-  Assert.assertEquals("Resolução: Padrão · 1080 × 1080",find(root,"Resolução").getText().toString());shot(root,"v18-favorito");
-  find(root,"Resolução").performClick();idle();AlertDialog d=ShadowAlertDialog.getLatestAlertDialog();shot(d.getWindow().getDecorView(),"v18-dialogo");
+  Favorites f=new Favorites("PocketLink","vm","22","user","");a.favs().edit().putString(f.name,f.encode()).commit();Favorites g=new Favorites("Casa","192.0.2.4","22","root","");a.favs().edit().putString(g.name,g.encode()).commit();a.home();idle();shot(root,"v22-inicio");a.form(null);idle();shot(root,"v22-nova");a.choose(f);idle();
+  Assert.assertEquals("Resolução: Padrão · 1080 × 1080",find(root,"Resolução").getText().toString());shot(root,"v22-favorito");
+  find(root,"Resolução").performClick();idle();AlertDialog d=ShadowAlertDialog.getLatestAlertDialog();shot(d.getWindow().getDecorView(),"v22-dialogo");
   ShadowAlertDialog s=Shadows.shadowOf(d);Assert.assertEquals(4,d.getListView().getCount());s.clickOnItem(2);idle();Assert.assertEquals(1440,a.resolution(f.name));Assert.assertNotNull(find(root,"Resolução: Mais espaço"));
   find(root,"Resolução").performClick();idle();Shadows.shadowOf(ShadowAlertDialog.getLatestAlertDialog()).clickOnItem(3);idle();
   AlertDialog c=ShadowAlertDialog.getLatestAlertDialog();EditText e=edit(c.getWindow().getDecorView());e.setText("99999");c.getButton(-1).performClick();idle();Assert.assertTrue(c.isShowing());Assert.assertNotNull(e.getError());Assert.assertEquals(1440,a.resolution(f.name));

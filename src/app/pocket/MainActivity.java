@@ -6,7 +6,7 @@ import android.view.*;
 import android.widget.*;
 
 public class MainActivity extends Activity {
- static final int BG=0xff000000, PANEL=0xff0a0a0b, FG=0xfff5f5f6, MUTED=0xffa0a0a8, BLUE=0xff3b82f6, ACCENT=0xffa9c8ff, ERROR=0xffff6b6b;
+ static final int BG=0xff000000, PANEL=0xff0a0a0b, FG=0xfff5f5f6, MUTED=0xffa0a0a8, BLUE=0xff3b82f6, ACCENT=0xffa9c8ff, ERROR=0xffff6b6b, AMBER=0xffffb020;
  LinearLayout layout; EditText host,port,user,password; TextView status; Button terminal; Ssh session; volatile int generation; boolean active,connecting,onHome,toStream;
  SavedPasswords passwords; CheckBox remember; StreamStore streams; StreamView stream; volatile StreamHost streamHost;
  int dp(int v){return Math.round(v*getResources().getDisplayMetrics().density);} SharedPreferences profile(){return getSharedPreferences("vm",MODE_PRIVATE);}
@@ -15,18 +15,26 @@ public class MainActivity extends Activity {
  void label(String s,int size,int color){TextView t=text(s,size,color);t.setPadding(0,dp(9),0,dp(2));layout.addView(t);}
  EditText field(String title,String id,String def,int type){label(title,14,MUTED);EditText e=new EditText(this);e.setSingleLine(true);e.setInputType(type);e.setTextColor(FG);e.setBackgroundTintList(android.content.res.ColorStateList.valueOf(ACCENT));e.setText(id==null?"":profile().getString(id,def));e.setSaveEnabled(false);e.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);layout.addView(e);return e;}
  Button button(String caption){Button b=new Button(this);b.setText(caption);return b;}
- void page(){ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(BG);layout=new LinearLayout(this);layout.setOrientation(1);layout.setFocusableInTouchMode(true);layout.setPadding(dp(18),dp(12),dp(18),dp(28));scroll.addView(layout);setContentView(scroll); }
+ void page(){ScrollView scroll=new ScrollView(this);scroll.setBackground(new Chassis(getResources().getDisplayMetrics().density,false));scroll.setFillViewport(true);layout=new LinearLayout(this);layout.setOrientation(1);layout.setFocusableInTouchMode(true);layout.setPadding(dp(26),dp(28),dp(26),dp(40));scroll.addView(layout);setContentView(scroll); }
  void home(){
   active=false;connecting=false;onHome=true;getWindow().getDecorView().setSystemUiVisibility(0);page();
-  label("PocketLink",16,ACCENT);label("Conexões",28,FG);
+  TextView brand=text("CYBERDECK  //  "+version(),14,AMBER);brand.setLetterSpacing(.12f);layout.addView(brand);label("Conexões",30,FG);
   Button add=button("+  Nova conexão");
   LinearLayout.LayoutParams addSpace=new LinearLayout.LayoutParams(-1,-2);addSpace.topMargin=dp(18);addSpace.bottomMargin=dp(20);layout.addView(add,addSpace);add.setOnClickListener(v->form(null));
-  listFavorites();
+  listFavorites();soundNote();
+ }
+ String version(){try{return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(android.content.pm.PackageManager.NameNotFoundException e){return "";}}
+ /** Name over address, so two machines are told apart without opening them. */
+ CharSequence entry(String name){
+  String address;try{Favorites f=Favorites.decode(favs().getString(name,""));address=f.user+"@"+f.host;}catch(IllegalArgumentException e){return name;}
+  android.text.SpannableStringBuilder s=new android.text.SpannableStringBuilder(name+"\n"+address);int from=name.length()+1;
+  s.setSpan(new android.text.style.RelativeSizeSpan(.78f),from,s.length(),0);s.setSpan(new android.text.style.TypefaceSpan("monospace"),from,s.length(),0);s.setSpan(new android.text.style.ForegroundColorSpan(MUTED),from,s.length(),0);
+  return s;
  }
  void listFavorites(){
   String[] names=favs().getAll().keySet().toArray(new String[0]);java.util.Arrays.sort(names,String.CASE_INSENSITIVE_ORDER);
   if(names.length==0){label("Nenhuma conexão salva.",15,MUTED);return;}
-  for(String name:names){Button item=button(name+"   ›");item.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(8);layout.addView(item,lp);item.setOnClickListener(v->openFavorite(name));}
+  for(String name:names){Button item=button("");item.setText(entry(name));item.setPadding(dp(18),dp(14),dp(18),dp(14));item.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(8);layout.addView(item,lp);item.setOnClickListener(v->openFavorite(name));}
  }
  void backButton(){Button b=button("‹  Voltar");layout.addView(b,new LinearLayout.LayoutParams(-2,-2));b.setOnClickListener(v->onBackPressed());}
  void form(Favorites current){
@@ -57,11 +65,14 @@ public class MainActivity extends Activity {
   layout.addView(ssh);layout.addView(desktop);layout.addView(size);layout.addView(edit);size.setOnClickListener(v->pickResolution(f));
   if(passwords.has(f.name)){Button forget=button("Esquecer senhas salvas");layout.addView(forget);forget.setOnClickListener(v->{passwords.forget(f.name);choose(f);});}
   if(streams.paired(f.host)){Button unpair=button("Esquecer pareamento do streaming");layout.addView(unpair);unpair.setOnClickListener(v->{streams.forget(f.host);choose(f);});}
-  layout.addView(remove);
+  layout.addView(remove);soundNote();
   ssh.setOnClickListener(v->credentials(f,false));desktop.setOnClickListener(v->streaming(f));edit.setOnClickListener(v->form(f));
   remove.setOnClickListener(v->new AlertDialog.Builder(this).setMessage("Excluir “"+f.name+"” deste celular?").setPositiveButton("Excluir",(a,b)->{passwords.forget(f.name);favs().edit().remove(f.name).apply();sizes().edit().remove(f.name).apply();dropUnusedPairing(f.host);home();}).setNegativeButton("Cancelar",null).show());
  }
  void choose(Favorites f){choose(f,null);}
+ String lastSound;
+ int volume(){android.media.AudioManager m=(android.media.AudioManager)getSystemService(AUDIO_SERVICE);return 100*m.getStreamVolume(android.media.AudioManager.STREAM_MUSIC)/Math.max(1,m.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC));}
+ void soundNote(){if(lastSound!=null)label("Som da última sessão: "+lastSound,14,MUTED);}
  SharedPreferences sizes(){return getSharedPreferences("resolution-v1",MODE_PRIVATE);}
  int resolution(String name){int n=sizes().getInt(name,Resolution.DEFAULT);return Resolution.valid(n)?n:Resolution.DEFAULT;}
  void setResolution(Favorites f,int side){sizes().edit().putInt(f.name,side).apply();choose(f);}
@@ -175,6 +186,7 @@ public class MainActivity extends Activity {
   stream=new StreamView(this,launch,reason->{disconnect();choose(f,describe(reason));});
   setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
   setContentView(stream);immersive();
+  if(volume()==0)Toast.makeText(this,"O volume de mídia do celular está no zero.",Toast.LENGTH_LONG).show();
  }
  void immersive(){getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY|View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);}
  @Override public void onWindowFocusChanged(boolean focused){super.onWindowFocusChanged(focused);if(focused&&stream!=null)immersive();}
@@ -195,7 +207,7 @@ public class MainActivity extends Activity {
   Favorites current=chosen;
   status.setText("Servidor novo. A senha ainda não foi enviada.");
   new AlertDialog.Builder(this).setTitle("Confiar neste servidor?")
-   .setMessage(current.host+":"+current.port+"\n\nConfirme apenas se reconhecer o endereço e estiver em uma rede confiável. O PocketLink vai lembrar a identidade deste servidor.")
+   .setMessage(current.host+":"+current.port+"\n\nConfirme apenas se reconhecer o endereço e estiver em uma rede confiável. O Cyberdeck vai lembrar a identidade deste servidor.")
    .setPositiveButton("Confiar e conectar",(d,w)->{
     if(token!=generation||chosen!=current)return;
     String saved=favs().getString(current.name,"");
@@ -205,7 +217,7 @@ public class MainActivity extends Activity {
     chosen=trusted;start();
    }).setNegativeButton("Cancelar",(d,w)->status.setText("Conexão cancelada.")).show();
  }
- void showSession(String h,View content){active=true;connecting=false;password.setText("");LinearLayout page=new LinearLayout(this);page.setOrientation(1);page.setBackgroundColor(BG);LinearLayout bar=new LinearLayout(this);bar.setGravity(Gravity.CENTER_VERTICAL);bar.setPadding(dp(10),0,0,0);TextView title=text("SSH"+"   /   "+h,15,ACCENT);title.setSingleLine();bar.addView(title,new LinearLayout.LayoutParams(0,-2,1));Button end=button("Sair");end.setOnClickListener(v->onBackPressed());bar.addView(end);page.addView(bar);page.addView(content,new LinearLayout.LayoutParams(-1,0,1));setContentView(page);}
+ void showSession(String h,View content){active=true;connecting=false;password.setText("");LinearLayout page=new LinearLayout(this);page.setOrientation(1);page.setBackgroundColor(0xff131518);LinearLayout bar=new LinearLayout(this);bar.setGravity(Gravity.CENTER_VERTICAL);bar.setPadding(dp(14),0,dp(6),0);TextView title=text("SSH  //  "+h,15,AMBER);title.setSingleLine();bar.addView(title,new LinearLayout.LayoutParams(0,-2,1));Button end=button("Sair");end.setOnClickListener(v->onBackPressed());bar.addView(end);page.addView(bar);page.addView(content,new LinearLayout.LayoutParams(-1,0,1));setContentView(page);}
  void migrateDesktopData(){
   SharedPreferences prefs=favs();SharedPreferences.Editor edit=prefs.edit();boolean changed=false;
   for(java.util.Map.Entry<String,?> entry:prefs.getAll().entrySet())if(entry.getValue() instanceof String){
@@ -216,7 +228,7 @@ public class MainActivity extends Activity {
  SharedPreferences favs(){return getSharedPreferences("favorites-v1",MODE_PRIVATE);}
  void openFavorite(String name){try{choose(Favorites.decode(favs().getString(name,"")));}catch(IllegalArgumentException e){new AlertDialog.Builder(this).setMessage("Favorito inválido.").setPositiveButton("Excluir",(a,b)->{passwords.forget(name);favs().edit().remove(name).apply();home();}).setNegativeButton("Voltar",null).show();}}
  void disconnect(){++generation;
-  if(stream!=null){stream.close();stream=null;}
+  if(stream!=null){stream.close();lastSound=stream.sound(volume());stream=null;}
   final StreamHost pending=streamHost;streamHost=null;if(pending!=null)new Thread(pending::close,"pocket-stream-cancel").start();
   if(session!=null){session.close();session=null;}}
  @Override public void onBackPressed(){if(active){new AlertDialog.Builder(this).setMessage("Encerrar esta conexão?").setNegativeButton("Continuar",null).setPositiveButton("Encerrar",(d,w)->{disconnect();home();}).show();}else if(!onHome){disconnect();home();}else super.onBackPressed();}

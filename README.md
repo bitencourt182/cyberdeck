@@ -1,4 +1,6 @@
-# PocketLink / Android
+# Cyberdeck / Android
+
+Antes chamado PocketLink. O pacote Android (`app.pocket`), os scripts e os serviços da VM mantêm o nome antigo para que as atualizações preservem os dados.
 Cliente pessoal de terminal SSH e desktop por streaming para usar uma VM Linux pelo celular. Não instala serviços na VM e não administra o Proxmox. Interface em português.
 
 ## Primeiro acesso
@@ -7,7 +9,7 @@ Cliente pessoal de terminal SSH e desktop por streaming para usar uma VM Linux p
 3. Ative o NetBird no Android (ou use seu Wi-Fi com rota para a VM). No app, informe o IP/nome da **VM**, porta SSH, usuário e senha. Não use o IP do host Proxmox a menos que ele seja realmente o destino desejado.
 4. **Terminal:** toque em Abrir terminal SSH. Para retomar seu trabalho após uma desconexão, use `tmux new -A -s viagem` na VM, se tiver tmux instalado.
 
-5. **Desktop · Streaming (beta):** mostra a tela da VM pelo Sunshine (1080×1080, 30 fps, H.264, sem áudio), com touchpad, três botões, teclado ABNT2 e Super. Na primeira vez o app pareia sozinho pelo SSH, usando `~/.local/bin/pocketlink-pair` na VM; depois conecta direto, sem SSH. Exige Android arm64 e acesso direto (NetBird ou LAN) às portas TCP 47984, 47989 e 48010 e UDP 47998 a 48000. A tela fecha ao sair do app; o que estava aberto na VM continua. Se a identidade do servidor mudar, o app bloqueia: confira a VM antes de usar **Esquecer pareamento do streaming**.
+5. **Desktop · Streaming (beta):** mostra a tela da VM pelo Sunshine (resolução quadrada à escolha, 30 fps, H.264, som estéreo), com touchpad, três botões, teclado ABNT2 e Super. Na primeira vez o app pareia sozinho pelo SSH, usando `~/.local/bin/pocketlink-pair` na VM; depois conecta direto, sem SSH. Exige Android arm64 e acesso direto (NetBird ou LAN) às portas TCP 47984, 47989 e 48010 e UDP 47998 a 48000. A tela fecha ao sair do app; o que estava aberto na VM continua. Se a identidade do servidor mudar, o app bloqueia: confira a VM antes de usar **Esquecer pareamento do streaming**.
    Para Ç, til e circunflexo, rode `tools/guest-abnt2.sh` na sessão gráfica da VM antes de iniciar o Sunshine.
 
 Os favoritos e as senhas SSH das versões anteriores são mantidos.

@@ -1,10 +1,3 @@
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#40A9C8FF">
- <item>
-  <inset android:insetBottom="3dp" android:insetTop="3dp" android:insetLeft="2dp" android:insetRight="2dp">
-   <selector>
-    <item android:state_enabled="false"><shape><solid android:color="#7288AD"/><corners android:radius="16dp"/></shape></item>
-    <item><shape><solid android:color="#3B82F6"/><corners android:radius="16dp"/></shape></item>
-   </selector>
-  </inset>
- </item>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#50A9C8FF">
+ <item><drawable class="app.pocket.Plate"/></item>
 </ripple>

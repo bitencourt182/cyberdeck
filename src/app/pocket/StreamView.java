@@ -23,6 +23,7 @@ final class StreamView extends LinearLayout implements SurfaceHolder.Callback {
   deck=new NotebookDeck(a,new NotebookDeck.Input(){
    public void move(float dx,float dy){if(showing){double scale=(double)imageWidth/Math.max(1,screen.getWidth());session.input.move(dx*scale,dy*scale);}}
    public void click(int button){if(showing)session.input.click(button);}
+   public void scroll(int clicks){if(showing)session.input.scroll(clicks);}
    public void keys(int[] symbols,boolean ctrl,boolean shift,boolean superKey){if(showing)session.input.keys(symbols,ctrl,shift,superKey);}
   });
   deck.setVisibility(INVISIBLE);addView(deck,new LayoutParams(-1,0,1)); // keeps its place, so the surface is never resized
@@ -57,6 +58,7 @@ final class StreamView extends LinearLayout implements SurfaceHolder.Callback {
   if(closed)return;
   imageWidth=w;imageHeight=h;requestLayout();showing=true;status.setVisibility(GONE);deck.setVisibility(VISIBLE);
  }
+ String sound(int volume){return speaker.report(volume);}
  private void end(StreamException e){if(closed)return;close();listener.ended(e);}
  /** Releases keys and buttons at once; the core and codec stop in the background. */
  void close(){

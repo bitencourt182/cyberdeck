@@ -5,22 +5,31 @@ import org.junit.*;import org.junit.runner.RunWith;import org.robolectric.*;impo
 public class RenderTest {
  final List<String> log=new ArrayList<>();
  Button find(View v,String s){if(v instanceof Button&&(s.contentEquals(((Button)v).getText())||s.equals(String.valueOf(v.getContentDescription()))))return (Button)v;if(v instanceof ViewGroup)for(int i=0;i<((ViewGroup)v).getChildCount();i++){Button b=find(((ViewGroup)v).getChildAt(i),s);if(b!=null)return b;}return null;}
+ void touch(View v,int action,float y){MotionEvent e=MotionEvent.obtain(0,0,action,50,y,0);v.dispatchTouchEvent(e);e.recycle();}
+ void drag(View v,float from,float to){touch(v,0,from);touch(v,2,to);touch(v,1,to);}
  void shot(View root,int w,int h,String name)throws Exception{
   root.measure(View.MeasureSpec.makeMeasureSpec(w,1<<30),View.MeasureSpec.makeMeasureSpec(h,1<<30));root.layout(0,0,w,h);
   Bitmap b=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);root.draw(new Canvas(b));try(OutputStream o=new FileOutputStream("/root/.cache/pocketlink/ui-render/"+name+".png")){b.compress(Bitmap.CompressFormat.PNG,100,o);}
  }
  @Test public void render()throws Exception{
-  Activity a=Robolectric.buildActivity(Activity.class).setup().get();a.setTheme(android.R.style.Theme_Material_NoActionBar);
-  NotebookDeck deck=new NotebookDeck(a,new NotebookDeck.Input(){public void move(float x,float y){}public void click(int b){log.add("b"+b);}public void keys(int[] s,boolean c,boolean sh,boolean su){log.add(Arrays.toString(s)+c+sh+su);}});
+  Activity a=Robolectric.buildActivity(Activity.class).setup().get();a.setTheme(R.style.PocketTheme);
+  NotebookDeck deck=new NotebookDeck(a,new NotebookDeck.Input(){public void move(float x,float y){}public void click(int b){log.add("b"+b);}public void scroll(int n){log.add("s"+n);}public void keys(int[] s,boolean c,boolean sh,boolean su){log.add(Arrays.toString(s)+c+sh+su);}});
+  for(String shape:new String[]{"circle","squircle"}){
+   android.graphics.drawable.AdaptiveIconDrawable icon=(android.graphics.drawable.AdaptiveIconDrawable)a.getDrawable(R.mipmap.ic_launcher);
+   Bitmap b=Bitmap.createBitmap(432,432,Bitmap.Config.ARGB_8888);Canvas c=new Canvas(b);Path clip=new Path();
+   if(shape.equals("circle"))clip.addCircle(216,216,216,Path.Direction.CW);else clip.addRoundRect(0,0,432,432,110,110,Path.Direction.CW);c.clipPath(clip);
+   for(android.graphics.drawable.Drawable l:new android.graphics.drawable.Drawable[]{icon.getBackground(),icon.getForeground()}){l.setBounds(-108,-108,540,540);l.draw(c);}
+   try(OutputStream o=new FileOutputStream("/root/.cache/pocketlink/ui-render/v22-icon-"+shape+".png")){b.compress(Bitmap.CompressFormat.PNG,100,o);}
+  }
   LinearLayout root=new LinearLayout(a);root.setOrientation(1);root.setBackgroundColor(0xff000000);
   ImageView img=new ImageView(a);img.setImageBitmap(BitmapFactory.decodeFile("/root/.hermes/cache/scratch/pl-last.png"));img.setScaleType(ImageView.ScaleType.FIT_XY);
   LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,0);root.addView(img,lp);root.addView(deck,new LinearLayout.LayoutParams(-1,0,1));
   int d=3;int[][] sizes={{360,800},{360,880},{360,700},{360,640}};
-  for(int[] s:sizes){lp.height=DesktopViewport.height(s[0]*d,s[1]*d,330*d);shot(root,s[0]*d,s[1]*d,"v17-"+s[1]);}
-  find(deck,"Super").performClick();find(deck,"q").performClick();find(deck,"Clique do meio").performClick();find(deck,"Home").performClick();
-  Assert.assertEquals("[[113]falsefalsetrue, b2, [65360]falsefalsefalse]",log.toString());
+  for(int[] s:sizes){lp.height=DesktopViewport.height(s[0]*d,s[1]*d,330*d);shot(root,s[0]*d,s[1]*d,"v22-"+s[1]);}
+  find(deck,"Super").performClick();find(deck,"q").performClick();View wheel=((ViewGroup)((ViewGroup)deck.palm.getChildAt(0)).getChildAt(0)).getChildAt(1);touch(wheel,0,60);touch(wheel,1,60);drag(wheel,60,-120);drag(wheel,60,115);find(deck,"Home").performClick();
+  Assert.assertEquals("[[113]falsefalsetrue, b2, s-3, s1, [65360]falsefalsefalse]",log.toString());
   Assert.assertNull(find(deck,"Num"));Assert.assertNull(find(deck,"7"));
   View side=deck.palm.getChildAt(0);Assert.assertEquals(side.getLeft(),deck.palm.getWidth()-side.getRight(),1);
-  find(deck,"123").performClick();Assert.assertNotNull(find(deck,"7"));lp.height=1080;shot(root,1080,2400,"v17-123");
+  find(deck,"Super").performClick();shot(root,1080,2400,"v22-super");find(deck,"Super").performClick();find(deck,"123").performClick();Assert.assertNotNull(find(deck,"7"));lp.height=1080;shot(root,1080,2400,"v22-123");
  }
 }

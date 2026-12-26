@@ -72,12 +72,13 @@ public class StreamProbe {
   if(n[0]==0)throw new StreamException(StreamException.Kind.CAPTURE,"Nenhum quadro em 20 s.");
   System.out.println("{\"ok\":true,\"frames\":"+n[0]+",\"idr\":"+n[1]+",\"bytes\":"+n[2]+",\"first_frame_ms\":"+n[3]+",\"negotiated\":\""+size[0]+"x"+size[1]+"x"+size[2]+"\",\"audio\":\""+sound[0]+"x"+sound[1]+"\",\"audio_ms\":"+(sound[0]==0?0:sound[2]*1000L/sound[0])+",\"actions\":"+actions.size()+",\"out\":\""+out+"\"}");return 0;
  }
- /** move:DX,DY  click:1|2|4  key:[ctrl+][shift+][super+]KEY  type:TEXT (key events)  utf8:TEXT (text events)  wait:MS */
+ /** move:DX,DY  click:1|2|4  scroll:CLICKS  key:[ctrl+][shift+][super+]KEY  type:TEXT (key events)  utf8:TEXT (text events)  wait:MS */
  static void act(StreamInput in,StreamInput text,String t)throws Exception{
   int c=t.indexOf(':');if(c<0)throw new Usage(t);String v=t.substring(c+1);
   switch(t.substring(0,c)){
    case "move":{String[] p=v.split(",");double x=Double.parseDouble(p[0]),y=Double.parseDouble(p[1]);if(in!=null)in.move(x,y);return;}
    case "click":{int b=Integer.parseInt(v);if(b!=1&&b!=2&&b!=4)throw new Usage(t);if(in!=null)in.click(b);return;}
+   case "scroll":{int n=Integer.parseInt(v);if(in!=null)in.scroll(n);return;}
    case "wait":{int ms=Integer.parseInt(v);if(in!=null)Thread.sleep(ms);return;}
    case "key":{boolean ctrl=false,shift=false,sup=false;for(;;){if(v.startsWith("ctrl+")){ctrl=true;v=v.substring(5);}else if(v.startsWith("shift+")){shift=true;v=v.substring(6);}else if(v.startsWith("super+")){sup=true;v=v.substring(6);}else break;}
     int s=symbol(v);if(in!=null)in.keys(new int[]{s},ctrl,shift,sup);return;}

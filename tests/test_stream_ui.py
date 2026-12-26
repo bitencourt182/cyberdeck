@@ -7,7 +7,7 @@ class StreamUi(unittest.TestCase):
  def setUp(self): self.main=(S/'MainActivity.java').read_text()
  def test_version_and_network_policy(self):
   m=ET.parse(P/'AndroidManifest.xml').getroot()
-  self.assertEqual((m.get(A+'versionCode'),m.get(A+'versionName'),m.get('package')),('19','0.19','app.pocket'))
+  self.assertEqual((m.get(A+'versionCode'),m.get(A+'versionName'),m.get('package')),('22','0.22','app.pocket'))
   app=m.find('application')
   self.assertEqual(app.get(A+'usesCleartextTraffic'),'false'); self.assertEqual(app.get(A+'allowBackup'),'false')
  def test_favorite_offers_terminal_and_streaming_only(self):
@@ -33,6 +33,9 @@ class StreamUi(unittest.TestCase):
  def test_sound_is_played_and_never_ends_the_session(self):
   v=(S/'StreamView.java').read_text(); self.assertIn('speaker.release()',v); self.assertIn('STREAM_MUSIC',self.main)
   self.assertNotRegex((S/'Speaker.java').read_text(),r'StreamException|events\.')
+ def test_new_name_keeps_the_stored_data_readable(self):
+  app=ET.parse(P/'AndroidManifest.xml').getroot().find('application'); self.assertEqual(app.get(A+'label'),'Cyberdeck')
+  box=(S/'SecretBox.java').read_text(); self.assertIn('"PocketLink:v1:SSH"',box); self.assertIn('"PocketLink:v1:STREAM:"',box)
  def test_client_key_is_wrapped_by_its_own_keystore_key(self):
   s=(S/'StreamStore.java').read_text()
   self.assertIn('"AndroidKeyStore"',s); self.assertIn('app.pocket.streaming.aes.v1',s); self.assertIn('SecretBox.sealStreamKey',s)

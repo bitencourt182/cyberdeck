@@ -22,9 +22,11 @@ final class StreamNative implements StreamInput.Port {
  static native int sendKey(int vk,boolean down,int modifiers);
  static native int sendButton(int button,boolean down);
  static native int sendMove(int dx,int dy);
+ static native int sendScroll(int clicks);
  static native int sendText(byte[] utf8);
  public int key(int vk,boolean down,int modifiers){return sendKey(vk,down,modifiers);}
  public int button(int button,boolean down){return sendButton(button,down);}
  public int move(int dx,int dy){return sendMove(dx,dy);}
+ public int scroll(int clicks){return sendScroll(clicks);}
  public int text(String s){return sendText(s.getBytes(java.nio.charset.StandardCharsets.UTF_8));}
 }

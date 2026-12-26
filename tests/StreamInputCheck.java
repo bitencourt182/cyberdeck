@@ -15,6 +15,7 @@ public class StreamInputCheck {
   public int key(int vk,boolean d,int mods){int r=press("k"+Integer.toHexString(vk),d);if(r==0)log.add((d?"+":"-")+Integer.toHexString(vk)+"/"+mods);return r;}
   public int button(int b,boolean d){int r=press("b"+b,d);if(r==0)log.add((d?"+":"-")+"b"+b);return r;}
   public int text(String s){log.add("t"+s);return dead?-2:0;}
+  public int scroll(int n){log.add("s"+n);return dead?-2:0;}
   public int move(int x,int y){log.add("m"+x+","+y);return dead?-2:0;}
  }
  static void eq(Object want,Object got){if(!want.equals(got))throw new AssertionError("esperado "+want+", veio "+got);}
@@ -66,11 +67,13 @@ public class StreamInputCheck {
   w.log.clear();in.move(.6,0);in.move(.6,0);in.move(0,0);eq("[m1,0]",w.log.toString());
   w.log.clear();in.move(40000,-40000);int x=0,y=0;for(String s:w.log){String[] p=s.substring(1).split(",");x+=Integer.parseInt(p[0]);y+=Integer.parseInt(p[1]);if(Math.abs(Integer.parseInt(p[0]))>32767)throw new AssertionError(s);}
   eq(40000,x);eq(-40000,y);
+  // wheel: whole clicks, bounded, and never with a key still down
+  w.log.clear();in.scroll(0);in.scroll(2);in.scroll(-99);eq("[s2, s-10]",w.log.toString());
   // a release rejected by a full queue is retried before the next event and on close
   w=new Wire();in=new StreamInput(w);w.failReleases=2;in.keys(new int[]{0xff0d},false,false,true);eq(2,w.down.size());
   in.move(5,0);eq(0,w.down.size());eq("m5,0",w.log.get(w.log.size()-1));
   w.failReleases=1;in.click(1);eq(1,w.down.size());in.close();eq(0,w.down.size());
-  w.log.clear();in.move(9,9);in.click(1);in.keys(new int[]{'a'},true,true,true);eq("[]",w.log.toString());
+  w.log.clear();in.move(9,9);in.scroll(1);in.click(1);in.keys(new int[]{'a'},true,true,true);eq("[]",w.log.toString());
   // a press refused mid-chord must still release what went down
   Wire refuse=new Wire(){public int key(int vk,boolean d,int m){return d&&vk==0x0d?-1:super.key(vk,d,m);}};
   new StreamInput(refuse).keys(new int[]{0xff0d},true,false,true);eq(0,refuse.down.size());

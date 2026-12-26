@@ -16,6 +16,7 @@ final class StreamInput {
   int key(int vk,boolean down,int modifiers);
   int button(int button,boolean down);
   int move(int dx,int dy);
+  int scroll(int clicks);
   int text(String utf8);
  }
  static final int SHIFT=1,CTRL=2,META=8;
@@ -45,6 +46,11 @@ final class StreamInput {
    int x=Math.max(-32767,Math.min(32767,d[0])),y=Math.max(-32767,Math.min(32767,d[1]));
    port.move(x,y);d[0]-=x;d[1]-=y;
   }
+ }
+ /** Whole wheel clicks, positive up: the XTest fallback turns any smaller amount into a full click. */
+ synchronized void scroll(int clicks){
+  if(closed||clicks==0)return;
+  releaseHeld();port.scroll(Math.max(-10,Math.min(10,clicks)));
  }
  /** Deck masks: 1 left, 2 middle, 4 right. */
  synchronized void click(int mask){
