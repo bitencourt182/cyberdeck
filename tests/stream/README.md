@@ -1,5 +1,7 @@
 # Streaming: tests and Linux probe
 
+Para a visão geral dos testes, veja [../README.md](../README.md). Para instalar o servidor, veja [../../docs/VM.md](../../docs/VM.md).
+
 `tests/run.sh` runs every host test (Java checks and Python source contracts); `tests/run.sh StreamPairCheck` runs one. No live server or Android device is used.
 
 ## Probe

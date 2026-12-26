@@ -1,0 +1,76 @@
+# Histórico de versões
+
+Só versões publicadas. Os números que faltam foram versões de teste, incluídas na publicação seguinte.
+
+## Cyberdeck
+
+### v0.31 (26/12/2026)
+- Modo horizontal: tela quadrada no centro, teclado dividido e a própria tela como touchpad.
+- Toque longo para o botão direito e dois dedos para rolar.
+- Girar o celular não refaz a conexão.
+
+### v0.30 (26/12/2026)
+- Tema All Black.
+
+### v0.29 (26/12/2026)
+- Botões com aparência própria para ação principal, navegação e exclusão.
+- Títulos em bloco, molduras, réguas e marcas no touchpad.
+- Correção: os botões encolhiam depois de fechar a janela de resolução.
+
+### v0.27 (26/12/2026)
+- Sete temas: Grafite, Fósforo, Brasa, Campanha, Oitentista, Neon e Tokyo Night.
+- Ícone com as iniciais CD.
+
+### v0.22 (26/12/2026)
+- O PocketLink passa a se chamar Cyberdeck, com visual novo.
+- Roda de rolagem no lugar do botão do meio; um toque nela ainda é o clique do meio.
+- Diagnóstico do som da última sessão.
+
+## PocketLink
+
+### v0.19 (26/12/2026)
+- Som do desktop no celular.
+
+### v0.18 (26/12/2026)
+- Resolução quadrada à escolha em cada favorito, de 480 a 2160.
+
+### v0.17 (26/12/2026)
+- Touchpad centralizado e maior; teclado numérico removido.
+
+### v0.16 (26/12/2026)
+- Teclado e touchpad na mesma tela, com visual de notebook aberto.
+
+### v0.15 (26/12/2026)
+- Desktop por Sunshine e Moonlight, com pareamento automático por SSH.
+- VNC e RDP removidos. O desktop passa a exigir arm64.
+- Código-fonte publicado sob a GPL-3.0.
+
+### v0.13 (25/12/2026)
+- Tela quadrada e teclado contínuo, sem TrackPoint.
+
+### v0.11 (25/12/2026)
+- Controles inspirados em notebooks ThinkPad, com três botões acima do touchpad.
+
+### v0.9 (25/12/2026)
+- Teclado ABNT2 compacto em camadas e tecla Super.
+
+### v0.8 (25/12/2026)
+- Teclado de três fileiras com teclas maiores e resposta tátil.
+
+### v0.7 (25/12/2026)
+- Botões esquerdo e direito no touchpad e teclado ABNT2.
+
+### v0.6 (25/12/2026)
+- Senhas salvas por favorito, cifradas no Android.
+
+### v0.5 (25/12/2026)
+- Ícone novo e botões com o mesmo estilo.
+
+### v0.3 (25/12/2026)
+- Não é mais preciso digitar a impressão digital do servidor.
+
+### v0.2 (25/12/2026)
+- Tela inicial com favoritos.
+
+### v0.1 (25/12/2026)
+- Primeira versão: terminal SSH, favoritos e desktop VNC.

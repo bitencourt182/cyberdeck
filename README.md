@@ -1,22 +1,108 @@
-# Cyberdeck / Android
+# Cyberdeck
 
-Antes chamado PocketLink. O pacote Android (`app.pocket`), os scripts e os serviços da VM mantêm o nome antigo para que as atualizações preservem os dados.
-Cliente pessoal de terminal SSH e desktop por streaming para usar uma VM Linux pelo celular. Não instala serviços na VM e não administra o Proxmox. Interface em português.
+App Android para usar uma máquina Linux pelo celular: **terminal SSH** e **desktop remoto**, com teclado ABNT2, touchpad e visual de cyberdeck. Interface em português, sem conta, sem anúncios e sem servidor de terceiros.
 
-## Primeiro acesso
-1. Na VM, tenha SSH ativo e uma conta Linux comum autorizada a entrar por senha. Esta versão não importa chaves privadas. Se a sua VM só aceita chaves, não habilite senhas só para testar este APK; use uma conta e VM de teste ou aguarde suporte a chaves.
-2. Não há campo para impressão digital. No primeiro acesso a um favorito novo, confira o endereço e escolha **Confiar e conectar** em uma rede confiável. A senha só é enviada depois que o app reconecta e verifica a mesma chave. Se a identidade mudar, o app bloqueia: confirme a mudança por um caminho confiável antes de recriar o favorito.
-3. Ative o NetBird no Android (ou use seu Wi-Fi com rota para a VM). No app, informe o IP/nome da **VM**, porta SSH, usuário e senha. Não use o IP do host Proxmox a menos que ele seja realmente o destino desejado.
-4. **Terminal:** toque em Abrir terminal SSH. Para retomar seu trabalho após uma desconexão, use `tmux new -A -s viagem` na VM, se tiver tmux instalado.
+O projeto se chamava PocketLink. O pacote Android (`app.pocket`), os repositórios, os scripts e os serviços da VM mantêm o nome antigo de propósito: trocar esses nomes apagaria dados salvos ou quebraria o pareamento.
 
-5. **Desktop · Streaming (beta):** mostra a tela da VM pelo Sunshine (resolução quadrada à escolha, 30 fps, H.264, som estéreo), com touchpad, três botões, teclado ABNT2 e Super. Na primeira vez o app pareia sozinho pelo SSH, usando `~/.local/bin/pocketlink-pair` na VM; depois conecta direto, sem SSH. Exige Android arm64 e acesso direto (NetBird ou LAN) às portas TCP 47984, 47989 e 48010 e UDP 47998 a 48000. A tela fecha ao sair do app; o que estava aberto na VM continua. Se a identidade do servidor mudar, o app bloqueia: confira a VM antes de usar **Esquecer pareamento do streaming**.
-   Para Ç, til e circunflexo, rode `tools/guest-abnt2.sh` na sessão gráfica da VM antes de iniciar o Sunshine.
+## Requisitos
 
-Os favoritos e as senhas SSH das versões anteriores são mantidos.
+- Android 8.0 ou mais novo. O desktop remoto exige um aparelho arm64, que é o caso de quase todos os atuais.
+- Uma máquina Linux com SSH e login por **senha**. O app não importa chaves SSH.
+- Um caminho de rede até ela: o mesmo Wi-Fi ou uma VPN como o NetBird. Não abra portas no roteador.
+- Para o desktop remoto, a máquina precisa do Sunshine e dos scripts deste projeto. Veja [docs/VM.md](docs/VM.md).
 
-O streaming incorpora moonlight-common-c (GPL-3.0), ENet, nanors e OpenSSL; as licenças estão no APK em `assets/licenses/streaming`. Distribuir o APK exige oferecer o código-fonte correspondente.
+## Instalar e atualizar
 
-## Código-fonte e licença
-Este é o código correspondente ao APK de mesma versão em https://github.com/bitencourt182/pocketlink-releases. O app incorpora moonlight-common-c e é distribuído sob a GPL-3.0 (veja `LICENSE`).
+No [Obtainium](https://github.com/ImranR98/Obtainium), adicione `https://github.com/bitencourt182/pocketlink-releases`. Também dá para baixar o APK direto da página de releases.
 
-Para compilar: copie `tools/moonlight/` para `~/.cache/pocketlink/native-moonlight/`, rode `build-stage.sh` lá (ele baixa as revisões fixadas em `PINS.txt`) e depois `./build.sh`. Detalhes em `tools/BUILD.md`.
+Atualize sempre **por cima**. Desinstalar apaga favoritos, senhas, pareamento e tema.
+
+## Primeira conexão
+
+1. Toque em **Nova conexão** e informe nome, endereço da máquina e usuário SSH. A porta fica em **Configurações avançadas**.
+2. Abra o favorito e escolha **Terminal SSH** ou **Desktop**.
+3. No primeiro acesso, confira o endereço e toque em **Confiar e conectar**, de preferência numa rede confiável. A senha só é enviada depois dessa confirmação.
+4. Marque **Salvar senha SSH neste celular** se não quiser digitá-la de novo.
+
+Na primeira vez, o desktop também pede a senha SSH para se parear sozinho com a máquina. Depois disso ele conecta direto, sem senha e sem PIN.
+
+## Terminal SSH
+
+Usa o teclado do Android, com uma fileira extra: Esc, Tab, Ctrl-C, Ctrl-D, Ctrl-Z, Ctrl-L e setas. Para retomar o trabalho depois de uma queda, use `tmux new -A -s viagem` na máquina.
+
+## Desktop remoto
+
+A tela é sempre quadrada. Vire o celular para trocar de modo; a conexão continua aberta.
+
+| Ação | Em pé | Deitado |
+|---|---|---|
+| Mover o ponteiro | deslizar no touchpad | deslizar na própria tela |
+| Botão esquerdo | toque no touchpad ou botão da esquerda | toque na tela |
+| Botão direito | botão da direita | toque longo na tela |
+| Rolar | roda entre os botões | dois dedos na tela ou roda à direita |
+| Botão do meio | toque na roda | toque na roda |
+
+**Teclado:**
+- Números e símbolos ficam em `123`, e acentos em `´~`. Deitado, os números têm uma fileira própria.
+- `Shift`, `Ctrl` e `Super` valem para a próxima tecla. Exemplo: `Super` e depois `Enter`.
+- Segurar `Super` envia a tecla sozinha.
+
+**Resolução:** cada favorito tem a sua: 720, 1080 (padrão), 1440 ou um valor de 480 a 2160. Quanto maior, menores as letras. Vale na próxima conexão e não fecha os programas abertos.
+
+**Som:** sai pelo volume de mídia do Android.
+
+**Ao sair do app**, o streaming é encerrado, mas os programas continuam abertos na máquina.
+
+## Temas
+
+O botão **Tema**, na tela inicial, troca as cores do app inteiro: Grafite (padrão), Fósforo, Brasa, Campanha, Oitentista, Neon, Tokyo Night e All Black. O desktop remoto não é alterado.
+
+## Segurança
+
+- Senhas são salvas só se você pedir, cifradas com uma chave do Android Keystore e presas àquele favorito e endereço. O backup do Android fica desligado.
+- A identidade do servidor SSH e a do streaming são gravadas no primeiro uso. Se mudarem, o app **bloqueia** a conexão.
+- A única permissão pedida é acesso à internet.
+
+## Problemas comuns
+
+| O que aparece | O que fazer |
+|---|---|
+| Não conecta | Confira se a VPN está ativa e se a máquina está ligada. |
+| "A identidade do servidor mudou" | Se você reinstalou a máquina, exclua e recrie o favorito. Se não, investigue antes de conectar. |
+| Conexão de streaming bloqueada por identidade | Confira a máquina e use **Esquecer pareamento do streaming**. |
+| "O auxiliar pocketlink-pair não está instalado na VM" | Siga [docs/VM.md](docs/VM.md). |
+| Ç, til ou circunflexo não saem | O mapa ABNT2 não foi aplicado antes do Sunshine. Veja [docs/VM.md](docs/VM.md#teclado-abnt2). |
+| Sem som | Veja **Som da última sessão**, abaixo dos favoritos, depois de encerrar o desktop. |
+
+O que a frase do som significa:
+
+| Som da última sessão | Onde está o problema |
+|---|---|
+| a VM não enviou nada / não iniciou no celular | Áudio desligado no Sunshine |
+| chegou só silêncio da VM | O programa não está usando a saída `pocketlink`; reabra-o |
+| o celular recusou a saída / o celular não tocou | Android |
+| tocou, mas o volume de mídia está no zero | Volume de mídia |
+| tocou X de Y s | O som foi reproduzido |
+
+## Limites conhecidos
+
+- Não dá para arrastar segurando o botão esquerdo, então selecionar texto e mover janelas depende do teclado.
+- O login SSH é só por senha.
+- Vídeo em H.264 a 30 quadros por segundo.
+- O terminal SSH não tem o teclado dividido do modo horizontal.
+
+## Documentação
+
+| Documento | Conteúdo |
+|---|---|
+| [docs/VM.md](docs/VM.md) | Preparar e manter a máquina Linux |
+| [docs/ARQUITETURA.md](docs/ARQUITETURA.md) | Como o app funciona por dentro e por quê |
+| [CHANGELOG.md](CHANGELOG.md) | O que mudou em cada versão |
+| [tools/BUILD.md](tools/BUILD.md) | Compilar o APK |
+| [tests/README.md](tests/README.md) | Rodar os testes |
+
+## Código e licença
+
+O código está em https://github.com/bitencourt182/pocketlink-source. Cada APK publicado desde a v0.15 tem uma tag de mesmo nome lá.
+
+O app incorpora o moonlight-common-c e é distribuído sob a **GPL-3.0** (arquivo `LICENSE` do repositório público). Quem redistribuir o APK precisa oferecer o código correspondente. As licenças dos componentes incluídos vão dentro do APK, em `assets/`.

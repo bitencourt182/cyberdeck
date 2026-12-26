@@ -1,19 +1,58 @@
-# Build PocketLink without Gradle
+# Compilar o Cyberdeck
 
-On x86-64 GNU/Linux, run `./build.sh` in the project directory. The default output is `build/PocketLink-debug.apk`. For a different source tree/output: `./build.sh /absolute/project /absolute/output.apk`. Run `./tools/smoke.sh` to build and inspect a temporary Hello Activity with a generated resource, asset, JSch and Bouncy Castle. Neither test installs an APK or contacts an SSH/VNC server.
+Sem Gradle, Android Studio ou instalação global. Precisa de Linux x86-64.
 
-Requirements: Bash, Python 3.9+, GNU coreutils, find, tar/gzip, util-linux/flock, working HTTPS/CA certificates on first build, about 1.5 GiB free disk and 2 GiB available memory. No root, system Java, Android Studio, Gradle or global SDK changes required. The bootstrap downloads SHA-256-pinned Azul Zulu JDK 17.0.21.1, Google Android platform API 35 and build tools 35.0.0, mwiede JSch 2.28.10 and Bouncy Castle bcprov-jdk18on 1.87. Use of the SDK is subject to Google's Android SDK license. Subsequent builds use the cache offline. `POCKETLINK_CACHE` overrides `${XDG_CACHE_HOME:-$HOME/.cache}/pocketlink`.
+## Requisitos
 
-The build uses javac's Android platform boot classpath and Google lambda stubs, AAPT2, D8, zipalign and apksigner. D8 receives the Java 8 base classes of both multi-release dependencies; notices and runtime data are packaged separately. The manifest controls min/target SDK. Keep the minimum at least 21 for native multidex; PocketLink currently requires API 26 or newer. After signing, the script checks signature and zip alignment and prints the SHA-256 digest.
+- Bash, Python 3.9+, coreutils, find, tar, gzip e `flock`.
+- Para a parte nativa: Git, CMake, Ninja, GNU Make e Perl.
+- Cerca de 5 GB livres (só o NDK extraído ocupa 2,4 GB) e 2 GB de memória.
+- Internet na primeira compilação. As seguintes usam o cache.
 
-## Streaming native code
+O cache fica em `~/.cache/pocketlink`; `POCKETLINK_CACHE` muda o lugar.
 
-When `native/pocketlink_stream.c` exists, `build.sh` checks `$POCKETLINK_CACHE/native-moonlight/stage-arm64` against its `SHA256SUMS`, compiles the JNI bridge with NDK r29 (`$POCKETLINK_CACHE/native-rdp/android-ndk-r29`, or `ANDROID_NDK_ROOT`), stores both libraries uncompressed with 16 KiB alignment, and adds the licences and source pins. If the stage is missing, run `build-stage.sh` in `native-moonlight`. The APK carries `arm64-v8a` only. Host tests: `tests/run.sh`; probe and end-to-end: `tests/stream/README.md`.
+## 1. Preparar a parte nativa (uma vez)
 
-## Android RDP native build
+Extraia o [Android NDK r29](https://developer.android.com/ndk/downloads) (29.0.14206865) em `~/.cache/pocketlink/native-rdp/android-ndk-r29`, ou aponte `ANDROID_NDK_ROOT` para ele. O nome da pasta é herança do RDP, que já foi removido.
 
-`tools/build-rdp-native.sh --deps-only` builds the pinned FreeRDP 3.35.0 and OpenSSL 4.0.1 Android dependencies without the JNI adapter. It prints the link/include prefix and stages stripped dependency libraries under `$POCKETLINK_CACHE/native-rdp/dist-deps/lib/arm64-v8a`. After `native/pocketlink_rdp.c` is present, run `tools/build-rdp-native.sh` to build the complete JNI bundle in `$POCKETLINK_CACHE/native-rdp/dist`, or `./build.sh` to build and package it automatically. The APK includes the dependency licenses. Native artifacts and tool downloads stay out of git.
+Depois compile o núcleo do Moonlight. No repositório público, a receita está em `tools/moonlight`:
 
-Native dependencies add CMake, Ninja, GNU Make, Perl, curl and unzip. Allow at least 4 GiB additional free disk on a cold cache. The default cross-build is Android API 26, `arm64-v8a`, with two compile jobs (`POCKETLINK_NATIVE_JOBS`). To also request an `x86_64` build set `POCKETLINK_RDP_ABIS='arm64-v8a x86_64'`. The staging tool checks ELF architecture, SONAMEs, the dependency closure, JNI exports, and 16 KiB load alignment; `build.sh` checks APK ZIP alignment and the signature. A runtime test on the device is still required.
+```sh
+mkdir -p ~/.cache/pocketlink/native-moonlight
+cp -r tools/moonlight/. ~/.cache/pocketlink/native-moonlight/
+bash ~/.cache/pocketlink/native-moonlight/build-stage.sh
+```
 
-The local debug keystore is `${XDG_DATA_HOME:-$HOME/.local/share}/pocketlink-signing/debug.p12`, outside the project, restricted to the building user. Never include it in archives, git, or releases. Keep the same private debug key to update a sideloaded install; use your own managed release signing for distribution. The signing password is the conventional public debug password and is not a security boundary. This is a debug **signature**, not a manifest change enabling the Android debugger. A successful APK build does not establish that SSH, VNC, terminal input, or UI works on a device.
+O script baixa as revisões fixadas em `PINS.txt` e gera `stage-arm64/`, com um `SHA256SUMS` que o `build.sh` confere.
+
+## 2. Gerar o APK
+
+```sh
+./build.sh                                     # build/PocketLink-debug.apk
+./build.sh . "$PWD/build/Cyberdeck-v0.31.apk"  # escolher o nome
+```
+
+O `build.sh`:
+1. baixa JDK 17, Android API 35, build-tools 35, JSch e Bouncy Castle, todos com SHA-256 fixado;
+2. compila recursos, Java (mínimo API 26) e a ponte `native/pocketlink_stream.c`;
+3. confere o alinhamento de 16 KiB das bibliotecas;
+4. assina, verifica a assinatura e mostra o SHA-256 do APK.
+
+`tools/smoke.sh` compila um app mínimo para testar só as ferramentas. O uso do SDK e do NDK segue as licenças do Google.
+
+## Assinatura
+
+A chave é criada na primeira compilação em `~/.local/share/pocketlink-signing/debug.p12`, fora do projeto. O Android só atualiza o app por cima se a assinatura for a mesma: **sem essa chave não há como lançar atualizações para quem já instalou.** Guarde uma cópia em lugar privado e nunca a coloque no Git, em releases ou em conversas. A senha do arquivo é a padrão de depuração e não protege nada: quem tiver o arquivo pode assinar versões no seu lugar.
+
+Um APK compilado por outra pessoa tem outra assinatura e só instala depois de remover o oficial.
+
+## Versão nova
+
+1. Aumente `versionCode` e `versionName` em `AndroidManifest.xml` e a versão esperada em `tests/test_stream_ui.py`.
+2. Rode os testes ([tests/README.md](../tests/README.md)).
+3. Gere o APK e atualize o [CHANGELOG.md](../CHANGELOG.md).
+4. Publique o código na mesma tag do APK, como pede a GPL-3.0.
+
+## Ícone
+
+`python3 tools/icon.py res` redesenha os arquivos em `res/drawable`, e `python3 tools/icon.py svg arquivo.svg` gera uma prévia.

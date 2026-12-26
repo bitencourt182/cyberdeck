@@ -1,0 +1,109 @@
+# Preparar a máquina Linux
+
+O terminal SSH funciona com qualquer Linux que aceite login por senha. Este guia é para o **desktop remoto**.
+
+Os scripts foram feitos para um container LXC com **Arch Linux**, sem placa de vídeo e sem tela. Em outra distribuição, use-os como referência.
+
+## Como funciona
+
+| Peça | Função |
+|---|---|
+| `pocketlink-desktop.service` | Tela virtual (Xvfb, `:1`) de até 2160×2160 com o ambiente gráfico |
+| `pocketlink-sunshine.service` | Sunshine: captura a tela, codifica em H.264 pelo processador e recebe teclado e mouse |
+| `pocketlink-resolution` | Muda o tamanho da tela; o Sunshine o executa a cada conexão |
+| `pocketlink-abnt2` | Prepara o layout brasileiro |
+| `pocketlink-pair` | Aprova o pareamento que o app pede por SSH |
+| saída de som `pocketlink` | Placa de som virtual do PulseAudio |
+
+Não é preciso GPU, `/dev/uinput` nem container privilegiado: sem uinput, o Sunshine usa XTest, que é o que funciona com o Xvfb.
+
+## Antes de começar
+
+Ajuste nos scripts de `tools/guest/`:
+- o usuário, que aparece como `usuario` no repositório público;
+- o nome da máquina: `setup-stream.sh` e `setup-audio.sh` só rodam se o hostname for `archlinux`.
+
+Pacotes usados: `python`, `xorg-xauth`, `xorg-xdpyinfo`, `xorg-xprop`, `xorg-xrandr`, `xorg-setxkbmap`, `xorg-xmodmap`, `dbus` e um ambiente gráfico (`i3-wm` por padrão).
+
+Em `~/.local/opt/sunshine-ct129/` devem existir:
+- `squashfs-root/`: o AppImage oficial do [Sunshine](https://github.com/LizardByte/Sunshine/releases), conferido pelo SHA-256 e extraído com `--appimage-extract`. Versão testada: 2026.914.233613;
+- `xvfb/usr/bin/Xvfb`: o Xvfb extraído do pacote `xorg-server-xvfb`, ou um link para o Xvfb do sistema.
+
+## Instalação
+
+**1. Auxiliares**, como o usuário do desktop, na pasta do projeto:
+
+```sh
+install -Dm755 tools/guest/pocketlink-resolution ~/.local/bin/pocketlink-resolution
+install -Dm755 tools/guest/pocketlink-pair       ~/.local/bin/pocketlink-pair
+install -Dm755 tools/guest-abnt2.sh              ~/.local/bin/pocketlink-abnt2
+```
+
+**2. Desktop e Sunshine**, como root:
+
+```sh
+bash tools/guest/setup-stream.sh
+systemctl enable pocketlink-desktop pocketlink-sunshine
+```
+
+O Sunshine começa atendendo só dentro da própria máquina.
+
+**3. Credencial do painel**, como o usuário do desktop:
+
+```sh
+~/.local/bin/pocketlink-pair --init
+```
+
+Ela é aleatória e fica só na máquina, em `~/.config/pocketlink-stream/admin.json`.
+
+**4. Abrir para a rede**, só depois do passo 3. Em `~/.config/pocketlink-stream/sunshine.conf`, troque `bind_address = 127.0.0.1` por `bind_address = 0.0.0.0` e, como root, rode `systemctl restart pocketlink-sunshine`. O painel administrativo continua restrito à própria máquina.
+
+**5. Som**, como root, sem ninguém conectado:
+
+```sh
+bash tools/guest/setup-audio.sh
+```
+
+Feche e abra de novo os programas que já estavam rodando, como o navegador.
+
+## Portas
+
+O celular precisa alcançar estas portas pela LAN ou VPN. **Não as redirecione no roteador.**
+
+| Uso | Portas |
+|---|---|
+| SSH | TCP 22 |
+| Streaming | TCP 47984, 47989 e 48010; UDP 47998 a 48000 |
+
+## Trocar o ambiente gráfico
+
+`setup-stream.sh` usa o i3. Para outro, instale-o e mude a última linha de `~/.local/bin/pocketlink-desktop`:
+
+```sh
+dbus-run-session -- i3                       # padrão
+dbus-run-session -- /usr/bin/mate-session    # MATE
+```
+
+Depois rode `systemctl restart pocketlink-desktop`. **Isso fecha todos os programas abertos no desktop.**
+
+## Teclado ABNT2
+
+Sem uinput, o Sunshine não alcança as teclas Ç, til e circunflexo. O `pocketlink-abnt2` cria atalhos internos (F13 a F18) para elas e precisa rodar **antes** do Sunshine; o serviço do desktop já faz isso. Se o ambiente gráfico trocar o layout depois, os acentos param: deixe o layout dele em português do Brasil e reinicie o Sunshine.
+
+Os programas também precisam de um idioma UTF-8, como `pt_BR.UTF-8`.
+
+## Manutenção
+
+```sh
+systemctl status pocketlink-desktop pocketlink-sunshine
+journalctl -u pocketlink-sunshine -n 50
+```
+
+| Ação | O que acontece |
+|---|---|
+| `systemctl restart pocketlink-sunshine` | Derruba o streaming; os programas ficam abertos |
+| `systemctl restart pocketlink-desktop` | **Fecha tudo** e reinicia os dois serviços |
+
+**Vídeo com um único quadro e `Could not get image reply` no log:** o tamanho anunciado pela tela virtual não bate com o real. Rode `pocketlink-resolution 1080` dentro da sessão gráfica e reinicie o Sunshine.
+
+**Celular novo:** só pareie de novo pelo app. Para remover um antigo, use a lista de clientes no painel do Sunshine.
