@@ -11,6 +11,10 @@ final class StreamSession implements StreamNative.Listener {
   int setup(int width,int height,int fps);
   int frame(byte[] data,int length,int sps,int pps,boolean idr,long presentationUs);
  }
+ interface Audio {
+  void open(int rate,int channels);
+  void play(short[] pcm,int frames);
+ }
  interface Events {
   void started();
   /** At most once, from any thread, and never after close(). */
@@ -18,12 +22,12 @@ final class StreamSession implements StreamNative.Listener {
  }
  private static final ReentrantLock CORE=new ReentrantLock(true);
  private static volatile StreamSession owner;
- private final Video video;private final Events events;
+ private final Video video;private final Audio audio;private final Events events;
  final StreamInput input;
  private boolean over; // guarded by this
  private volatile boolean closed;
 
- StreamSession(Video video,Events events){this.video=video;this.events=events;input=new StreamInput(new StreamNative());}
+ StreamSession(Video video,Audio audio,Events events){this.video=video;this.audio=audio;this.events=events;input=new StreamInput(new StreamNative());}
 
  /** Blocks until connected or failed; both outcomes arrive through Events. */
  void start(StreamHost.Launch l){
@@ -49,6 +53,8 @@ final class StreamSession implements StreamNative.Listener {
 
  public int video(int format,int width,int height,int fps){return (format&0xf)==0?NO_DECODER:video.setup(width,height,fps);}
  public int frame(byte[] data,int length,int sps,int pps,boolean idr,long us){return closed?StreamNative.OK:video.frame(data,length,sps,pps,idr,us);}
+ public void audio(int rate,int channels){if(!closed)audio.open(rate,channels);}
+ public void samples(short[] pcm,int frames){if(!closed)audio.play(pcm,frames);}
  public void started(){synchronized(this){if(over)return;}events.started();}
  public void stageFailed(int stage,int error){end(stage(stage,error));}
  public void terminated(int error){end(ending(error));}

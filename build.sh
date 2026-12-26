@@ -44,18 +44,22 @@ if [[ -f $project/native/pocketlink_stream.c ]]; then
  stage="$POCKETLINK_CACHE/native-moonlight/stage-arm64"; ndk=${ANDROID_NDK_ROOT:-$POCKETLINK_CACHE/native-rdp/android-ndk-r29}/toolchains/llvm/prebuilt/linux-x86_64/bin
  [[ -f $stage/SHA256SUMS && -x $ndk/clang ]] || { echo "Missing Moonlight stage or NDK r29; see tools/BUILD.md" >&2; exit 1; }
  (cd "$stage" && sha256sum --quiet -c SHA256SUMS)
+ # Prebuilt Opus from the pinned Moonlight Android tree; only our bridge links it.
+ opus="$POCKETLINK_CACHE/native-moonlight/src/moonlight-android/app/src/main/jni/moonlight-core/opus"
+ echo "d6c39b9135017ab76a42e364569f18622e6e3df691ac2d1d9d36ee4a02eb2e13  $opus/arm64-v8a/libopus.a" | sha256sum --quiet -c
  mkdir -p "$work/native/lib/arm64-v8a"; abi="$work/native/lib/arm64-v8a"
  cp "$stage/lib/arm64-v8a/libmoonlight-common-c.so" "$abi/"
- "$ndk/clang" --target=aarch64-linux-android26 -std=gnu11 -O2 -Wall -Wextra -Werror -fPIC -shared -fvisibility=hidden -I"$stage/include" -o "$abi/libpocketlink_stream.so" "$project/native/pocketlink_stream.c" \
-  -L"$abi" -lmoonlight-common-c -llog -Wl,-soname,libpocketlink_stream.so -Wl,--no-undefined -Wl,-z,max-page-size=16384 -s
+ "$ndk/clang" --target=aarch64-linux-android26 -std=gnu11 -O2 -Wall -Wextra -Werror -fPIC -shared -fvisibility=hidden -I"$stage/include" -I"$opus/include" -o "$abi/libpocketlink_stream.so" "$project/native/pocketlink_stream.c" "$opus/arm64-v8a/libopus.a" \
+  -L"$abi" -lmoonlight-common-c -llog -lm -Wl,--exclude-libs,ALL -Wl,-soname,libpocketlink_stream.so -Wl,--no-undefined -Wl,-z,max-page-size=16384 -s
  for so in "$abi"/*.so; do "$ndk/llvm-readelf" -lW "$so" | awk '/^ *LOAD/ {n++; if ($NF != "0x4000") bad=1} END {exit (bad || !n)}' || { echo "Not 16 KiB aligned: $so" >&2; exit 1; }; done
- python3 - "$work/base.apk" "$work/native" "$stage" <<'PY'
+ python3 - "$work/base.apk" "$work/native" "$stage" "$project/native/opus-LICENSE.txt" <<'PY'
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED, ZIP_STORED
 import sys
-apk,native,stage=map(Path,sys.argv[1:])
+apk,native,stage,opus=map(Path,sys.argv[1:])
 with ZipFile(apk,'a') as z:
     for p in sorted(native.rglob('*.so')): z.write(p,str(p.relative_to(native)),compress_type=ZIP_STORED) # mapped in place
+    z.write(opus,'assets/licenses/streaming/opus.txt',compress_type=ZIP_DEFLATED)
     for p in [*sorted((stage/'licenses').glob('*.txt')),stage/'PINS.txt']: z.write(p,'assets/licenses/streaming/'+p.name,compress_type=ZIP_DEFLATED)
 PY
 fi

@@ -7,7 +7,7 @@ class StreamUi(unittest.TestCase):
  def setUp(self): self.main=(S/'MainActivity.java').read_text()
  def test_version_and_network_policy(self):
   m=ET.parse(P/'AndroidManifest.xml').getroot()
-  self.assertEqual((m.get(A+'versionCode'),m.get(A+'versionName'),m.get('package')),('18','0.18','app.pocket'))
+  self.assertEqual((m.get(A+'versionCode'),m.get(A+'versionName'),m.get('package')),('19','0.19','app.pocket'))
   app=m.find('application')
   self.assertEqual(app.get(A+'usesCleartextTraffic'),'false'); self.assertEqual(app.get(A+'allowBackup'),'false')
  def test_favorite_offers_terminal_and_streaming_only(self):
@@ -30,6 +30,9 @@ class StreamUi(unittest.TestCase):
  def test_decoder_asks_for_low_latency_h264(self):
   d=(S/'H264Decoder.java').read_text()
   for used in ('"video/avc"','"low-latency"','KEY_PRIORITY'): self.assertIn(used,d)
+ def test_sound_is_played_and_never_ends_the_session(self):
+  v=(S/'StreamView.java').read_text(); self.assertIn('speaker.release()',v); self.assertIn('STREAM_MUSIC',self.main)
+  self.assertNotRegex((S/'Speaker.java').read_text(),r'StreamException|events\.')
  def test_client_key_is_wrapped_by_its_own_keystore_key(self):
   s=(S/'StreamStore.java').read_text()
   self.assertIn('"AndroidKeyStore"',s); self.assertIn('app.pocket.streaming.aes.v1',s); self.assertIn('SecretBox.sealStreamKey',s)

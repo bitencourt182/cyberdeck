@@ -1,4 +1,4 @@
-/* PocketLink JNI bridge for moonlight-common-c (GPL-3.0). Audio is requested by the protocol and discarded. */
+/* PocketLink JNI bridge for moonlight-common-c (GPL-3.0). Audio is decoded here with the Opus build pinned by Moonlight Android. */
 #include <jni.h>
 #include <pthread.h>
 #include <stdarg.h>
@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "Limelight.h"
+#include "opus_multistream.h"
 #ifdef __ANDROID__
 #include <android/log.h>
 #endif
@@ -15,7 +16,10 @@ static pthread_key_t attached;
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 static jobject sink;      /* guarded by lock: the termination callback runs on a detached thread */
 static jbyteArray buffer; /* decoder thread only, between start and stop */
-static jmethodID m_video, m_frame, m_started, m_stage, m_terminated;
+static jshortArray pcm;   /* audio thread only, between start and stop */
+static OpusMSDecoder *opus;
+static int opus_channels, opus_frames;
+static jmethodID m_video, m_frame, m_started, m_stage, m_terminated, m_audio, m_samples;
 
 static void detach(void *unused) { (void)unused; (*vm)->DetachCurrentThread(vm); }
 
@@ -29,7 +33,9 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *v, void *reserved) {
     m_started = m_frame ? (*env)->GetMethodID(env, c, "started", "()V") : NULL;
     m_stage = m_started ? (*env)->GetMethodID(env, c, "stageFailed", "(II)V") : NULL;
     m_terminated = m_stage ? (*env)->GetMethodID(env, c, "terminated", "(I)V") : NULL;
-    return m_terminated ? JNI_VERSION_1_6 : JNI_ERR;
+    m_audio = m_terminated ? (*env)->GetMethodID(env, c, "audio", "(II)V") : NULL;
+    m_samples = m_audio ? (*env)->GetMethodID(env, c, "samples", "([SI)V") : NULL;
+    return m_samples ? JNI_VERSION_1_6 : JNI_ERR;
 }
 
 static JNIEnv *environment(void) {
@@ -92,10 +98,45 @@ static int video_frame(PDECODE_UNIT unit) {
     }
     return r;
 }
-static int audio_init(int configuration, const POPUS_MULTISTREAM_CONFIGURATION opus, void *context, int flags) {
-    (void)configuration; (void)opus; (void)context; (void)flags; return 0;
+#define AUDIO_MAX_FRAMES 5760 /* 120 ms at 48 kHz, the longest Opus packet */
+#define AUDIO_MAX_LAG_MS 80
+static void audio_close(void) {
+    JNIEnv *env = environment();
+    if (opus) { opus_multistream_decoder_destroy(opus); opus = NULL; }
+    if (pcm && env) (*env)->DeleteGlobalRef(env, pcm);
+    pcm = NULL;
 }
-static void audio_sample(char *data, int length) { (void)data; (void)length; }
+/* Sound is optional: a failure here leaves the session silent instead of refusing it. */
+static int audio_init(int configuration, const POPUS_MULTISTREAM_CONFIGURATION config, void *context, int flags) {
+    (void)configuration; (void)context; (void)flags;
+    JNIEnv *env = environment(); int error = 0;
+    audio_close();
+    if (!env || config->channelCount < 1 || config->channelCount > 2) return 0;
+    opus = opus_multistream_decoder_create(config->sampleRate, config->channelCount, config->streams,
+                                           config->coupledStreams, config->mapping, &error);
+    if (!opus) return 0;
+    opus_channels = config->channelCount; opus_frames = config->samplesPerFrame;
+    jshortArray fresh = (*env)->NewShortArray(env, AUDIO_MAX_FRAMES * opus_channels);
+    if (fresh) { pcm = (*env)->NewGlobalRef(env, fresh); (*env)->DeleteLocalRef(env, fresh); }
+    jobject s = thrown(env) || !pcm ? NULL : listener(env);
+    if (!s) { audio_close(); return 0; }
+    (*env)->CallVoidMethod(env, s, m_audio, config->sampleRate, opus_channels); thrown(env);
+    (*env)->DeleteLocalRef(env, s);
+    return 0;
+}
+static void audio_sample(char *data, int length) {
+    static opus_int16 out[AUDIO_MAX_FRAMES * 2]; /* one audio thread per process */
+    if (!opus) return;
+    /* No data means a lost packet: Opus conceals one frame. */
+    int n = opus_multistream_decode(opus, (const unsigned char *)data, data ? length : 0, out,
+                                    data && length ? AUDIO_MAX_FRAMES : opus_frames, 0);
+    if (n <= 0 || LiGetPendingAudioDuration() > AUDIO_MAX_LAG_MS) return; /* catch up instead of drifting behind the video */
+    JNIEnv *env = environment(); jobject s = env ? listener(env) : NULL;
+    if (!s) return;
+    (*env)->SetShortArrayRegion(env, pcm, 0, n * opus_channels, out);
+    if (!thrown(env)) { (*env)->CallVoidMethod(env, s, m_samples, pcm, n); thrown(env); }
+    (*env)->DeleteLocalRef(env, s);
+}
 
 static void connected(void) {
     JNIEnv *env = environment(); jobject s = env ? listener(env) : NULL;
@@ -152,8 +193,8 @@ API(jint, start)(JNIEnv *env, jclass c, jobject target, jstring host, jstring ve
     (*env)->GetByteArrayRegion(env, key, 0, 16, (jbyte *)stream.remoteInputAesKey);
     (*env)->GetByteArrayRegion(env, iv, 0, 16, (jbyte *)stream.remoteInputAesIv);
     video.setup = video_setup; video.submitDecodeUnit = video_frame;
-    audio.init = audio_init; audio.decodeAndPlaySample = audio_sample;
-    audio.capabilities = CAPABILITY_DIRECT_SUBMIT | CAPABILITY_SUPPORTS_ARBITRARY_AUDIO_DURATION;
+    audio.init = audio_init; audio.cleanup = audio_close; audio.decodeAndPlaySample = audio_sample;
+    audio.capabilities = CAPABILITY_SUPPORTS_ARBITRARY_AUDIO_DURATION;
     events.connectionStarted = connected; events.stageFailed = stage_failed;
     events.connectionTerminated = terminated; events.logMessage = message;
 

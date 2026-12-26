@@ -35,3 +35,5 @@ With no uinput, Sunshine falls back to XTest, which resolves each GameStream key
 ## End to end against a disposable Sunshine
 
 `FIXTURE=DIR tests/stream/e2e-fixture.sh [--do ...]` starts Xvfb 1080×1080, xterm, xev and the official Sunshine AppImage in a network namespace that has only loopback, pairs, streams, resumes and quits. `DIR/out` keeps the video, the typed text and the X events. `SSH_PYTHON` (a Python with asyncssh) pairs through `Ssh.java`; `KILL_SERVER=1` kills the server mid-stream; `NO_ALIASES=1` skips the guest aliases.
+
+Audio: `--pcm FILE` on `stream` saves the received sound as 16-bit little-endian stereo PCM. The probe needs `libopus.so.0` (Debian `libopus0`) in `$POCKETLINK_CACHE/host-opus/` or `HOST_OPUS`. The guest gets its virtual sound card from `tools/guest/setup-audio.sh`.

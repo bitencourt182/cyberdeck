@@ -6,6 +6,9 @@ final class StreamNative implements StreamInput.Port {
   int video(int format,int width,int height,int fps);
   /** {@code data} is reused between calls: SPS, PPS (their lengths are zero except on IDR frames), then the picture, in Annex B. */
   int frame(byte[] data,int length,int sps,int pps,boolean idr,long presentationUs);
+  void audio(int rate,int channels);
+  /** Interleaved 16-bit PCM; {@code pcm} is reused between calls. Blocking here paces playback. */
+  void samples(short[] pcm,int frames);
   void started();
   void stageFailed(int stage,int error);
   void terminated(int error);

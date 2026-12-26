@@ -10,7 +10,7 @@ final class StreamView extends LinearLayout implements SurfaceHolder.Callback {
  interface Listener {void ended(StreamException reason);}
  private final StreamHost.Launch launch;private final Listener listener;
  private final FrameLayout viewport;private final SurfaceView screen;private final TextView status;private final NotebookDeck deck;
- private H264Decoder decoder;private StreamSession session;
+ private H264Decoder decoder;private StreamSession session;private final Speaker speaker=new Speaker();
  private int imageWidth,imageHeight;private boolean showing,closed;
 
  StreamView(Activity a,StreamHost.Launch launch,Listener listener){
@@ -41,7 +41,7 @@ final class StreamView extends LinearLayout implements SurfaceHolder.Callback {
    public void showing(int w,int h){post(()->show(w,h));}
    public void failed(StreamException e){session.fail(e);}
   });
-  session=new StreamSession(decoder,new StreamSession.Events(){
+  session=new StreamSession(decoder,speaker,new StreamSession.Events(){
    public void started(){}
    public void ended(StreamException e){post(()->end(e));}
   });
@@ -62,7 +62,7 @@ final class StreamView extends LinearLayout implements SurfaceHolder.Callback {
  void close(){
   if(closed)return;
   closed=true;showing=false;deck.setVisibility(INVISIBLE);
-  final StreamSession s=session;final H264Decoder d=decoder;if(s==null)return;
+  speaker.release();final StreamSession s=session;final H264Decoder d=decoder;if(s==null)return;
   s.input.close();new Thread(()->{s.close();d.release();},"pocket-stream-close").start();
  }
 }

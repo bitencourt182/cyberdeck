@@ -23,7 +23,7 @@ public class StreamProbe {
   if(a.length==0||!Arrays.asList("pair","info","stream","quit").contains(a[0]))throw new Usage("comando: pair | info | stream | quit");
   Map<String,String> o=new HashMap<>();List<String> actions=new ArrayList<>();
   for(int i=1;i<a.length;i+=2){if(i+1==a.length||!a[i].startsWith("--"))throw new Usage(a[i]);if(a[i].equals("--do"))actions.add(a[i+1]);else o.put(a[i].substring(2),a[i+1]);}
-  for(String k:o.keySet())if(!Arrays.asList("host","state","device","approver","ssh-user","ssh-port","ssh-pin","seconds","out","size").contains(k))throw new Usage("--"+k);
+  for(String k:o.keySet())if(!Arrays.asList("host","state","device","approver","ssh-user","ssh-port","ssh-pin","seconds","out","size","pcm").contains(k))throw new Usage("--"+k);
   for(String t:actions)act(null,null,t); // validate before touching the network
   String host=need(o,"host");Path state=Paths.get(need(o,"state"));
   if(!Files.isDirectory(state))Files.createDirectories(state,PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")));
@@ -48,13 +48,19 @@ public class StreamProbe {
   int side=Resolution.parse(o.getOrDefault("size","1080"));long begin=System.nanoTime();
   StreamHost.Launch launch=client.open(side,side,30,StreamNative.launchQuery());
   long[] n=new long[4];int[] size=new int[3];CountDownLatch first=new CountDownLatch(1),over=new CountDownLatch(1);StreamException[] reason=new StreamException[1];
-  try(OutputStream file=new BufferedOutputStream(Files.newOutputStream(out))){
+  int[] sound=new int[3];
+  try(OutputStream file=new BufferedOutputStream(Files.newOutputStream(out));OutputStream raw=o.containsKey("pcm")?new BufferedOutputStream(Files.newOutputStream(Paths.get(o.get("pcm")))):OutputStream.nullOutputStream()){
    StreamSession session=new StreamSession(new StreamSession.Video(){
     public int setup(int w,int h,int fps){size[0]=w;size[1]=h;size[2]=fps;return 0;}
     public int frame(byte[] d,int length,int sps,int pps,boolean idr,long us){
      if(n[0]==0&&(!idr||sps==0||pps==0))return StreamNative.NEED_IDR;
      try{file.write(d,0,length);}catch(IOException e){throw new UncheckedIOException(e);}
      if(n[0]++==0)n[3]=(System.nanoTime()-begin)/1000000;if(idr)n[1]++;n[2]+=length;first.countDown();return 0;}
+   },new StreamSession.Audio(){
+    public void open(int rate,int channels){sound[0]=rate;sound[1]=channels;}
+    public void play(short[] pcm,int frames){
+     byte[] b=new byte[frames*sound[1]*2];java.nio.ByteBuffer.wrap(b).order(java.nio.ByteOrder.LITTLE_ENDIAN).asShortBuffer().put(pcm,0,frames*sound[1]);
+     try{raw.write(b);}catch(IOException e){throw new UncheckedIOException(e);}sound[2]+=frames;}
    },new StreamSession.Events(){public void started(){}public void ended(StreamException e){reason[0]=e;first.countDown();over.countDown();}});
    Thread hook=new Thread(session::close);Runtime.getRuntime().addShutdownHook(hook); // Ctrl-C also releases keys
    session.start(launch);
@@ -64,7 +70,7 @@ public class StreamProbe {
   }
   if(reason[0]!=null)throw reason[0];
   if(n[0]==0)throw new StreamException(StreamException.Kind.CAPTURE,"Nenhum quadro em 20 s.");
-  System.out.println("{\"ok\":true,\"frames\":"+n[0]+",\"idr\":"+n[1]+",\"bytes\":"+n[2]+",\"first_frame_ms\":"+n[3]+",\"negotiated\":\""+size[0]+"x"+size[1]+"x"+size[2]+"\",\"actions\":"+actions.size()+",\"out\":\""+out+"\"}");return 0;
+  System.out.println("{\"ok\":true,\"frames\":"+n[0]+",\"idr\":"+n[1]+",\"bytes\":"+n[2]+",\"first_frame_ms\":"+n[3]+",\"negotiated\":\""+size[0]+"x"+size[1]+"x"+size[2]+"\",\"audio\":\""+sound[0]+"x"+sound[1]+"\",\"audio_ms\":"+(sound[0]==0?0:sound[2]*1000L/sound[0])+",\"actions\":"+actions.size()+",\"out\":\""+out+"\"}");return 0;
  }
  /** move:DX,DY  click:1|2|4  key:[ctrl+][shift+][super+]KEY  type:TEXT (key events)  utf8:TEXT (text events)  wait:MS */
  static void act(StreamInput in,StreamInput text,String t)throws Exception{

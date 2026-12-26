@@ -173,6 +173,7 @@ public class MainActivity extends Activity {
  void showStream(Favorites f,StreamHost.Launch launch){
   active=true;connecting=false;if(password!=null)password.setText("");
   stream=new StreamView(this,launch,reason->{disconnect();choose(f,describe(reason));});
+  setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
   setContentView(stream);immersive();
  }
  void immersive(){getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY|View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);}
