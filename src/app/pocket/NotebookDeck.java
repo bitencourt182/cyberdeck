@@ -8,23 +8,23 @@ import android.graphics.drawable.RippleDrawable;
 import android.view.*;
 import android.widget.*;
 
-/** Base of a notebook opened flat: hinge, keyboard, then touchpad and numeric keypad. Nothing covers the framebuffer. */
+/** Base of a notebook opened flat: hinge, keyboard, then a centred touchpad. Nothing covers the framebuffer. */
 final class NotebookDeck extends LinearLayout {
  interface Input {void move(float dx,float dy);void click(int button);void keys(int[] symbols,boolean ctrl,boolean shift,boolean superKey);}
- private static final int KEY=0,PAD=1,DIGIT=2;
+ private static final int KEY=0,PAD=1;
  private static final int HOME=0xff50,END=0xff57;
  final Input input;
  final LinearLayout keyboard,palm;
  final AbntKeyboard compose=new AbntKeyboard();
  int layer=CompactAbnt.LETTERS;
- boolean shift,ctrl,superKey,numpad=true;
+ boolean shift,ctrl,superKey;
  NotebookDeck(Context c,Input input){
   super(c);this.input=input;setOrientation(VERTICAL);setBackgroundColor(0xff121316);
   addView(new Hinge(c),new LayoutParams(-1,dp(18)));
   keyboard=new LinearLayout(c);keyboard.setOrientation(VERTICAL);keyboard.setPadding(dp(2),dp(2),dp(2),dp(2));keyboard.setBackground(face(0xff060708,0xff24262b,6));
   LayoutParams well=new LayoutParams(-1,0);well.setMargins(dp(3),dp(3),dp(3),0);addView(keyboard,well);
-  palm=new LinearLayout(c);palm.setPadding(dp(3),dp(6),dp(3),dp(6));addView(palm,new LayoutParams(-1,0,1));
-  drawKeyboard();drawPalm();
+  palm=new LinearLayout(c);palm.setGravity(Gravity.CENTER_HORIZONTAL);palm.setWeightSum(1);palm.setPadding(0,dp(8),0,dp(10));addView(palm,new LayoutParams(-1,0,1));
+  drawKeyboard();drawPad();
  }
  /** Keys stay close to square: rows are capped and the palm rest takes the remaining height. */
  static int keyboardHeight(int deck,int max){return Math.max(0,Math.min(max,deck/2));}
@@ -33,12 +33,9 @@ final class NotebookDeck extends LinearLayout {
   super.onMeasure(widthSpec,heightSpec);
  }
  int dp(int x){return Math.round(x*getResources().getDisplayMetrics().density);}
- void drawPalm(){
-  palm.removeAllViews();drawPad();if(numpad)drawNumpad();
- }
  void drawPad(){
   LinearLayout side=new LinearLayout(getContext());side.setOrientation(VERTICAL);
-  palm.addView(side,new LayoutParams(0,-1,1.25f));
+  palm.addView(side,new LayoutParams(0,-1,.78f));
   LinearLayout clicks=new LinearLayout(getContext());side.addView(clicks,new LayoutParams(-1,dp(44)));
   keycap(clicks,"","Clique esquerdo",1,false,PAD,()->input.click(1));
   keycap(clicks,"•••","Clique do meio",.6f,false,PAD,()->input.click(2)).setTextColor(0xff6d9ede);
@@ -47,18 +44,6 @@ final class NotebookDeck extends LinearLayout {
   pad.setBackground(face(0xff191b1f,0xff34373e,8));
   LayoutParams space=new LayoutParams(-1,0,1);space.setMargins(dp(1),dp(3),dp(1),dp(1));side.addView(pad,space);
   pointer(pad);
- }
- void drawNumpad(){
-  LinearLayout block=new LinearLayout(getContext());block.setOrientation(VERTICAL);block.setPadding(dp(2),dp(2),dp(2),dp(2));block.setBackground(face(0xff060708,0xff24262b,6));
-  LayoutParams lp=new LayoutParams(0,-1,1);lp.setMargins(dp(5),0,0,0);palm.addView(block,lp);
-  for(String line:new String[]{"/*-","789+","456=","123%"}){
-   LinearLayout keys=row(block,1);
-   if(line.length()==3)keycap(keys,"⌫","Backspace",1,false,KEY,()->send(AbntKeyboard.BACK));
-   for(char c:line.toCharArray())keycap(keys,String.valueOf(c),null,1,false,Character.isDigit(c)?DIGIT:KEY,()->send(c));
-  }
-  LinearLayout last=row(block,1);
-  keycap(last,"0",null,2,false,DIGIT,()->send('0'));keycap(last,",",null,1,false,KEY,()->send(','));
-  keycap(last,"↵","Enter",1,false,KEY,()->send(AbntKeyboard.ENTER));
  }
  void pointer(View target){
   target.setOnClickListener(v->{v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);input.click(1);});
@@ -80,7 +65,6 @@ final class NotebookDeck extends LinearLayout {
   LinearLayout top=row(keyboard,.72f);
   int[] nav={AbntKeyboard.ESC,AbntKeyboard.TAB,HOME,END,AbntKeyboard.LEFT,AbntKeyboard.UP,AbntKeyboard.DOWN,AbntKeyboard.RIGHT,AbntKeyboard.DEL};
   for(int k:nav)keycap(top,k==HOME?"Home":k==END?"End":CompactAbnt.label(k),null,1,false,KEY,()->send(k));
-  keycap(top,"Num",numpad?"Esconder teclado numérico":"Mostrar teclado numérico",1,numpad,KEY,()->{numpad=!numpad;drawKeyboard();drawPalm();});
   int[][] rows=CompactAbnt.rows(layer,shift);
   for(int r=0;r<rows.length;r++){
    LinearLayout keys=row(keyboard,1);
@@ -89,7 +73,7 @@ final class NotebookDeck extends LinearLayout {
    if(r==2)keycap(keys,"⌫","Backspace",1.45f,false,KEY,()->send(AbntKeyboard.BACK));
   }
   LinearLayout bottom=row(keyboard,1);
-  keycap(bottom,layer==CompactAbnt.NUMBERS?"ABC":"@#1","Alternar números e símbolos",1.1f,layer==CompactAbnt.NUMBERS,KEY,()->switchLayer(CompactAbnt.NUMBERS));
+  keycap(bottom,layer==CompactAbnt.NUMBERS?"ABC":"123","Alternar números e símbolos",1.1f,layer==CompactAbnt.NUMBERS,KEY,()->switchLayer(CompactAbnt.NUMBERS));
   keycap(bottom,layer==CompactAbnt.ACCENTS?"ABC":"´~","Alternar acentos",1.1f,layer==CompactAbnt.ACCENTS,KEY,()->switchLayer(CompactAbnt.ACCENTS));
   keycap(bottom,"Ctrl","Control",1.1f,ctrl,KEY,()->{ctrl=!ctrl;drawKeyboard();});
   Button win=keycap(bottom,"Super","Super. Toque e depois pressione a tecla do atalho. Segure para enviar Super sozinha.",1.35f,superKey,KEY,()->{superKey=!superKey;drawKeyboard();});
@@ -114,7 +98,7 @@ final class NotebookDeck extends LinearLayout {
   Button b=new Button(getContext());b.setText(label);if(description!=null)b.setContentDescription(description);
   b.setAllCaps(false);b.setStateListAnimator(null);b.setMaxLines(1);b.setTypeface(Typeface.MONOSPACE);b.setGravity(Gravity.CENTER);
   // Legends are sized in dp: a large system font must not clip inside a fixed key.
-  b.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP,label.length()>3?11:label.length()>1?12:kind==DIGIT?18:16);
+  b.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP,label.length()>3?11:label.length()>1?12:16);
   b.setPadding(0,0,0,0);b.setMinimumWidth(0);b.setMinWidth(0);b.setMinimumHeight(0);b.setMinHeight(0);
   b.setTextColor(on?0xffb9d7ff:0xfff0f3fa);b.setShadowLayer(dp(2),0,0,0x809ac4ff);
   GradientDrawable cap=face(0,on?0xff6d9ede:0xff363940,4);cap.setOrientation(GradientDrawable.Orientation.TOP_BOTTOM);

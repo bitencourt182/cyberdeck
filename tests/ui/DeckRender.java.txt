@@ -16,10 +16,11 @@ public class RenderTest {
   ImageView img=new ImageView(a);img.setImageBitmap(BitmapFactory.decodeFile("/root/.hermes/cache/scratch/pl-last.png"));img.setScaleType(ImageView.ScaleType.FIT_XY);
   LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,0);root.addView(img,lp);root.addView(deck,new LinearLayout.LayoutParams(-1,0,1));
   int d=3;int[][] sizes={{360,800},{360,880},{360,700},{360,640}};
-  for(int[] s:sizes){lp.height=DesktopViewport.height(s[0]*d,s[1]*d,330*d);shot(root,s[0]*d,s[1]*d,"v16-"+s[1]);}
-  find(deck,"7").performClick();find(deck,"Super").performClick();find(deck,"1").performClick();find(deck,"Clique do meio").performClick();find(deck,"Home").performClick();
-  Assert.assertEquals("[[55]falsefalsefalse, [49]falsefalsetrue, b2, [65360]falsefalsefalse]",log.toString());
-  lp.height=1080;find(deck,"Super").performClick();shot(root,1080,2400,"v16-super");find(deck,"Super").performClick();
-  find(deck,"@#1").performClick();find(deck,"Num").performClick();Assert.assertNull(find(deck,"789"));shot(root,1080,2400,"v16-sem-num");
+  for(int[] s:sizes){lp.height=DesktopViewport.height(s[0]*d,s[1]*d,330*d);shot(root,s[0]*d,s[1]*d,"v17-"+s[1]);}
+  find(deck,"Super").performClick();find(deck,"q").performClick();find(deck,"Clique do meio").performClick();find(deck,"Home").performClick();
+  Assert.assertEquals("[[113]falsefalsetrue, b2, [65360]falsefalsefalse]",log.toString());
+  Assert.assertNull(find(deck,"Num"));Assert.assertNull(find(deck,"7"));
+  View side=deck.palm.getChildAt(0);Assert.assertEquals(side.getLeft(),deck.palm.getWidth()-side.getRight(),1);
+  find(deck,"123").performClick();Assert.assertNotNull(find(deck,"7"));lp.height=1080;shot(root,1080,2400,"v17-123");
  }
 }
