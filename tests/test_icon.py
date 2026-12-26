@@ -2,7 +2,7 @@ import pathlib, unittest, xml.etree.ElementTree as ET
 P=pathlib.Path(__file__).resolve().parents[1]
 A='{http://schemas.android.com/apk/res/android}'
 class Icon(unittest.TestCase):
- def test_launcher_has_adaptive_terminal_icon(self):
+ def test_launcher_has_adaptive_cyberdeck_icon(self):
   app=ET.parse(P/'AndroidManifest.xml').find('application')
   self.assertEqual(app.get(A+'icon'),'@mipmap/ic_launcher')
   self.assertEqual(app.get(A+'roundIcon'),'@mipmap/ic_launcher')
@@ -10,7 +10,7 @@ class Icon(unittest.TestCase):
   self.assertEqual(resource.tag,'adaptive-icon')
   fg=resource.find('foreground').get(A+'drawable').split('/')[-1]
   back=resource.find('background').get(A+'drawable').split('/')[-1]
-  self.assertIn('M0,0H108V108H0Z',(P/f'res/drawable/{back}.xml').read_text()) # the screen reaches every edge
+  self.assertIn('M0,0H108V108H0Z',(P/f'res/drawable/{back}.xml').read_text()) # the field reaches every edge
   art=ET.parse(P/f'res/drawable/{fg}.xml').getroot()
-  self.assertGreaterEqual(len(art.findall('path')),4)
+  self.assertEqual(len(art.findall('path')),2) # white letters, red cursor
 if __name__=='__main__':unittest.main()

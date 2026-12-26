@@ -1,8 +1,10 @@
 'use strict';
 (() => {
+  const names=['page','case','line','accent','light','fill','mark','ink'], look={page:'#0b0c0e',mark:'#ffb020'};
+  if(typeof Pocket.skin==='function')Pocket.skin().split(',').forEach((c,i)=>{look[names[i]]=c;document.documentElement.style.setProperty('--'+names[i],c);});
   const term = new Terminal({fontSize:14,scrollback:1200,cursorBlink:true,
     allowProposedApi:false,allowTransparency:false,linkHandler:{activate:()=>{}},
-    theme:{background:'#0b0c0e',foreground:'#f0f3fa',cursor:'#ffb020'}});
+    theme:{background:look.page,foreground:'#f0f3fa',cursor:look.mark}});
   const fit = new FitAddon.FitAddon(); term.loadAddon(fit);
   const el = document.getElementById('term'); term.open(el); fit.fit();
   const nav = document.querySelector('nav');

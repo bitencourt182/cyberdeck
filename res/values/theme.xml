@@ -26,7 +26,7 @@
  <style name="PocketButton" parent="android:style/Widget.Material.Button">
   <item name="android:background">@drawable/pocket_button</item>
   <item name="android:backgroundTint">@null</item>
-  <item name="android:textColor">#A9C8FF</item>
+  <item name="android:textColor">?android:attr/textColorLink</item>
   <item name="android:fontFamily">@font/chakra_petch</item>
   <item name="android:textSize">16sp</item>
   <item name="android:textAllCaps">false</item>
@@ -34,5 +34,82 @@
   <item name="android:minHeight">52dp</item>
   <item name="android:paddingStart">14dp</item>
   <item name="android:paddingEnd">14dp</item>
+ </style>
+ <style name="Skin_grafite" parent="PocketTheme">
+  <item name="android:colorAccent">#3b82f6</item>
+  <item name="android:textColorLink">#a9c8ff</item>
+  <item name="android:colorBackgroundFloating">#0b0c0e</item>
+  <item name="android:alertDialogTheme">@style/SkinDialog_grafite</item>
+ </style>
+ <style name="SkinDialog_grafite" parent="PocketDialog">
+  <item name="android:colorAccent">#3b82f6</item>
+  <item name="android:textColorLink">#a9c8ff</item>
+  <item name="android:colorBackgroundFloating">#0b0c0e</item>
+ </style>
+ <style name="Skin_fosforo" parent="PocketTheme">
+  <item name="android:colorAccent">#2fbf5b</item>
+  <item name="android:textColorLink">#9df5b0</item>
+  <item name="android:colorBackgroundFloating">#070c08</item>
+  <item name="android:alertDialogTheme">@style/SkinDialog_fosforo</item>
+ </style>
+ <style name="SkinDialog_fosforo" parent="PocketDialog">
+  <item name="android:colorAccent">#2fbf5b</item>
+  <item name="android:textColorLink">#9df5b0</item>
+  <item name="android:colorBackgroundFloating">#070c08</item>
+ </style>
+ <style name="Skin_ambar" parent="PocketTheme">
+  <item name="android:colorAccent">#d98324</item>
+  <item name="android:textColorLink">#ffcf8a</item>
+  <item name="android:colorBackgroundFloating">#100b08</item>
+  <item name="android:alertDialogTheme">@style/SkinDialog_ambar</item>
+ </style>
+ <style name="SkinDialog_ambar" parent="PocketDialog">
+  <item name="android:colorAccent">#d98324</item>
+  <item name="android:textColorLink">#ffcf8a</item>
+  <item name="android:colorBackgroundFloating">#100b08</item>
+ </style>
+ <style name="Skin_oliva" parent="PocketTheme">
+  <item name="android:colorAccent">#a9b86e</item>
+  <item name="android:textColorLink">#e6dfb8</item>
+  <item name="android:colorBackgroundFloating">#12140e</item>
+  <item name="android:alertDialogTheme">@style/SkinDialog_oliva</item>
+ </style>
+ <style name="SkinDialog_oliva" parent="PocketDialog">
+  <item name="android:colorAccent">#a9b86e</item>
+  <item name="android:textColorLink">#e6dfb8</item>
+  <item name="android:colorBackgroundFloating">#12140e</item>
+ </style>
+ <style name="Skin_bege" parent="PocketTheme">
+  <item name="android:colorAccent">#3d9a90</item>
+  <item name="android:textColorLink">#bfe3dc</item>
+  <item name="android:colorBackgroundFloating">#14120e</item>
+  <item name="android:alertDialogTheme">@style/SkinDialog_bege</item>
+ </style>
+ <style name="SkinDialog_bege" parent="PocketDialog">
+  <item name="android:colorAccent">#3d9a90</item>
+  <item name="android:textColorLink">#bfe3dc</item>
+  <item name="android:colorBackgroundFloating">#14120e</item>
+ </style>
+ <style name="Skin_neon" parent="PocketTheme">
+  <item name="android:colorAccent">#ff4da3</item>
+  <item name="android:textColorLink">#ffb8dc</item>
+  <item name="android:colorBackgroundFloating">#0c0916</item>
+  <item name="android:alertDialogTheme">@style/SkinDialog_neon</item>
+ </style>
+ <style name="SkinDialog_neon" parent="PocketDialog">
+  <item name="android:colorAccent">#ff4da3</item>
+  <item name="android:textColorLink">#ffb8dc</item>
+  <item name="android:colorBackgroundFloating">#0c0916</item>
+ </style>
+ <style name="Skin_tokyo" parent="PocketTheme">
+  <item name="android:colorAccent">#7aa2f7</item>
+  <item name="android:textColorLink">#c0caf5</item>
+  <item name="android:colorBackgroundFloating">#16161e</item>
+  <item name="android:alertDialogTheme">@style/SkinDialog_tokyo</item>
+ </style>
+ <style name="SkinDialog_tokyo" parent="PocketDialog">
+  <item name="android:colorAccent">#7aa2f7</item>
+  <item name="android:textColorLink">#c0caf5</item>
+  <item name="android:colorBackgroundFloating">#16161e</item>
  </style>
 </resources>

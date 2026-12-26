@@ -11,8 +11,14 @@ class Home(unittest.TestCase):
   src = (P/'MainActivity.java').read_text()
   setup = src.split(' void form(',1)[1].split(' void choose(',1)[0]
   self.assertNotIn('key=field',setup)
- def test_vigia_colors(self):
-  src = (P/'MainActivity.java').read_text().lower()
-  self.assertIn('0xff000000',src)
-  self.assertIn('0xff3b82f6',src)
+ def test_every_theme_has_matching_native_styles(self):
+  import re, xml.etree.ElementTree as ET
+  found=re.findall(r'new Skin\("(\w+)","[^"]*","[^"]*",0xff(\w{6}),0xff(\w{6})',(P/'Skin.java').read_text())
+  self.assertGreaterEqual(len(found),6)
+  root=ET.parse(P.parents[2]/'res/values/theme.xml').getroot()
+  for i,accent,light in found:
+   for kind in ('Skin','SkinDialog'):
+    style=root.find(f"style[@name='{kind}_{i}']")
+    self.assertEqual(style.findtext("item[@name='android:colorAccent']"),'#'+accent)
+    self.assertEqual(style.findtext("item[@name='android:textColorLink']"),'#'+light)
 if __name__=='__main__': unittest.main()

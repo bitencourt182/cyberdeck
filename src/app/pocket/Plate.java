@@ -9,10 +9,10 @@ import org.xmlpull.v1.XmlPullParser;
 /** Machined plate with two cut corners: the one shape shared by buttons, keys and the touchpad. */
 public final class Plate extends Drawable {
  private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);private final Path path=new Path();
- private final int top,bottom,edge;private float density,cut,inset;private boolean enabled=true;private int alpha=255;
+ private int top,bottom,edge;private final boolean button;private float density,cut,inset;private boolean enabled=true;private int alpha=255;
  /** Button face; inflated from res/drawable/pocket_button.xml. */
- public Plate(){this(1,0xff14233a,0xff0d1726,MainActivity.BLUE,10);inset=3;}
- Plate(float density,int top,int bottom,int edge,int cut){this.density=density;this.top=top;this.bottom=bottom;this.edge=edge;this.cut=cut;}
+ public Plate(){density=1;cut=10;inset=3;button=true;}
+ Plate(float density,int top,int bottom,int edge,int cut){this.density=density;this.top=top;this.bottom=bottom;this.edge=edge;this.cut=cut;button=false;}
  @Override public void inflate(Resources r,XmlPullParser p,AttributeSet a,Resources.Theme t){density=r.getDisplayMetrics().density;}
  @Override public boolean isStateful(){return true;}
  @Override protected boolean onStateChange(int[] state){
@@ -24,6 +24,7 @@ public final class Plate extends Drawable {
   p.moveTo(l+c,t);p.lineTo(r,t);p.lineTo(r,b-c);p.lineTo(r-c,b);p.lineTo(l,b);p.lineTo(l,t+c);p.close();
  }
  @Override public void draw(Canvas c){
+  if(button){edge=Skin.now.accent;top=Skin.tone(edge,-.78f);bottom=Skin.tone(edge,-.86f);} // the theme may change after inflation
   Rect b=getBounds();float half=density/2,in=inset*density+half;if(b.width()<4*density||b.height()<4*density)return;
   outline(path,b.left+half,b.top+in,b.right-half,b.bottom-in,cut*density);
   int a=enabled?alpha:alpha*2/5;

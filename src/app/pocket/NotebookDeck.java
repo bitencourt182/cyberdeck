@@ -12,15 +12,15 @@ final class NotebookDeck extends LinearLayout {
  interface Input {void move(float dx,float dy);void click(int button);void scroll(int clicks);void keys(int[] symbols,boolean ctrl,boolean shift,boolean superKey);}
  private static final int KEY=0,PAD=1,MOD=2,HOT=3,GO=4;
  private static final int HOME=0xff50,END=0xff57;
- final Input input;
+ final Input input;private final Skin skin=Skin.now;
  final LinearLayout keyboard,palm;
  final AbntKeyboard compose=new AbntKeyboard();
  int layer=CompactAbnt.LETTERS;
  boolean shift,ctrl,superKey;
  NotebookDeck(Context c,Input input){
-  super(c);this.input=input;setOrientation(VERTICAL);setBackgroundColor(0xff131518);
-  addView(new Hinge(c),new LayoutParams(-1,dp(22)));
-  keyboard=new LinearLayout(c);keyboard.setOrientation(VERTICAL);keyboard.setPadding(dp(2),dp(2),dp(2),dp(2));keyboard.setBackground(plate(0xff050607,0xff050607,0xff2b2f36,8));
+  super(c);this.input=input;setOrientation(VERTICAL);setBackgroundColor(skin.casing);
+  addView(new Hinge(c,skin),new LayoutParams(-1,dp(22)));
+  keyboard=new LinearLayout(c);keyboard.setOrientation(VERTICAL);keyboard.setPadding(dp(2),dp(2),dp(2),dp(2));keyboard.setBackground(plate(Skin.tone(skin.casing,-.75f),Skin.tone(skin.casing,-.75f),skin.line(),8));
   LayoutParams well=new LayoutParams(-1,0);well.setMargins(dp(3),dp(3),dp(3),0);addView(keyboard,well);
   palm=new LinearLayout(c);palm.setBackground(new Chassis(getResources().getDisplayMetrics().density,true));palm.setGravity(Gravity.CENTER_HORIZONTAL);palm.setWeightSum(1);palm.setPadding(0,dp(8),0,dp(10));addView(palm,new LayoutParams(-1,0,1));
   drawKeyboard();drawPad();
@@ -37,11 +37,11 @@ final class NotebookDeck extends LinearLayout {
   palm.addView(side,new LayoutParams(0,-1,.78f));
   LinearLayout clicks=new LinearLayout(getContext());side.addView(clicks,new LayoutParams(-1,dp(44)));
   keycap(clicks,"","Clique esquerdo",1,false,PAD,()->input.click(1));
-  Wheel wheel=new Wheel(getContext());wheel.setBackground(plate(0xff08090a,0xff08090a,0xff3b4048,5));
+  Wheel wheel=new Wheel(getContext(),skin);wheel.setBackground(plate(Skin.tone(skin.casing,-.7f),Skin.tone(skin.casing,-.75f),skin.line(),5));
   LayoutParams middle=new LayoutParams(0,-1,.8f);middle.setMargins(dp(1),dp(1),dp(1),dp(1));clicks.addView(wheel,middle);scroller(wheel);
   keycap(clicks,"","Clique direito",1,false,PAD,()->input.click(4));
-  View pad=new Pad(getContext());pad.setContentDescription("Touchpad. Toque para clique esquerdo.");
-  pad.setBackground(plate(0xff1b1e23,0xff15171b,0xff3b4048,14));
+  View pad=new Pad(getContext(),skin);pad.setContentDescription("Touchpad. Toque para clique esquerdo.");
+  pad.setBackground(plate(Skin.tone(skin.casing,.05f),Skin.tone(skin.casing,-.08f),skin.line(),14));
   LayoutParams space=new LayoutParams(-1,0,1);space.setMargins(dp(1),dp(3),dp(1),dp(1));side.addView(pad,space);
   pointer(pad);
  }
@@ -116,26 +116,26 @@ final class NotebookDeck extends LinearLayout {
   // Legends are sized in dp: a large system font must not clip inside a fixed key.
   b.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP,label.length()>3?12:label.length()>1?13:17);
   b.setPadding(0,0,0,0);b.setMinimumWidth(0);b.setMinWidth(0);b.setMinimumHeight(0);b.setMinHeight(0);
-  // Two-tone caps: letters, darker blue modifiers, one amber Esc and one blue Enter.
-  int ink=on||kind==HOT||kind==GO?0xff0a0c10:kind==MOD?0xffa9c8ff:0xfff0f3fa;
-  b.setTextColor(ink);if(ink!=0xff0a0c10)b.setShadowLayer(dp(2),0,0,0x809ac4ff);
-  Plate cap=on?plate(0xffa9c8ff,0xff7fabf5,0xffd4e4ff,4):kind==HOT?plate(0xffffbe45,0xffe79a0c,0xffffd27d,4):kind==GO?plate(0xff5b9aff,0xff3b82f6,0xff8dbaff,4)
-   :kind==MOD?plate(0xff17212f,0xff101823,0xff2d3e57,4):plate(0xff25282e,0xff181a1e,0xff3b4048,4);
+  // Two-tone caps: letters, modifiers, one hot Esc and one accent Enter.
+  int face=on?skin.light:kind==HOT?skin.hot:kind==GO?skin.accent:kind==MOD?skin.mod:skin.key;
+  int ink=on||kind==HOT||kind==GO?Skin.inkOn(face):kind==MOD?skin.modInk:skin.keyInk;b.setTextColor(ink);
+  if(Skin.luminance(face)<.1)b.setShadowLayer(dp(2),0,0,ink&0xffffff|0x70000000); // backlight only where the cap is dark
+  Plate cap=plate(Skin.tone(face,.05f),Skin.tone(face,-.2f),Skin.luminance(face)<.1?Skin.tone(face,.16f):Skin.tone(face,.35f),4);
   b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x60ffffff),cap,null));
   LayoutParams lp=new LayoutParams(0,-1,weight);lp.setMargins(dp(1),dp(1),dp(1),dp(1));row.addView(b,lp);
   b.setOnClickListener(v->{v.performHapticFeedback(kind==PAD?HapticFeedbackConstants.VIRTUAL_KEY:HapticFeedbackConstants.KEYBOARD_TAP);action.run();});return b;
  }
  /** Ribbed scroll wheel; the ribs follow the finger. */
  private static final class Wheel extends View {
-  private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);private float offset;
-  Wheel(Context c){super(c);}
+  private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);private final Skin skin;private float offset;
+  Wheel(Context c,Skin skin){super(c);this.skin=skin;}
   void turn(float dy){offset+=dy;invalidate();}
   @Override protected void onDraw(Canvas c){
    float d=getResources().getDisplayMetrics().density,gap=7*d,h=getHeight(),w=getWidth(),first=((offset%gap)+gap)%gap;
    paint.setStrokeWidth(2*d);paint.setStrokeCap(Paint.Cap.ROUND);
    for(float y=first;y<h;y+=gap){
     if(y<5*d||y>h-5*d)continue;
-    float edge=1-Math.abs(2*y/h-1);paint.setColor(0xff6d9ede);paint.setAlpha((int)(60+195*edge));
+    float edge=1-Math.abs(2*y/h-1);paint.setColor(skin.pale()?skin.light:skin.accent);paint.setAlpha((int)(60+195*edge));
     c.drawLine(w*.3f,y,w*.7f,y,paint);
    }
   }
@@ -143,10 +143,10 @@ final class NotebookDeck extends LinearLayout {
  /** Touchpad with corner marks, so its reach is visible on a dark case. */
  private static final class Pad extends View {
   private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
-  Pad(Context c){super(c);}
+  private final Skin skin;Pad(Context c,Skin skin){super(c);this.skin=skin;}
   @Override protected void onDraw(Canvas c){
    float d=getResources().getDisplayMetrics().density,w=getWidth(),h=getHeight(),m=16*d,l=9*d,x=w/2,y=h/2;
-   paint.setStrokeWidth(1.5f*d);paint.setColor(0xff4a515c);
+   paint.setStrokeWidth(1.5f*d);paint.setColor(skin.engraving());
    c.drawLine(w-m-l,m,w-m,m,paint);c.drawLine(w-m,m,w-m,m+l,paint);
    c.drawLine(m,h-m,m+l,h-m,paint);c.drawLine(m,h-m-l,m,h-m,paint);
    c.drawLine(x-l/2,y,x+l/2,y,paint);c.drawLine(x,y-l/2,x,y+l/2,paint);
@@ -155,16 +155,16 @@ final class NotebookDeck extends LinearLayout {
  /** Spine between the halves: two barrels, with the nameplate and warning stripes between them. */
  private static final class Hinge extends View {
   private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);private final Path stripe=new Path();
-  Hinge(Context c){super(c);setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);}
+  private final Skin skin;Hinge(Context c,Skin skin){super(c);this.skin=skin;setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);}
   @Override protected void onDraw(Canvas c){
    float w=getWidth(),h=getHeight(),d=getResources().getDisplayMetrics().density,top=h*.16f,low=h*.9f;
    paint.setColor(0xff000000);c.drawRect(0,0,w,h,paint);
-   paint.setColor(0xff3b4048);c.drawRect(0,h-d,w,h,paint);
-   paint.setShader(new LinearGradient(0,top,0,low,new int[]{0xff17181b,0xff5a606a,0xff1d1f23},new float[]{0,.4f,1},Shader.TileMode.CLAMP));
+   paint.setColor(skin.line());c.drawRect(0,h-d,w,h,paint);
+   paint.setShader(new LinearGradient(0,top,0,low,new int[]{Skin.tone(skin.casing,-.2f),Skin.tone(skin.casing,.36f),Skin.tone(skin.casing,-.1f)},new float[]{0,.4f,1},Shader.TileMode.CLAMP));
    for(float x:new float[]{w*.05f,w*.77f})c.drawRoundRect(x,top,x+w*.18f,low,2*d,2*d,paint);
    paint.setShader(null);paint.setTypeface(getResources().getFont(R.font.chakra_petch));paint.setTextSize(11*d);paint.setLetterSpacing(.3f);
    String name="CYBERDECK";float tw=paint.measureText(name),base=(top+low)/2-(paint.ascent()+paint.descent())/2,from=w/2-tw/2;
-   paint.setColor(MainActivity.AMBER);c.drawText(name,from,base,paint);
+   paint.setColor(skin.mark);c.drawText(name,from,base,paint);
    for(float x:new float[]{w*.25f,w*.75f-4*8*d})if(x+4*8*d<from||x>from+tw)for(int i=0;i<3;i++){
     float a=x+4*d+i*8*d;stripe.rewind();stripe.moveTo(a+4*d,top+3*d);stripe.lineTo(a+8*d,top+3*d);stripe.lineTo(a+4*d,low-3*d);stripe.lineTo(a,low-3*d);stripe.close();c.drawPath(stripe,paint);
    }

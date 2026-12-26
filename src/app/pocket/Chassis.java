@@ -10,30 +10,31 @@ final class Chassis extends Drawable {
  Chassis(float density,boolean palm){d=density;this.palm=palm;}
  @Override public void draw(Canvas c){
   Rect b=getBounds();float w=b.width(),h=b.height();c.save();c.translate(b.left,b.top);
-  paint.setStyle(Paint.Style.FILL);paint.setColor(palm?0xff131518:MainActivity.BG);c.drawRect(0,0,w,h,paint);
+  paint.setStyle(Paint.Style.FILL);paint.setColor(palm?Skin.now.casing:MainActivity.BG);c.drawRect(0,0,w,h,paint);
   if(palm){
    float x=w*.055f;
    screw(c,x,16*d);screw(c,w-x,16*d);screw(c,x,h-16*d);screw(c,w-x,h-16*d);
    // vents, centred between the screws
-   paint.setStyle(Paint.Style.STROKE);paint.setStrokeCap(Paint.Cap.ROUND);paint.setStrokeWidth(3*d);paint.setColor(0xff050607);
+   paint.setStyle(Paint.Style.STROKE);paint.setStrokeCap(Paint.Cap.ROUND);paint.setStrokeWidth(3*d);paint.setColor(Skin.tone(Skin.now.casing,-.7f));
    int n=Math.min(9,(int)((h-80*d)/(9*d)));
    for(int i=0;i<n;i++){float y=h/2+(i-(n-1)/2f)*9*d;c.drawLine(x-7*d,y,x+7*d,y,paint);c.drawLine(w-x-7*d,y,w-x+7*d,y,paint);}
   }else{
    Plate.outline(path,6*d,6*d,w-6*d,h-6*d,22*d);
-   paint.setColor(0xff0b0c0e);c.drawPath(path,paint);
-   paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(d);paint.setColor(0xff2b2f36);c.drawPath(path,paint);
+   paint.setColor(Skin.now.page);c.drawPath(path,paint);
+   paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(d);paint.setColor(Skin.tone(Skin.now.page,.16f));c.drawPath(path,paint);
    screw(c,w-19*d,19*d);screw(c,19*d,h-19*d);
    // amber tick along each cut corner
-   paint.setStrokeWidth(2*d);paint.setColor(MainActivity.AMBER);
+   paint.setStrokeWidth(2*d);paint.setColor(Skin.now.mark);
    c.drawLine(11*d,23*d,23*d,11*d,paint);c.drawLine(w-23*d,h-11*d,w-11*d,h-23*d,paint);
   }
   c.restore();
  }
  private void screw(Canvas c,float x,float y){
+  int metal=palm?Skin.now.casing:Skin.now.page;boolean pale=palm&&Skin.now.pale();
   paint.setStrokeCap(Paint.Cap.BUTT);
-  paint.setStyle(Paint.Style.FILL);paint.setColor(0xff2a2d33);c.drawCircle(x,y,5*d,paint);
-  paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(d);paint.setColor(0xff464b54);c.drawCircle(x,y,5*d,paint);
-  paint.setStrokeWidth(1.4f*d);paint.setColor(0xff08090a);
+  paint.setStyle(Paint.Style.FILL);paint.setColor(Skin.tone(metal,pale?-.12f:.12f));c.drawCircle(x,y,5*d,paint);
+  paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(d);paint.setColor(Skin.tone(metal,pale?-.35f:.24f));c.drawCircle(x,y,5*d,paint);
+  paint.setStrokeWidth(1.4f*d);paint.setColor(Skin.tone(metal,-.75f));
   float r=2.6f*d;c.drawLine(x-r,y-r,x+r,y+r,paint);c.drawLine(x-r,y+r,x+r,y-r,paint);
  }
  @Override public void setAlpha(int a){}

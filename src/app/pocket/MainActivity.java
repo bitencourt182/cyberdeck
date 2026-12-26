@@ -6,22 +6,38 @@ import android.view.*;
 import android.widget.*;
 
 public class MainActivity extends Activity {
- static final int BG=0xff000000, PANEL=0xff0a0a0b, FG=0xfff5f5f6, MUTED=0xffa0a0a8, BLUE=0xff3b82f6, ACCENT=0xffa9c8ff, ERROR=0xffff6b6b, AMBER=0xffffb020;
+ static final int BG=0xff000000, FG=0xfff5f5f6, MUTED=0xffa0a0a8, ERROR=0xffff6b6b;
  LinearLayout layout; EditText host,port,user,password; TextView status; Button terminal; Ssh session; volatile int generation; boolean active,connecting,onHome,toStream;
  SavedPasswords passwords; CheckBox remember; StreamStore streams; StreamView stream; volatile StreamHost streamHost;
  int dp(int v){return Math.round(v*getResources().getDisplayMetrics().density);} SharedPreferences profile(){return getSharedPreferences("vm",MODE_PRIVATE);}
- @Override public void onCreate(Bundle b){super.onCreate(b);passwords=new SavedPasswords(this);streams=new StreamStore(this); migrateDesktopData();getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);home();}
+ @Override public void onCreate(Bundle b){wear(Skin.find(getSharedPreferences("skin-v1",MODE_PRIVATE).getString("id",null)));super.onCreate(b);passwords=new SavedPasswords(this);streams=new StreamStore(this); migrateDesktopData();getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);home();}
  TextView text(String s,int size,int color){TextView v=new TextView(this);v.setText(s);v.setTextColor(color);v.setTextSize(size);return v;}
  void label(String s,int size,int color){TextView t=text(s,size,color);t.setPadding(0,dp(9),0,dp(2));layout.addView(t);}
- EditText field(String title,String id,String def,int type){label(title,14,MUTED);EditText e=new EditText(this);e.setSingleLine(true);e.setInputType(type);e.setTextColor(FG);e.setBackgroundTintList(android.content.res.ColorStateList.valueOf(ACCENT));e.setText(id==null?"":profile().getString(id,def));e.setSaveEnabled(false);e.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);layout.addView(e);return e;}
+ EditText field(String title,String id,String def,int type){label(title,14,MUTED);EditText e=new EditText(this);e.setSingleLine(true);e.setInputType(type);e.setTextColor(FG);e.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Skin.now.light));e.setText(id==null?"":profile().getString(id,def));e.setSaveEnabled(false);e.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);layout.addView(e);return e;}
  Button button(String caption){Button b=new Button(this);b.setText(caption);return b;}
  void page(){ScrollView scroll=new ScrollView(this);scroll.setBackground(new Chassis(getResources().getDisplayMetrics().density,false));scroll.setFillViewport(true);layout=new LinearLayout(this);layout.setOrientation(1);layout.setFocusableInTouchMode(true);layout.setPadding(dp(26),dp(28),dp(26),dp(40));scroll.addView(layout);setContentView(scroll); }
  void home(){
   active=false;connecting=false;onHome=true;getWindow().getDecorView().setSystemUiVisibility(0);page();
-  TextView brand=text("CYBERDECK  //  "+version(),14,AMBER);brand.setLetterSpacing(.12f);layout.addView(brand);label("Conexões",30,FG);
+  TextView brand=text("CYBERDECK  //  "+version(),14,Skin.now.mark);brand.setLetterSpacing(.12f);layout.addView(brand);label("Conexões",30,FG);
   Button add=button("+  Nova conexão");
-  LinearLayout.LayoutParams addSpace=new LinearLayout.LayoutParams(-1,-2);addSpace.topMargin=dp(18);addSpace.bottomMargin=dp(20);layout.addView(add,addSpace);add.setOnClickListener(v->form(null));
+  LinearLayout.LayoutParams addSpace=new LinearLayout.LayoutParams(-1,-2);addSpace.topMargin=dp(18);addSpace.bottomMargin=dp(6);layout.addView(add,addSpace);add.setOnClickListener(v->form(null));
+  Button look=button("Tema: "+Skin.now.name);look.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);look.setPadding(dp(18),dp(10),dp(14),dp(10));
+  look.setCompoundDrawablesRelative(null,null,new SkinSwatch(getResources().getDisplayMetrics().density,Skin.now),null);
+  LinearLayout.LayoutParams gap=new LinearLayout.LayoutParams(-1,-2);gap.bottomMargin=dp(20);layout.addView(look,gap);look.setOnClickListener(v->themes());
   listFavorites();soundNote();
+ }
+ /** Views read the style when created, so callers rebuild the page after this. */
+ void wear(Skin s){Skin.now=s;setTheme(getResources().getIdentifier("Skin_"+s.id,"style",getPackageName()));}
+ void themes(){
+  onHome=false;page();backButton();label("Tema",30,FG);
+  for(Skin s:Skin.ALL){
+   Button item=button("");android.text.SpannableStringBuilder t=new android.text.SpannableStringBuilder(s.name+(s==Skin.now?"  ·  em uso":"")+"\n"+s.note);
+   int from=t.length()-s.note.length();t.setSpan(new android.text.style.RelativeSizeSpan(.8f),from,t.length(),0);t.setSpan(new android.text.style.ForegroundColorSpan(MUTED),from,t.length(),0);
+   item.setText(t);item.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);item.setPadding(dp(18),dp(12),dp(14),dp(12));
+   item.setCompoundDrawablesRelative(null,null,new SkinSwatch(getResources().getDisplayMetrics().density,s),null);
+   LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(6);layout.addView(item,lp);
+   item.setOnClickListener(v->{getSharedPreferences("skin-v1",MODE_PRIVATE).edit().putString("id",s.id).apply();wear(s);themes();});
+  }
  }
  String version(){try{return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(android.content.pm.PackageManager.NameNotFoundException e){return "";}}
  /** Name over address, so two machines are told apart without opening them. */
@@ -101,7 +117,7 @@ public class MainActivity extends Activity {
   boolean unreadable=false;
   try{password.setText(passwords.get(f));}catch(Exception e){unreadable=true;}
   terminal=button("Conectar");layout.addView(terminal);terminal.setOnClickListener(v->start());
-  status=text(unreadable?"Não foi possível recuperar a senha salva. Digite novamente.":"",15,ACCENT);layout.addView(status);
+  status=text(unreadable?"Não foi possível recuperar a senha salva. Digite novamente.":"",15,Skin.now.light);layout.addView(status);
  }
  CheckBox rememberBox(String caption,boolean checked){CheckBox box=new CheckBox(this);box.setText(caption);box.setChecked(checked);layout.addView(box);return box;}
  void hideKeyboard(View field){((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(field.getWindowToken(),0);}
@@ -153,7 +169,7 @@ public class MainActivity extends Activity {
   boolean paired;try{paired=streams.pin(f.host)!=null;}catch(IllegalStateException e){choose(f,"Pareamento salvo ilegível. Use “Esquecer pareamento do streaming” e tente de novo.");return;}
   if(!paired){credentials(f,true);if(!f.pin.isEmpty()&&password.length()>0)start();return;}
   chosen=f;toStream=true;onHome=false;page();backButton();label("Desktop · Streaming (beta)",25,FG);label(f.name,15,MUTED);
-  status=text("Conectando…",15,ACCENT);layout.addView(status);
+  status=text("Conectando…",15,Skin.now.light);layout.addView(status);
   connecting=true;int token=++generation;
   new Thread(()->{
    try{
@@ -217,7 +233,7 @@ public class MainActivity extends Activity {
     chosen=trusted;start();
    }).setNegativeButton("Cancelar",(d,w)->status.setText("Conexão cancelada.")).show();
  }
- void showSession(String h,View content){active=true;connecting=false;password.setText("");LinearLayout page=new LinearLayout(this);page.setOrientation(1);page.setBackgroundColor(0xff131518);LinearLayout bar=new LinearLayout(this);bar.setGravity(Gravity.CENTER_VERTICAL);bar.setPadding(dp(14),0,dp(6),0);TextView title=text("SSH  //  "+h,15,AMBER);title.setSingleLine();bar.addView(title,new LinearLayout.LayoutParams(0,-2,1));Button end=button("Sair");end.setOnClickListener(v->onBackPressed());bar.addView(end);page.addView(bar);page.addView(content,new LinearLayout.LayoutParams(-1,0,1));setContentView(page);}
+ void showSession(String h,View content){active=true;connecting=false;password.setText("");LinearLayout page=new LinearLayout(this);page.setOrientation(1);page.setBackgroundColor(Skin.tone(Skin.now.page,.04f));LinearLayout bar=new LinearLayout(this);bar.setGravity(Gravity.CENTER_VERTICAL);bar.setPadding(dp(14),0,dp(6),0);TextView title=text("SSH  //  "+h,15,Skin.now.mark);title.setSingleLine();bar.addView(title,new LinearLayout.LayoutParams(0,-2,1));Button end=button("Sair");end.setOnClickListener(v->onBackPressed());bar.addView(end);page.addView(bar);page.addView(content,new LinearLayout.LayoutParams(-1,0,1));setContentView(page);}
  void migrateDesktopData(){
   SharedPreferences prefs=favs();SharedPreferences.Editor edit=prefs.edit();boolean changed=false;
   for(java.util.Map.Entry<String,?> entry:prefs.getAll().entrySet())if(entry.getValue() instanceof String){

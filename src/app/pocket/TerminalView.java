@@ -60,6 +60,7 @@ public final class TerminalView extends FrameLayout {
         private final ArrayBlockingQueue<byte[]> outgoing = new ArrayBlockingQueue<>(64);
         private volatile boolean done;
         Bridge(Ssh ssh) { this.ssh = ssh; }
+        @JavascriptInterface public String skin() { return Skin.now.css(); }
         @JavascriptInterface public void ready(int c, int r) {
             if (!started.compareAndSet(false,true)) return;
             resize(c,r); new Thread(this::runShell,"SSH-shell-read").start();
