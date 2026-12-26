@@ -112,4 +112,15 @@
   <item name="android:textColorLink">#c0caf5</item>
   <item name="android:colorBackgroundFloating">#16161e</item>
  </style>
+ <style name="Skin_preto" parent="PocketTheme">
+  <item name="android:colorAccent">#6e6e6e</item>
+  <item name="android:textColorLink">#d6d6d6</item>
+  <item name="android:colorBackgroundFloating">#000000</item>
+  <item name="android:alertDialogTheme">@style/SkinDialog_preto</item>
+ </style>
+ <style name="SkinDialog_preto" parent="PocketDialog">
+  <item name="android:colorAccent">#6e6e6e</item>
+  <item name="android:textColorLink">#d6d6d6</item>
+  <item name="android:colorBackgroundFloating">#000000</item>
+ </style>
 </resources>

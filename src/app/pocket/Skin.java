@@ -16,7 +16,8 @@ final class Skin {
   new Skin("bege","Oitentista","Plástico bege de PC antigo",0xff3d9a90,0xffbfe3dc,0xffff7458,0xffc8442f,0xffc9bfa8,0xff14120e,0xffece5d3,0xff26221b,0xffb8ad96,0xff1f1b14),
   new Skin("neon","Neon","Roxo, magenta e ciano",0xffff4da3,0xffffb8dc,0xff37e6f5,0xff37e6f5,0xff17122a,0xff0c0916,0xff281e45,0xfff3ecff,0xff181230,0xff5ff0ff),
   // Palette from folke/tokyonight.nvim, "night" variant
-  new Skin("tokyo","Tokyo Night","Azul noturno, lilás e coral",0xff7aa2f7,0xffc0caf5,0xffbb9af7,0xfff7768e,0xff1a1b26,0xff16161e,0xff292e42,0xffc0caf5,0xff1f2335,0xffbb9af7)
+  new Skin("tokyo","Tokyo Night","Azul noturno, lilás e coral",0xff7aa2f7,0xffc0caf5,0xffbb9af7,0xfff7768e,0xff1a1b26,0xff16161e,0xff292e42,0xffc0caf5,0xff1f2335,0xffbb9af7),
+  new Skin("preto","All Black","Preto total, letras claras",0xff6e6e6e,0xffd6d6d6,0xff9a9a9a,0xff3a3a3a,0xff000000,0xff000000,0xff0a0a0a,0xffe8e8e8,0xff000000,0xff9a9a9a)
  };
  static volatile Skin now=ALL[0];
  static Skin find(String id){for(Skin s:ALL)if(s.id.equals(id))return s;return ALL[0];}
