@@ -1,0 +1,208 @@
+package app.pocket;
+import android.app.*;
+import android.os.Bundle;
+import android.content.SharedPreferences;
+import android.view.*;
+import android.widget.*;
+
+public class MainActivity extends Activity {
+ static final int BG=0xff000000, PANEL=0xff0a0a0b, FG=0xfff5f5f6, MUTED=0xffa0a0a8, BLUE=0xff3b82f6, ACCENT=0xffa9c8ff, ERROR=0xffff6b6b;
+ LinearLayout layout; EditText host,port,user,password; TextView status; Button terminal; Ssh session; volatile int generation; boolean active,connecting,onHome,toStream;
+ SavedPasswords passwords; CheckBox remember; StreamStore streams; StreamView stream; volatile StreamHost streamHost;
+ int dp(int v){return Math.round(v*getResources().getDisplayMetrics().density);} SharedPreferences profile(){return getSharedPreferences("vm",MODE_PRIVATE);}
+ @Override public void onCreate(Bundle b){super.onCreate(b);passwords=new SavedPasswords(this);streams=new StreamStore(this); migrateDesktopData();getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);home();}
+ TextView text(String s,int size,int color){TextView v=new TextView(this);v.setText(s);v.setTextColor(color);v.setTextSize(size);return v;}
+ void label(String s,int size,int color){TextView t=text(s,size,color);t.setPadding(0,dp(9),0,dp(2));layout.addView(t);}
+ EditText field(String title,String id,String def,int type){label(title,14,MUTED);EditText e=new EditText(this);e.setSingleLine(true);e.setInputType(type);e.setTextColor(FG);e.setBackgroundTintList(android.content.res.ColorStateList.valueOf(ACCENT));e.setText(id==null?"":profile().getString(id,def));e.setSaveEnabled(false);e.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);layout.addView(e);return e;}
+ Button button(String caption){Button b=new Button(this);b.setText(caption);return b;}
+ void page(){ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(BG);layout=new LinearLayout(this);layout.setOrientation(1);layout.setFocusableInTouchMode(true);layout.setPadding(dp(18),dp(12),dp(18),dp(28));scroll.addView(layout);setContentView(scroll); }
+ void home(){
+  active=false;connecting=false;onHome=true;getWindow().getDecorView().setSystemUiVisibility(0);page();
+  label("PocketLink",16,ACCENT);label("Conexões",28,FG);
+  Button add=button("+  Nova conexão");
+  LinearLayout.LayoutParams addSpace=new LinearLayout.LayoutParams(-1,-2);addSpace.topMargin=dp(18);addSpace.bottomMargin=dp(20);layout.addView(add,addSpace);add.setOnClickListener(v->form(null));
+  listFavorites();
+ }
+ void listFavorites(){
+  String[] names=favs().getAll().keySet().toArray(new String[0]);java.util.Arrays.sort(names,String.CASE_INSENSITIVE_ORDER);
+  if(names.length==0){label("Nenhuma conexão salva.",15,MUTED);return;}
+  for(String name:names){Button item=button(name+"   ›");item.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(8);layout.addView(item,lp);item.setOnClickListener(v->openFavorite(name));}
+ }
+ void backButton(){Button b=button("‹  Voltar");layout.addView(b,new LinearLayout.LayoutParams(-2,-2));b.setOnClickListener(v->onBackPressed());}
+ void form(Favorites current){
+  onHome=false;page();backButton();label(current==null?"Nova conexão":"Editar conexão",25,FG);
+  EditText name=field("Nome",null,"",1);name.setHint("Ex.: VM de viagem");
+  host=field("Host ou IP da VM",current==null&&!favs().getAll().isEmpty()?null:"host","",17);user=field("Usuário SSH",current==null&&!favs().getAll().isEmpty()?null:"user","",1);
+  Button extra=button("Configurações avançadas  ›");layout.addView(extra);int first=layout.getChildCount();
+  port=field("Porta SSH","port","22",2);
+  if(current!=null){name.setText(current.name);host.setText(current.host);user.setText(current.user);port.setText(current.port);}else if(!favs().getAll().isEmpty())port.setText("22");
+  View[] advanced=new View[2];for(int i=0;i<advanced.length;i++){advanced[i]=layout.getChildAt(first+i);advanced[i].setVisibility(View.GONE);}
+  extra.setOnClickListener(v->{boolean open=advanced[0].getVisibility()!=View.VISIBLE;for(View item:advanced)item.setVisibility(open?View.VISIBLE:View.GONE);extra.setText(open?"Configurações avançadas  ⌄":"Configurações avançadas  ›");});
+  Button save=button("Salvar conexão");layout.addView(save);status=text("",15,ERROR);layout.addView(status);
+  save.setOnClickListener(v->{try{
+   String h=val(host),p=Integer.toString(number(port)),u=val(user);boolean sameHost=current!=null&&current.host.equals(h);
+   String pin=sameHost&&current.port.equals(p)?current.pin:"";
+   Favorites f=new Favorites(val(name),h,p,u,pin);
+   if(favs().contains(f.name)&&(current==null||!current.name.equals(f.name))){status.setText("Já existe uma conexão com esse nome.");return;}
+   SharedPreferences.Editor e=favs().edit();if(current!=null&&!current.name.equals(f.name))e.remove(current.name);
+   if(current!=null&&!current.encode().equals(f.encode()))passwords.forget(current.name);
+   e.putString(f.name,f.encode()).apply();if(current!=null)dropUnusedPairing(current.host);hideKeyboard(name);home();
+  }catch(IllegalArgumentException e){status.setText(e.getMessage());}});
+ }
+ void choose(Favorites f,String notice){
+  active=false;connecting=false;onHome=false;getWindow().getDecorView().setSystemUiVisibility(0);page();backButton();label(f.name,25,FG);label(f.user+"@"+f.host,14,MUTED);
+  if(notice!=null)label(notice,15,ERROR);
+  Button ssh=button("Terminal SSH"),desktop=button("Desktop · Streaming (beta)"),edit=button("Editar conexão"),remove=button("Excluir conexão");
+  layout.addView(ssh);layout.addView(desktop);layout.addView(edit);
+  if(passwords.has(f.name)){Button forget=button("Esquecer senhas salvas");layout.addView(forget);forget.setOnClickListener(v->{passwords.forget(f.name);choose(f);});}
+  if(streams.paired(f.host)){Button unpair=button("Esquecer pareamento do streaming");layout.addView(unpair);unpair.setOnClickListener(v->{streams.forget(f.host);choose(f);});}
+  layout.addView(remove);
+  ssh.setOnClickListener(v->credentials(f,false));desktop.setOnClickListener(v->streaming(f));edit.setOnClickListener(v->form(f));
+  remove.setOnClickListener(v->new AlertDialog.Builder(this).setMessage("Excluir “"+f.name+"” deste celular?").setPositiveButton("Excluir",(a,b)->{passwords.forget(f.name);favs().edit().remove(f.name).apply();dropUnusedPairing(f.host);home();}).setNegativeButton("Cancelar",null).show());
+ }
+ void choose(Favorites f){choose(f,null);}
+ void dropUnusedPairing(String host){
+  for(Object saved:favs().getAll().values())try{if(Favorites.decode((String)saved).host.equalsIgnoreCase(host))return;}catch(RuntimeException ignored){}
+  streams.forget(host);
+ }
+ Favorites chosen;
+ void credentials(Favorites f,boolean desktop){
+  chosen=f;toStream=desktop;
+  onHome=false;page();backButton();label(desktop?"Desktop · Streaming (beta)":"Terminal SSH",25,FG);label(f.name,15,MUTED);
+  if(desktop)label("O pareamento é feito uma única vez pela conexão SSH. Não há PIN para digitar.",14,MUTED);
+  password=field("Senha SSH",null,"",129);remember=rememberBox("Salvar senha SSH neste celular",passwords.hasSsh(f.name));
+  boolean unreadable=false;
+  try{password.setText(passwords.get(f));}catch(Exception e){unreadable=true;}
+  terminal=button("Conectar");layout.addView(terminal);terminal.setOnClickListener(v->start());
+  status=text(unreadable?"Não foi possível recuperar a senha salva. Digite novamente.":"",15,ACCENT);layout.addView(status);
+ }
+ CheckBox rememberBox(String caption,boolean checked){CheckBox box=new CheckBox(this);box.setText(caption);box.setChecked(checked);layout.addView(box);return box;}
+ void hideKeyboard(View field){((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(field.getWindowToken(),0);}
+ String val(EditText e){return e.getText().toString().trim();} int number(EditText e){try{int n=Integer.parseInt(val(e));if(n>0&&n<65536)return n;}catch(NumberFormatException ignored){}throw new IllegalArgumentException("A porta deve estar entre 1 e 65535.");}
+ void start(){
+  if(connecting)return;
+  final Favorites target=chosen;final boolean desktop=toStream;
+  final boolean keepSsh=remember.isChecked();
+  final String sshPassword=password.getText().toString();
+  if(sshPassword.isEmpty()){status.setText("Informe a senha SSH.");return;}
+  hideKeyboard(password);connecting=true;int token=++generation;terminal.setEnabled(false);status.setText("Conectando…");
+  new Thread(()->{
+   Ssh s=null;
+   try{
+    s=new Ssh(target.host,Integer.parseInt(target.port),target.user,sshPassword,target.pin);s.connect();
+    final Ssh live=s;
+    if(desktop){
+     pairStream(target,live,token);
+     final StreamHost.Launch launch=openStream(target,token);
+     runOnUiThread(()->{
+      if(token!=generation)return;
+      if(keepSsh){try{passwords.save(target,sshPassword);}catch(Exception e){saveFailed();}}else passwords.forgetSsh(target.name);
+      showStream(target,launch);
+     });
+     return;
+    }
+    runOnUiThread(()->{
+     if(token!=generation){live.close();return;}
+     session=live;
+     try{
+      if(keepSsh){try{passwords.save(target,sshPassword);}catch(Exception e){saveFailed();}}else passwords.forgetSsh(target.name);
+      showSession(target.host,new TerminalView(this,live));
+     }catch(RuntimeException e){disconnect();home();Toast.makeText(this,"Não foi possível abrir a sessão.",Toast.LENGTH_LONG).show();}
+    });
+   }catch(Exception|LinkageError e){
+    if(s!=null)s.close();runOnUiThread(()->{
+     if(token!=generation)return;connecting=false;terminal.setEnabled(true);
+     if(e instanceof Ssh.UntrustedHost)confirmHost((Ssh.UntrustedHost)e,token);
+     else if(e instanceof com.jcraft.jsch.JSchChangedHostKeyException)status.setText("A identidade do servidor mudou. Conexão bloqueada. Confira a máquina antes de recriar o favorito.");
+     else if(e instanceof StreamException)status.setText(describe((StreamException)e));
+     else if(e instanceof LinkageError)status.setText(NO_NATIVE);
+     else status.setText("Falha na conexão SSH: "+e.getMessage());
+    });
+   }
+  },"pocket-connect").start();
+ }
+ static final String NO_NATIVE="O streaming precisa de um celular Android de 64 bits (arm64).";
+ void streaming(Favorites f){
+  boolean paired;try{paired=streams.pin(f.host)!=null;}catch(IllegalStateException e){choose(f,"Pareamento salvo ilegível. Use “Esquecer pareamento do streaming” e tente de novo.");return;}
+  if(!paired){credentials(f,true);if(!f.pin.isEmpty()&&password.length()>0)start();return;}
+  chosen=f;toStream=true;onHome=false;page();backButton();label("Desktop · Streaming (beta)",25,FG);label(f.name,15,MUTED);
+  status=text("Conectando…",15,ACCENT);layout.addView(status);
+  connecting=true;int token=++generation;
+  new Thread(()->{
+   try{
+    final StreamHost.Launch launch=openStream(f,token);
+    runOnUiThread(()->{if(token==generation)showStream(f,launch);});
+   }catch(Exception|LinkageError e){runOnUiThread(()->{
+    if(token!=generation)return;connecting=false;
+    if(e instanceof StreamException&&((StreamException)e).notPaired){credentials(f,true);status.setText("A VM não reconhece mais este celular. Conecte por SSH para parear de novo.");}
+    else choose(f,e instanceof StreamException?describe((StreamException)e):e instanceof LinkageError?NO_NATIVE:"Não foi possível abrir o streaming.");
+   });}
+  },"pocket-stream-open").start();
+ }
+ /** Worker thread. Uses the authenticated SSH session once and closes it. */
+ void pairStream(Favorites f,Ssh ssh,int token)throws Exception{
+  runOnUiThread(()->{if(token==generation)status.setText("Pareando com a VM…");});
+  java.security.cert.X509Certificate known=streams.pin(f.host);
+  StreamHost host=connectHost(f,known,token);
+  streams.save(f.host,StreamPairing.run(host,StreamPairing.deviceName(android.os.Build.MODEL),known,StreamPairing.over(ssh)));
+ }
+ StreamHost.Launch openStream(Favorites f,int token)throws Exception{
+  runOnUiThread(()->{if(token==generation)status.setText("Abrindo a tela da VM…");});
+  return connectHost(f,streams.pin(f.host),token).open(StreamView.SIZE,StreamView.SIZE,StreamView.FPS,StreamNative.launchQuery());
+ }
+ private StreamHost connectHost(Favorites f,java.security.cert.X509Certificate pin,int token)throws Exception{
+  StreamHost h=new StreamHost(f.host,StreamHost.HTTP,StreamHost.HTTPS,streams.identity(),pin);
+  streamHost=h;if(token!=generation)h.close();return h;
+ }
+ void showStream(Favorites f,StreamHost.Launch launch){
+  active=true;connecting=false;if(password!=null)password.setText("");
+  stream=new StreamView(this,launch,reason->{disconnect();choose(f,describe(reason));});
+  setContentView(stream);immersive();
+ }
+ void immersive(){getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY|View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);}
+ @Override public void onWindowFocusChanged(boolean focused){super.onWindowFocusChanged(focused);if(focused&&stream!=null)immersive();}
+ String describe(StreamException e){return heading(e.kind)+". "+e.getMessage();}
+ String heading(StreamException.Kind kind){
+  switch(kind){
+   case ROUTE:return "Sem conexão com o servidor de streaming";
+   case PAIRING:return "Falha no pareamento";
+   case IDENTITY:return "Conexão bloqueada. Confira a VM; se a mudança for esperada, use “Esquecer pareamento do streaming”";
+   case CAPTURE:return "Sem vídeo da VM";
+   case DECODER:return "Falha de vídeo no celular";
+   case HOST:return "O servidor de streaming respondeu com erro";
+   default:return "Falha no streaming";
+  }
+ }
+ void saveFailed(){Toast.makeText(this,"Conectado, mas não foi possível salvar a senha.",Toast.LENGTH_LONG).show();}
+ void confirmHost(Ssh.UntrustedHost candidate,int token){
+  Favorites current=chosen;
+  status.setText("Servidor novo. A senha ainda não foi enviada.");
+  new AlertDialog.Builder(this).setTitle("Confiar neste servidor?")
+   .setMessage(current.host+":"+current.port+"\n\nConfirme apenas se reconhecer o endereço e estiver em uma rede confiável. O PocketLink vai lembrar a identidade deste servidor.")
+   .setPositiveButton("Confiar e conectar",(d,w)->{
+    if(token!=generation||chosen!=current)return;
+    String saved=favs().getString(current.name,"");
+    if(!saved.equals(current.encode())){home();return;}
+    Favorites trusted=current.withSshPin(candidate.fingerprint);
+    if(!favs().edit().putString(trusted.name,trusted.encode()).commit()){status.setText("Não foi possível salvar a identidade do servidor.");return;}
+    chosen=trusted;start();
+   }).setNegativeButton("Cancelar",(d,w)->status.setText("Conexão cancelada.")).show();
+ }
+ void showSession(String h,View content){active=true;connecting=false;password.setText("");LinearLayout page=new LinearLayout(this);page.setOrientation(1);page.setBackgroundColor(BG);LinearLayout bar=new LinearLayout(this);bar.setGravity(Gravity.CENTER_VERTICAL);bar.setPadding(dp(10),0,0,0);TextView title=text("SSH"+"   /   "+h,15,ACCENT);title.setSingleLine();bar.addView(title,new LinearLayout.LayoutParams(0,-2,1));Button end=button("Sair");end.setOnClickListener(v->onBackPressed());bar.addView(end);page.addView(bar);page.addView(content,new LinearLayout.LayoutParams(-1,0,1));setContentView(page);}
+ void migrateDesktopData(){
+  SharedPreferences prefs=favs();SharedPreferences.Editor edit=prefs.edit();boolean changed=false;
+  for(java.util.Map.Entry<String,?> entry:prefs.getAll().entrySet())if(entry.getValue() instanceof String){
+   String old=(String)entry.getValue();try{String clean=Favorites.decode(old).encode();if(!clean.equals(old)){edit.putString(entry.getKey(),clean);changed=true;}}catch(IllegalArgumentException ignored){}
+  }
+  if(changed)edit.apply();passwords.clearLegacyDesktop();
+ }
+ SharedPreferences favs(){return getSharedPreferences("favorites-v1",MODE_PRIVATE);}
+ void openFavorite(String name){try{choose(Favorites.decode(favs().getString(name,"")));}catch(IllegalArgumentException e){new AlertDialog.Builder(this).setMessage("Favorito inválido.").setPositiveButton("Excluir",(a,b)->{passwords.forget(name);favs().edit().remove(name).apply();home();}).setNegativeButton("Voltar",null).show();}}
+ void disconnect(){++generation;
+  if(stream!=null){stream.close();stream=null;}
+  final StreamHost pending=streamHost;streamHost=null;if(pending!=null)new Thread(pending::close,"pocket-stream-cancel").start();
+  if(session!=null){session.close();session=null;}}
+ @Override public void onBackPressed(){if(active){new AlertDialog.Builder(this).setMessage("Encerrar esta conexão?").setNegativeButton("Continuar",null).setPositiveButton("Encerrar",(d,w)->{disconnect();home();}).show();}else if(!onHome){disconnect();home();}else super.onBackPressed();}
+ @Override protected void onStop(){super.onStop();if(stream!=null||connecting&&toStream){disconnect();if(!isFinishing())choose(chosen,"O streaming foi encerrado porque o app saiu da tela.");}}
+ @Override protected void onDestroy(){disconnect();super.onDestroy();}
+}

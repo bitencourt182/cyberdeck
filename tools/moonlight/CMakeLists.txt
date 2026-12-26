@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 3.16)
+project(pocketlink_moonlight_stage LANGUAGES C CXX)
+include(CheckFunctionExists)
+include(CheckCXXSourceCompiles)
+add_subdirectory("${MOONLIGHT_SOURCE}" moonlight)
+# Match the upstream Android makefile: bionic provides clock_gettime.
+if(ANDROID)
+  target_compile_definitions(moonlight-common-c PRIVATE HAVE_CLOCK_GETTIME=1)
+  target_include_directories(moonlight-common-c SYSTEM BEFORE PRIVATE "${OPENSSL_GENERATED_INCLUDE}")
+  target_link_options(moonlight-common-c PRIVATE -Wl,--no-undefined -Wl,--exclude-libs,ALL -Wl,-z,max-page-size=16384)
+endif()
+add_executable(moonlight-smoke smoke.c)
+target_link_libraries(moonlight-smoke PRIVATE moonlight-common-c)

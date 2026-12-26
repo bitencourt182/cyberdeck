@@ -1,0 +1,7 @@
+Moonlight Android v12.2 b48494cb96bff23d8886c4775cc4f39a1075495d
+ 874ac9548f1bd6f095ef2b435c42cdde460e7821 app/src/main/jni/moonlight-core/moonlight-common-c (874ac95)
+ aca87840b57f045a1f7f9299e4b1b9b8e2a5e2f1 app/src/main/jni/moonlight-core/moonlight-common-c/enet (aca8784)
+ b1e3c22ca0cdc0bb83e3cd6ed1a2fc77869ed99a app/src/main/jni/moonlight-core/moonlight-common-c/nanors (b1e3c22)
+OpenSSL 4.0.2 f089acdf4bc7ba94a79f4bf6eb7362c3e7d14aa9
+NDK r29 29.0.14206865
+Android API 26 arm64-v8a
