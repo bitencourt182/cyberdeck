@@ -12,24 +12,35 @@ public class MainActivity extends Activity {
  int dp(int v){return Math.round(v*getResources().getDisplayMetrics().density);} SharedPreferences profile(){return getSharedPreferences("vm",MODE_PRIVATE);}
  @Override public void onCreate(Bundle b){wear(Skin.find(getSharedPreferences("skin-v1",MODE_PRIVATE).getString("id",null)));super.onCreate(b);passwords=new SavedPasswords(this);streams=new StreamStore(this); migrateDesktopData();getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);home();}
  TextView text(String s,int size,int color){TextView v=new TextView(this);v.setText(s);v.setTextColor(color);v.setTextSize(size);return v;}
+ void header(String s){LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=dp(12);lp.bottomMargin=dp(6);layout.addView(new Motif.Header(this,s),lp);}
+ void tagged(String s){layout.addView(new Motif.Tagged(this,s));}
+ void ornament(int kind,int color,int height){LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(height));lp.topMargin=dp(8);lp.bottomMargin=dp(8);layout.addView(new Motif(this,kind,color),lp);}
+ /** One family of buttons, four roles; see Plate. */
+ Button as(int kind,Button b){
+  ((Plate)((android.graphics.drawable.LayerDrawable)b.getBackground()).getDrawable(0)).kind=kind;b.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+  b.setPadding(dp(18),dp(8),dp(kind==Plate.SOLID?62:kind==Plate.NAV?52:18),dp(8));
+  if(kind==Plate.SOLID)b.setTextColor(new android.content.res.ColorStateList(new int[][]{{-android.R.attr.state_enabled},{}},new int[]{Skin.now.light,Skin.inkOn(Skin.now.light)}));
+  if(kind==Plate.DANGER)b.setTextColor(ERROR);
+  return b;
+ }
  void label(String s,int size,int color){TextView t=text(s,size,color);t.setPadding(0,dp(9),0,dp(2));layout.addView(t);}
- EditText field(String title,String id,String def,int type){label(title,14,MUTED);EditText e=new EditText(this);e.setSingleLine(true);e.setInputType(type);e.setTextColor(FG);e.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Skin.now.light));e.setText(id==null?"":profile().getString(id,def));e.setSaveEnabled(false);e.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);layout.addView(e);return e;}
+ EditText field(String title,String id,String def,int type){label(title,14,MUTED);EditText e=new EditText(this);e.setSingleLine(true);e.setInputType(type);e.setTextColor(FG);Plate box=new Plate();box.density(getResources());box.kind=Plate.FIELD;e.setBackground(box);e.setPadding(dp(14),dp(13),dp(14),dp(13));e.setText(id==null?"":profile().getString(id,def));e.setSaveEnabled(false);e.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);layout.addView(e);return e;}
  Button button(String caption){Button b=new Button(this);b.setText(caption);return b;}
  void page(){ScrollView scroll=new ScrollView(this);scroll.setBackground(new Chassis(getResources().getDisplayMetrics().density,false));scroll.setFillViewport(true);layout=new LinearLayout(this);layout.setOrientation(1);layout.setFocusableInTouchMode(true);layout.setPadding(dp(26),dp(28),dp(26),dp(40));scroll.addView(layout);setContentView(scroll); }
  void home(){
   active=false;connecting=false;onHome=true;getWindow().getDecorView().setSystemUiVisibility(0);page();
-  TextView brand=text("CYBERDECK  //  "+version(),14,Skin.now.mark);brand.setLetterSpacing(.12f);layout.addView(brand);label("Conexões",30,FG);
-  Button add=button("+  Nova conexão");
+  TextView brand=text("CYBERDECK  //  "+version(),14,Skin.now.mark);brand.setLetterSpacing(.12f);layout.addView(brand);ornament(Motif.CHEVRONS,Skin.now.accent,12);header("Conexões");
+  Button add=as(Plate.SOLID,button("+  Nova conexão"));
   LinearLayout.LayoutParams addSpace=new LinearLayout.LayoutParams(-1,-2);addSpace.topMargin=dp(18);addSpace.bottomMargin=dp(6);layout.addView(add,addSpace);add.setOnClickListener(v->form(null));
   Button look=button("Tema: "+Skin.now.name);look.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);look.setPadding(dp(18),dp(10),dp(14),dp(10));
   look.setCompoundDrawablesRelative(null,null,new SkinSwatch(getResources().getDisplayMetrics().density,Skin.now),null);
   LinearLayout.LayoutParams gap=new LinearLayout.LayoutParams(-1,-2);gap.bottomMargin=dp(20);layout.addView(look,gap);look.setOnClickListener(v->themes());
-  listFavorites();soundNote();
+  ornament(Motif.CHECKER,Skin.tone(Skin.now.accent,-.45f),8);listFavorites();soundNote();
  }
  /** Views read the style when created, so callers rebuild the page after this. */
  void wear(Skin s){Skin.now=s;setTheme(getResources().getIdentifier("Skin_"+s.id,"style",getPackageName()));}
  void themes(){
-  onHome=false;page();backButton();label("Tema",30,FG);
+  onHome=false;page();backButton();header("Tema");
   for(Skin s:Skin.ALL){
    Button item=button("");android.text.SpannableStringBuilder t=new android.text.SpannableStringBuilder(s.name+(s==Skin.now?"  ·  em uso":"")+"\n"+s.note);
    int from=t.length()-s.note.length();t.setSpan(new android.text.style.RelativeSizeSpan(.8f),from,t.length(),0);t.setSpan(new android.text.style.ForegroundColorSpan(MUTED),from,t.length(),0);
@@ -50,19 +61,19 @@ public class MainActivity extends Activity {
  void listFavorites(){
   String[] names=favs().getAll().keySet().toArray(new String[0]);java.util.Arrays.sort(names,String.CASE_INSENSITIVE_ORDER);
   if(names.length==0){label("Nenhuma conexão salva.",15,MUTED);return;}
-  for(String name:names){Button item=button("");item.setText(entry(name));item.setPadding(dp(18),dp(14),dp(18),dp(14));item.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(8);layout.addView(item,lp);item.setOnClickListener(v->openFavorite(name));}
+  for(String name:names){Button item=as(Plate.NAV,button(""));item.setText(entry(name));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(8);layout.addView(item,lp);item.setOnClickListener(v->openFavorite(name));}
  }
  void backButton(){Button b=button("‹  Voltar");layout.addView(b,new LinearLayout.LayoutParams(-2,-2));b.setOnClickListener(v->onBackPressed());}
  void form(Favorites current){
-  onHome=false;page();backButton();label(current==null?"Nova conexão":"Editar conexão",25,FG);
+  onHome=false;page();backButton();header(current==null?"Nova conexão":"Editar conexão");
   EditText name=field("Nome",null,"",1);name.setHint("Ex.: VM de viagem");
   host=field("Host ou IP da VM",current==null&&!favs().getAll().isEmpty()?null:"host","",17);user=field("Usuário SSH",current==null&&!favs().getAll().isEmpty()?null:"user","",1);
-  Button extra=button("Configurações avançadas  ›");layout.addView(extra);int first=layout.getChildCount();
+  Button extra=as(Plate.LINE,button("Configurações avançadas  ›"));layout.addView(extra);int first=layout.getChildCount();
   port=field("Porta SSH","port","22",2);
   if(current!=null){name.setText(current.name);host.setText(current.host);user.setText(current.user);port.setText(current.port);}else if(!favs().getAll().isEmpty())port.setText("22");
   View[] advanced=new View[2];for(int i=0;i<advanced.length;i++){advanced[i]=layout.getChildAt(first+i);advanced[i].setVisibility(View.GONE);}
   extra.setOnClickListener(v->{boolean open=advanced[0].getVisibility()!=View.VISIBLE;for(View item:advanced)item.setVisibility(open?View.VISIBLE:View.GONE);extra.setText(open?"Configurações avançadas  ⌄":"Configurações avançadas  ›");});
-  Button save=button("Salvar conexão");layout.addView(save);status=text("",15,ERROR);layout.addView(status);
+  Button save=as(Plate.SOLID,button("Salvar conexão"));layout.addView(save);status=text("",15,ERROR);layout.addView(status);
   save.setOnClickListener(v->{try{
    String h=val(host),p=Integer.toString(number(port)),u=val(user);boolean sameHost=current!=null&&current.host.equals(h);
    String pin=sameHost&&current.port.equals(p)?current.pin:"";
@@ -74,13 +85,13 @@ public class MainActivity extends Activity {
   }catch(IllegalArgumentException e){status.setText(e.getMessage());}});
  }
  void choose(Favorites f,String notice){
-  active=false;connecting=false;onHome=false;getWindow().getDecorView().setSystemUiVisibility(0);page();backButton();label(f.name,25,FG);label(f.user+"@"+f.host,14,MUTED);
+  active=false;connecting=false;onHome=false;getWindow().getDecorView().setSystemUiVisibility(0);page();backButton();header(f.name);tagged(f.user+"@"+f.host);
   if(notice!=null)label(notice,15,ERROR);
-  Button ssh=button("Terminal SSH"),desktop=button("Desktop · Streaming (beta)"),edit=button("Editar conexão"),remove=button("Excluir conexão");
-  Button size=button("Resolução: "+Resolution.label(resolution(f.name)));
-  layout.addView(ssh);layout.addView(desktop);layout.addView(size);layout.addView(edit);size.setOnClickListener(v->pickResolution(f));
-  if(passwords.has(f.name)){Button forget=button("Esquecer senhas salvas");layout.addView(forget);forget.setOnClickListener(v->{passwords.forget(f.name);choose(f);});}
-  if(streams.paired(f.host)){Button unpair=button("Esquecer pareamento do streaming");layout.addView(unpair);unpair.setOnClickListener(v->{streams.forget(f.host);choose(f);});}
+  Button ssh=as(Plate.SOLID,button("Terminal SSH")),desktop=as(Plate.SOLID,button("Desktop · Streaming (beta)")),edit=as(Plate.NAV,button("Editar conexão")),remove=as(Plate.DANGER,button("Excluir conexão"));
+  Button size=as(Plate.NAV,button("Resolução: "+Resolution.label(resolution(f.name)).replace(" × ","\u00a0×\u00a0")));
+  layout.addView(ssh);layout.addView(desktop);ornament(Motif.CHECKER,Skin.tone(Skin.now.accent,-.45f),8);layout.addView(size);layout.addView(edit);size.setOnClickListener(v->pickResolution(f));
+  if(passwords.has(f.name)){Button forget=as(Plate.LINE,button("Esquecer senhas salvas"));layout.addView(forget);forget.setOnClickListener(v->{passwords.forget(f.name);choose(f);});}
+  if(streams.paired(f.host)){Button unpair=as(Plate.LINE,button("Esquecer pareamento do streaming"));layout.addView(unpair);unpair.setOnClickListener(v->{streams.forget(f.host);choose(f);});}
   layout.addView(remove);soundNote();
   ssh.setOnClickListener(v->credentials(f,false));desktop.setOnClickListener(v->streaming(f));edit.setOnClickListener(v->form(f));
   remove.setOnClickListener(v->new AlertDialog.Builder(this).setMessage("Excluir “"+f.name+"” deste celular?").setPositiveButton("Excluir",(a,b)->{passwords.forget(f.name);favs().edit().remove(f.name).apply();sizes().edit().remove(f.name).apply();dropUnusedPairing(f.host);home();}).setNegativeButton("Cancelar",null).show());
@@ -111,12 +122,12 @@ public class MainActivity extends Activity {
  Favorites chosen;
  void credentials(Favorites f,boolean desktop){
   chosen=f;toStream=desktop;
-  onHome=false;page();backButton();label(desktop?"Desktop · Streaming (beta)":"Terminal SSH",25,FG);label(f.name,15,MUTED);
+  onHome=false;page();backButton();header(desktop?"Desktop":"Terminal SSH");tagged(f.name);
   if(desktop)label("O pareamento é feito uma única vez pela conexão SSH. Não há PIN para digitar.",14,MUTED);
   password=field("Senha SSH",null,"",129);remember=rememberBox("Salvar senha SSH neste celular",passwords.hasSsh(f.name));
   boolean unreadable=false;
   try{password.setText(passwords.get(f));}catch(Exception e){unreadable=true;}
-  terminal=button("Conectar");layout.addView(terminal);terminal.setOnClickListener(v->start());
+  terminal=as(Plate.SOLID,button("Conectar"));layout.addView(terminal);terminal.setOnClickListener(v->start());
   status=text(unreadable?"Não foi possível recuperar a senha salva. Digite novamente.":"",15,Skin.now.light);layout.addView(status);
  }
  CheckBox rememberBox(String caption,boolean checked){CheckBox box=new CheckBox(this);box.setText(caption);box.setChecked(checked);layout.addView(box);return box;}
@@ -168,7 +179,7 @@ public class MainActivity extends Activity {
  void streaming(Favorites f){
   boolean paired;try{paired=streams.pin(f.host)!=null;}catch(IllegalStateException e){choose(f,"Pareamento salvo ilegível. Use “Esquecer pareamento do streaming” e tente de novo.");return;}
   if(!paired){credentials(f,true);if(!f.pin.isEmpty()&&password.length()>0)start();return;}
-  chosen=f;toStream=true;onHome=false;page();backButton();label("Desktop · Streaming (beta)",25,FG);label(f.name,15,MUTED);
+  chosen=f;toStream=true;onHome=false;page();backButton();header("Desktop");tagged(f.name);ornament(Motif.LOADING,Skin.now.accent,18);
   status=text("Conectando…",15,Skin.now.light);layout.addView(status);
   connecting=true;int token=++generation;
   new Thread(()->{

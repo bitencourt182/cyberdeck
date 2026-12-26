@@ -7,13 +7,42 @@ public class ResolutionUi {
  EditText edit(View v){if(v instanceof EditText)return (EditText)v;if(v instanceof ViewGroup)for(int i=0;i<((ViewGroup)v).getChildCount();i++){EditText b=edit(((ViewGroup)v).getChildAt(i));if(b!=null)return b;}return null;}
  void shot(View v,String n)throws Exception{Bitmap b=Bitmap.createBitmap(v.getWidth(),v.getHeight(),Bitmap.Config.ARGB_8888);v.draw(new Canvas(b));try(OutputStream o=new FileOutputStream("/root/.cache/pocketlink/ui-render/"+n+".png")){b.compress(Bitmap.CompressFormat.PNG,100,o);}}
  void idle(){ShadowLooper.idleMainLooper();}
+ Bitmap image(View v){Bitmap b=Bitmap.createBitmap(v.getWidth(),v.getHeight(),Bitmap.Config.ARGB_8888);v.draw(new Canvas(b));return b;}
+ /** Every button needs its own background: a shared one takes the bounds of whichever button was laid out last. */
+ @Test public void dialogLeavesTheButtonsBehindItAlone()throws Exception{
+  MainActivity a=Robolectric.buildActivity(MainActivity.class).setup().get();View root=a.getWindow().getDecorView();
+  Favorites f=new Favorites("PocketLink","vm","22","user","");a.favs().edit().putString(f.name,f.encode()).commit();a.choose(f);idle();
+  View list=find(root,"Resolução").getRootView();Bitmap before=image(list);
+  find(root,"Resolução").performClick();idle();AlertDialog d=ShadowAlertDialog.getLatestAlertDialog();image(d.getWindow().getDecorView());
+  d.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();idle();shot(root,"v29-volta");
+  Assert.assertTrue("botões mudaram depois do diálogo",before.sameAs(image(list)));
+  find(root,"Terminal SSH").setEnabled(false);Assert.assertTrue(((android.graphics.drawable.LayerDrawable)find(root,"Resolução").getBackground()).getDrawable(0)!=((android.graphics.drawable.LayerDrawable)find(root,"Terminal SSH").getBackground()).getDrawable(0));
+ }
+ /** Legend against the face actually drawn, for every button on the page. */
+ void legible(View v){
+  if(v instanceof Button&&!(v instanceof CompoundButton)&&v.getWidth()>0&&((Button)v).getText().length()>0){
+   Button b=(Button)v;Plate p=(Plate)((android.graphics.drawable.LayerDrawable)b.getBackground()).getDrawable(0);int back=image(b).getPixel(b.getWidth()/2,b.getHeight()-dp(b,6));
+   Assert.assertTrue(b.getText()+" kind "+p.kind+": "+Skin.contrast(b.getCurrentTextColor(),back),Skin.contrast(b.getCurrentTextColor(),back)>4.5);
+  }
+  if(v instanceof ViewGroup)for(int i=0;i<((ViewGroup)v).getChildCount();i++)legible(((ViewGroup)v).getChildAt(i));
+ }
+ int dp(View v,int n){return Math.round(n*v.getResources().getDisplayMetrics().density);}
+ @Test public void everyButtonIsLegibleInEveryTheme()throws Exception{
+  MainActivity a=Robolectric.buildActivity(MainActivity.class).setup().get();View root=a.getWindow().getDecorView();
+  Favorites f=new Favorites("PocketLink","192.0.2.10","22","user","");a.favs().edit().putString(f.name,f.encode()).commit();
+  for(Skin s:Skin.ALL){
+   a.wear(s);a.home();idle();legible(root);a.form(f);idle();legible(root);a.choose(f);idle();legible(root);shot(root,"v29-favorito-"+s.id);
+   a.credentials(f,true);idle();legible(root);a.themes();idle();legible(root);
+  }
+  a.wear(Skin.ALL[0]);a.page();a.backButton();a.header("Desktop");a.tagged("PocketLink");a.ornament(Motif.LOADING,Skin.now.accent,18);idle();shot(root,"v29-conectando");
+ }
  @Test public void themes()throws Exception{
   org.robolectric.android.controller.ActivityController<MainActivity> c=Robolectric.buildActivity(MainActivity.class).setup();MainActivity a=c.get();View root=a.getWindow().getDecorView();
   Favorites f=new Favorites("PocketLink","192.0.2.10","22","user","");a.favs().edit().putString(f.name,f.encode()).commit();a.home();idle();
-  find(root,"Tema: Grafite").performClick();idle();shot(root,"v27-temas");
+  find(root,"Tema: Grafite").performClick();idle();shot(root,"v29-temas");
   for(Skin s:Skin.ALL){
    find(root,s.name).performClick();idle();Assert.assertSame(s,Skin.now);Assert.assertTrue(find(root,s.name).getText().toString().contains("em uso"));Assert.assertEquals(s.light,find(root,s.name).getCurrentTextColor());
-   a.home();idle();shot(root,"v27-inicio-"+s.id);find(root,"Tema: "+s.name).performClick();idle();
+   a.home();idle();shot(root,"v29-inicio-"+s.id);find(root,"Tema: "+s.name).performClick();idle();
   }
   find(root,"Oitentista").performClick();idle();c.destroy();Skin.now=Skin.ALL[0];
   MainActivity again=Robolectric.buildActivity(MainActivity.class).setup().get();Assert.assertEquals("bege",Skin.now.id);
@@ -22,9 +51,9 @@ public class ResolutionUi {
  }
  @Test public void pick()throws Exception{
   MainActivity a=Robolectric.buildActivity(MainActivity.class).setup().get();View root=a.getWindow().getDecorView();
-  Favorites f=new Favorites("PocketLink","vm","22","user","");a.favs().edit().putString(f.name,f.encode()).commit();Favorites g=new Favorites("Casa","192.0.2.4","22","root","");a.favs().edit().putString(g.name,g.encode()).commit();a.home();idle();shot(root,"v27-inicio");a.form(null);idle();shot(root,"v27-nova");a.choose(f);idle();
-  Assert.assertEquals("Resolução: Padrão · 1080 × 1080",find(root,"Resolução").getText().toString());shot(root,"v27-favorito");
-  find(root,"Resolução").performClick();idle();AlertDialog d=ShadowAlertDialog.getLatestAlertDialog();shot(d.getWindow().getDecorView(),"v27-dialogo");
+  Favorites f=new Favorites("PocketLink","vm","22","user","");a.favs().edit().putString(f.name,f.encode()).commit();Favorites g=new Favorites("Casa","192.0.2.4","22","root","");a.favs().edit().putString(g.name,g.encode()).commit();a.home();idle();shot(root,"v29-inicio");a.form(null);idle();shot(root,"v29-nova");a.credentials(f,false);idle();a.terminal.setEnabled(false);shot(root,"v29-senha");a.choose(f);idle();
+  Assert.assertEquals("Resolução: Padrão · 1080\u00a0×\u00a01080",find(root,"Resolução").getText().toString());shot(root,"v29-favorito");
+  find(root,"Resolução").performClick();idle();AlertDialog d=ShadowAlertDialog.getLatestAlertDialog();shot(d.getWindow().getDecorView(),"v29-dialogo");
   ShadowAlertDialog s=Shadows.shadowOf(d);Assert.assertEquals(4,d.getListView().getCount());s.clickOnItem(2);idle();Assert.assertEquals(1440,a.resolution(f.name));Assert.assertNotNull(find(root,"Resolução: Mais espaço"));
   find(root,"Resolução").performClick();idle();Shadows.shadowOf(ShadowAlertDialog.getLatestAlertDialog()).clickOnItem(3);idle();
   AlertDialog c=ShadowAlertDialog.getLatestAlertDialog();EditText e=edit(c.getWindow().getDecorView());e.setText("99999");c.getButton(-1).performClick();idle();Assert.assertTrue(c.isShowing());Assert.assertNotNull(e.getError());Assert.assertEquals(1440,a.resolution(f.name));

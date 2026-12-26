@@ -140,16 +140,16 @@ final class NotebookDeck extends LinearLayout {
    }
   }
  }
- /** Touchpad with corner marks, so its reach is visible on a dark case. */
+ /** Touchpad with viewfinder marks, so its reach is visible on a dark case. */
  private static final class Pad extends View {
   private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
   private final Skin skin;Pad(Context c,Skin skin){super(c);this.skin=skin;}
   @Override protected void onDraw(Canvas c){
-   float d=getResources().getDisplayMetrics().density,w=getWidth(),h=getHeight(),m=16*d,l=9*d,x=w/2,y=h/2;
+   float d=getResources().getDisplayMetrics().density,w=getWidth(),h=getHeight(),m=18*d,l=14*d,x=w/2,y=h/2;
    paint.setStrokeWidth(1.5f*d);paint.setColor(skin.engraving());
-   c.drawLine(w-m-l,m,w-m,m,paint);c.drawLine(w-m,m,w-m,m+l,paint);
-   c.drawLine(m,h-m,m+l,h-m,paint);c.drawLine(m,h-m-l,m,h-m,paint);
+   for(int sx=-1;sx<=1;sx+=2)for(int sy=-1;sy<=1;sy+=2){float cx=x+sx*(w/2-m),cy=y+sy*(h/2-m);c.drawLine(cx,cy,cx-sx*l,cy,paint);c.drawLine(cx,cy,cx,cy-sy*l,paint);}
    c.drawLine(x-l/2,y,x+l/2,y,paint);c.drawLine(x,y-l/2,x,y+l/2,paint);
+   c.drawLine(x,m-l/2,x,m+l/2,paint);c.drawLine(x,h-m-l/2,x,h-m+l/2,paint);c.drawLine(m-l/2,y,m+l/2,y,paint);c.drawLine(w-m-l/2,y,w-m+l/2,y,paint);
   }
  }
  /** Spine between the halves: two barrels, with the nameplate and warning stripes between them. */
