@@ -29,7 +29,7 @@ final class StreamView extends LinearLayout implements SurfaceHolder.Callback {
  }
  @Override protected void onMeasure(int widthSpec,int heightSpec){
   int w=MeasureSpec.getSize(widthSpec),h=MeasureSpec.getSize(heightSpec);
-  int side=DesktopViewport.height(w,h,Math.round(getResources().getDisplayMetrics().density*226));
+  int side=DesktopViewport.height(w,h,Math.round(getResources().getDisplayMetrics().density*330));
   viewport.getLayoutParams().height=side;
   DesktopViewport.Bounds b=DesktopViewport.fit(w,side,imageWidth,imageHeight);
   screen.getLayoutParams().width=Math.round(b.width);screen.getLayoutParams().height=Math.round(b.height);

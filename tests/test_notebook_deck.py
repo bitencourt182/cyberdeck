@@ -9,4 +9,9 @@ class NotebookDeck(unittest.TestCase):
   deck = P.read_text()
   pad = deck.split(' void drawPad()',1)[1].split(' void pointer(',1)[0]
   for button in (1,2,4): self.assertIn(f'input.click({button})',pad)
+ def test_everything_is_visible_at_once_with_a_numeric_keypad(self):
+  deck = P.read_text()
+  self.assertNotIn('Mudar para', deck)
+  num = deck.split(' void drawNumpad()',1)[1].split(' void pointer(',1)[0]
+  for keys in ('789','456','123'): self.assertIn(keys,num)
 if __name__=='__main__': unittest.main()
