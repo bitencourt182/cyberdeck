@@ -7,7 +7,7 @@ class StreamUi(unittest.TestCase):
  def setUp(self): self.main=(S/'MainActivity.java').read_text()
  def test_version_and_network_policy(self):
   m=ET.parse(P/'AndroidManifest.xml').getroot()
-  self.assertEqual((m.get(A+'versionCode'),m.get(A+'versionName'),m.get('package')),('30','0.30','app.pocket'))
+  self.assertEqual((m.get(A+'versionCode'),m.get(A+'versionName'),m.get('package')),('31','0.31','app.pocket'))
   app=m.find('application')
   self.assertEqual(app.get(A+'usesCleartextTraffic'),'false'); self.assertEqual(app.get(A+'allowBackup'),'false')
  def test_favorite_offers_terminal_and_streaming_only(self):
@@ -27,6 +27,9 @@ class StreamUi(unittest.TestCase):
  def test_view_reuses_deck_and_square_viewport(self):
   v=(S/'StreamView.java').read_text()
   for used in ('new NotebookDeck(','DesktopViewport.height(','DesktopViewport.fit(','new SurfaceView('): self.assertIn(used,v)
+ def test_rotation_never_recreates_the_activity(self):
+  a=ET.parse(P/'AndroidManifest.xml').getroot().find('application/activity')
+  self.assertLessEqual({'orientation','screenSize','smallestScreenSize','screenLayout'},set(a.get(A+'configChanges').split('|')))
  def test_decoder_asks_for_low_latency_h264(self):
   d=(S/'H264Decoder.java').read_text()
   for used in ('"video/avc"','"low-latency"','KEY_PRIORITY'): self.assertIn(used,d)

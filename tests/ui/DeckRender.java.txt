@@ -19,22 +19,22 @@ public class RenderTest {
    Bitmap b=Bitmap.createBitmap(432,432,Bitmap.Config.ARGB_8888);Canvas c=new Canvas(b);Path clip=new Path();
    if(shape.equals("circle"))clip.addCircle(216,216,216,Path.Direction.CW);else clip.addRoundRect(0,0,432,432,110,110,Path.Direction.CW);c.clipPath(clip);
    for(android.graphics.drawable.Drawable l:new android.graphics.drawable.Drawable[]{icon.getBackground(),icon.getForeground()}){l.setBounds(-108,-108,540,540);l.draw(c);}
-   try(OutputStream o=new FileOutputStream("/root/.cache/pocketlink/ui-render/v30-icon-"+shape+".png")){b.compress(Bitmap.CompressFormat.PNG,100,o);}
+   try(OutputStream o=new FileOutputStream("/root/.cache/pocketlink/ui-render/v31-icon-"+shape+".png")){b.compress(Bitmap.CompressFormat.PNG,100,o);}
   }
   for(Skin s:Skin.ALL){
    Skin.now=s;NotebookDeck one=new NotebookDeck(a,new NotebookDeck.Input(){public void move(float x,float y){}public void click(int b){}public void scroll(int n){}public void keys(int[] k,boolean c,boolean sh,boolean su){}});
-   find(one,"Ctrl").performClick();shot(one,1080,1320,"v30-deck-"+s.id);
+   find(one,"Ctrl").performClick();shot(one,1080,1320,"v31-deck-"+s.id);
   }
   Skin.now=Skin.ALL[0];
   LinearLayout root=new LinearLayout(a);root.setOrientation(1);root.setBackgroundColor(0xff000000);
   ImageView img=new ImageView(a);img.setImageBitmap(BitmapFactory.decodeFile("/root/.hermes/cache/scratch/pl-last.png"));img.setScaleType(ImageView.ScaleType.FIT_XY);
   LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,0);root.addView(img,lp);root.addView(deck,new LinearLayout.LayoutParams(-1,0,1));
   int d=3;int[][] sizes={{360,800},{360,880},{360,700},{360,640}};
-  for(int[] s:sizes){lp.height=DesktopViewport.height(s[0]*d,s[1]*d,330*d);shot(root,s[0]*d,s[1]*d,"v30-"+s[1]);}
+  for(int[] s:sizes){lp.height=DesktopViewport.height(s[0]*d,s[1]*d,330*d);shot(root,s[0]*d,s[1]*d,"v31-"+s[1]);}
   find(deck,"Super").performClick();find(deck,"q").performClick();View wheel=((ViewGroup)((ViewGroup)deck.palm.getChildAt(0)).getChildAt(0)).getChildAt(1);touch(wheel,0,60);touch(wheel,1,60);drag(wheel,60,-120);drag(wheel,60,115);find(deck,"Home").performClick();
   Assert.assertEquals("[[113]falsefalsetrue, b2, s-3, s1, [65360]falsefalsefalse]",log.toString());
   Assert.assertNull(find(deck,"Num"));Assert.assertNull(find(deck,"7"));
   View side=deck.palm.getChildAt(0);Assert.assertEquals(side.getLeft(),deck.palm.getWidth()-side.getRight(),1);
-  find(deck,"Super").performClick();shot(root,1080,2400,"v30-super");find(deck,"Super").performClick();find(deck,"123").performClick();Assert.assertNotNull(find(deck,"7"));lp.height=1080;shot(root,1080,2400,"v30-123");
+  find(deck,"Super").performClick();shot(root,1080,2400,"v31-super");find(deck,"Super").performClick();find(deck,"123").performClick();Assert.assertNotNull(find(deck,"7"));lp.height=1080;shot(root,1080,2400,"v31-123");
  }
 }

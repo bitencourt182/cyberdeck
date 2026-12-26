@@ -7,6 +7,11 @@ final class DesktopViewport {
   int reserve=Math.min(desiredControls,available-available/3);
   return Math.min(width,available-reserve);
  }
+ /** Side of the square between two keyboard halves, each at least {@code half} wide when there is room. */
+ static int split(int width,int height,int half){
+  if(width<=0||height<=0)return 0;
+  return Math.min(height,Math.max(width-2*half,width/3));
+ }
  static Bounds fit(int w,int h,int imageWidth,int imageHeight){
   float ratio=(float)Math.min(w,h)/Math.max(imageWidth,imageHeight);
   float width=imageWidth*ratio,height=imageHeight*ratio;

@@ -14,6 +14,8 @@ final class NotebookDeck extends LinearLayout {
  private static final int HOME=0xff50,END=0xff57;
  final Input input;private final Skin skin=Skin.now;
  final LinearLayout keyboard,palm;
+ /** The same keyboard in two parts, for landscape. The owner places them; layers and modifiers are shared. */
+ final Half left,right;private boolean split;
  final AbntKeyboard compose=new AbntKeyboard();
  int layer=CompactAbnt.LETTERS;
  boolean shift,ctrl,superKey;
@@ -23,7 +25,22 @@ final class NotebookDeck extends LinearLayout {
   keyboard=new LinearLayout(c);keyboard.setOrientation(VERTICAL);keyboard.setPadding(dp(2),dp(2),dp(2),dp(2));keyboard.setBackground(plate(Skin.tone(skin.casing,-.75f),Skin.tone(skin.casing,-.75f),skin.line(),8));
   LayoutParams well=new LayoutParams(-1,0);well.setMargins(dp(3),dp(3),dp(3),0);addView(keyboard,well);
   palm=new LinearLayout(c);palm.setBackground(new Chassis(getResources().getDisplayMetrics().density,true));palm.setGravity(Gravity.CENTER_HORIZONTAL);palm.setWeightSum(1);palm.setPadding(0,dp(8),0,dp(10));addView(palm,new LayoutParams(-1,0,1));
+  left=new Half(c);right=new Half(c);
+  TextView plate=new TextView(c);plate.setText("CYBERDECK");plate.setTextColor(skin.pale()?skin.keyInk:skin.mark);plate.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP,12);plate.setLetterSpacing(.3f);plate.setGravity(Gravity.CENTER);plate.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);left.top.addView(plate,new LayoutParams(-1,-1));
+  Wheel wheel=wheel();LayoutParams knob=new LayoutParams(dp(84),-1);knob.setMargins(0,dp(5),0,dp(3));right.top.addView(wheel,knob);
   drawKeyboard();drawPad();
+ }
+ void setSplit(boolean on){if(split==on)return;split=on;drawKeyboard();}
+ /** One side of the split keyboard: a strip above, keys below within thumb reach. */
+ final class Half extends LinearLayout {
+  final LinearLayout top,keys;
+  Half(Context c){
+   super(c);setOrientation(VERTICAL);setBackgroundColor(skin.casing);
+   top=new LinearLayout(c);top.setGravity(Gravity.CENTER);addView(top,new LayoutParams(-1,0,1));
+   keys=new LinearLayout(c);keys.setOrientation(VERTICAL);keys.setPadding(dp(2),dp(2),dp(2),dp(2));keys.setBackground(plate(Skin.tone(skin.casing,-.75f),Skin.tone(skin.casing,-.75f),skin.line(),8));
+   LayoutParams lp=new LayoutParams(-1,0);lp.setMargins(dp(3),0,dp(3),dp(3));addView(keys,lp);
+  }
+  @Override protected void onMeasure(int w,int h){keys.getLayoutParams().height=Math.max(0,Math.min(dp(290),MeasureSpec.getSize(h)-dp(40)));super.onMeasure(w,h);}
  }
  /** Keys stay close to square: rows are capped and the palm rest takes the remaining height. */
  static int keyboardHeight(int deck,int max){return Math.max(0,Math.min(max,deck/2));}
@@ -37,14 +54,15 @@ final class NotebookDeck extends LinearLayout {
   palm.addView(side,new LayoutParams(0,-1,.78f));
   LinearLayout clicks=new LinearLayout(getContext());side.addView(clicks,new LayoutParams(-1,dp(44)));
   keycap(clicks,"","Clique esquerdo",1,false,PAD,()->input.click(1));
-  Wheel wheel=new Wheel(getContext(),skin);wheel.setBackground(plate(Skin.tone(skin.casing,-.7f),Skin.tone(skin.casing,-.75f),skin.line(),5));
-  LayoutParams middle=new LayoutParams(0,-1,.8f);middle.setMargins(dp(1),dp(1),dp(1),dp(1));clicks.addView(wheel,middle);scroller(wheel);
+  Wheel wheel=wheel();
+  LayoutParams middle=new LayoutParams(0,-1,.8f);middle.setMargins(dp(1),dp(1),dp(1),dp(1));clicks.addView(wheel,middle);
   keycap(clicks,"","Clique direito",1,false,PAD,()->input.click(4));
   View pad=new Pad(getContext(),skin);pad.setContentDescription("Touchpad. Toque para clique esquerdo.");
   pad.setBackground(plate(Skin.tone(skin.casing,.05f),Skin.tone(skin.casing,-.08f),skin.line(),14));
   LayoutParams space=new LayoutParams(-1,0,1);space.setMargins(dp(1),dp(3),dp(1),dp(1));side.addView(pad,space);
   pointer(pad);
  }
+ private Wheel wheel(){Wheel w=new Wheel(getContext(),skin);w.setBackground(plate(Skin.tone(skin.casing,-.7f),Skin.tone(skin.casing,-.75f),skin.line(),5));scroller(w);return w;}
  /** Drag moves the page with the finger, one wheel click per step; the drag may leave the wheel. A tap is still a middle click. */
  void scroller(Wheel wheel){
   wheel.setContentDescription("Rolagem. Deslize para cima ou para baixo. Toque para clique do meio.");
@@ -76,6 +94,7 @@ final class NotebookDeck extends LinearLayout {
  }
  Plate plate(int top,int bottom,int edge,int cut){return new Plate(getResources().getDisplayMetrics().density,top,bottom,edge,cut);}
  void drawKeyboard(){
+  if(split){drawHalves();return;}
   keyboard.removeAllViews();
   LinearLayout top=row(keyboard,.72f);
   int[] nav={AbntKeyboard.ESC,AbntKeyboard.TAB,HOME,END,AbntKeyboard.LEFT,AbntKeyboard.UP,AbntKeyboard.DOWN,AbntKeyboard.RIGHT,AbntKeyboard.DEL};
@@ -83,18 +102,43 @@ final class NotebookDeck extends LinearLayout {
   int[][] rows=CompactAbnt.rows(layer,shift);
   for(int r=0;r<rows.length;r++){
    LinearLayout keys=row(keyboard,1);
-   if(r==2)keycap(keys,layer==CompactAbnt.NUMBERS?"#+=":"⇧",layer==CompactAbnt.NUMBERS?"Mais símbolos":"Shift",1.45f,shift,MOD,()->{shift=!shift;drawKeyboard();});
+   if(r==2)shiftKey(keys,1.45f);
    for(int c:rows[r])keycap(keys,CompactAbnt.label(c),null,1,false,KEY,()->send(c));
-   if(r==2)keycap(keys,"⌫","Backspace",1.45f,false,MOD,()->send(AbntKeyboard.BACK));
+   if(r==2)backKey(keys,1.45f);
   }
-  LinearLayout bottom=row(keyboard,1);
-  keycap(bottom,layer==CompactAbnt.NUMBERS?"ABC":"123","Alternar números e símbolos",1.1f,layer==CompactAbnt.NUMBERS,MOD,()->switchLayer(CompactAbnt.NUMBERS));
-  keycap(bottom,layer==CompactAbnt.ACCENTS?"ABC":"´~","Alternar acentos",1.1f,layer==CompactAbnt.ACCENTS,MOD,()->switchLayer(CompactAbnt.ACCENTS));
-  keycap(bottom,"Ctrl","Control",1.1f,ctrl,MOD,()->{ctrl=!ctrl;drawKeyboard();});
-  Button win=keycap(bottom,"Super","Super. Toque e depois pressione a tecla do atalho. Segure para enviar Super sozinha.",1.35f,superKey,MOD,()->{superKey=!superKey;drawKeyboard();});
+  LinearLayout bottom=row(keyboard,1);modifiers(bottom,1.1f,1.35f);
+  space(bottom,3.1f);enter(bottom,1.6f);
+ }
+ private static final int[] NAV_LEFT={AbntKeyboard.ESC,AbntKeyboard.TAB,HOME,END,AbntKeyboard.DEL},NAV_RIGHT={AbntKeyboard.LEFT,AbntKeyboard.UP,AbntKeyboard.DOWN,AbntKeyboard.RIGHT};
+ /** Five columns a side. There is height to spare, so digits get their own row. */
+ private void drawHalves(){
+  left.keys.removeAllViews();right.keys.removeAllViews();
+  LinearLayout l=row(left.keys,.8f),r=row(right.keys,.8f);
+  for(int k:NAV_LEFT)symbol(l,k,k==AbntKeyboard.ESC?HOT:MOD);
+  for(int k:NAV_RIGHT)symbol(r,k,MOD);
+  backKey(r,1);
+  half(CompactAbnt.rows(CompactAbnt.NUMBERS,(layer==CompactAbnt.NUMBERS)!=shift)[0]);
+  int[][] rows=CompactAbnt.rows(layer,shift);half(rows[0]);half(rows[1]);
+  l=row(left.keys,1);r=row(right.keys,1);shiftKey(l,1);
+  for(int i=0;i<rows[2].length;i++)symbol(i<4?l:r,rows[2][i],KEY);
+  symbol(r,shift?'<':',',KEY);symbol(r,shift?'>':'.',KEY);
+  l=row(left.keys,1);r=row(right.keys,1);modifiers(l,1,1.3f);space(l,1.2f);space(r,3);enter(r,2);
+ }
+ private void half(int[] ten){LinearLayout l=row(left.keys,1),r=row(right.keys,1);for(int i=0;i<ten.length;i++)symbol(i<5?l:r,ten[i],KEY);}
+ private void symbol(LinearLayout row,int k,int kind){
+  Button b=keycap(row,k==HOME?"Home":k==END?"End":CompactAbnt.label(k),null,1,false,kind,()->send(k));
+  if(k==HOME)b.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP,10); // the widest legend on a one-unit key
+ }
+ private void shiftKey(LinearLayout row,float weight){keycap(row,layer==CompactAbnt.NUMBERS?"#+=":"⇧",layer==CompactAbnt.NUMBERS?"Mais símbolos":"Shift",weight,shift,MOD,()->{shift=!shift;drawKeyboard();});}
+ private void backKey(LinearLayout row,float weight){keycap(row,"⌫","Backspace",weight,false,MOD,()->send(AbntKeyboard.BACK));}
+ private void space(LinearLayout row,float weight){keycap(row,"","Espaço",weight,false,KEY,()->send(' '));}
+ private void enter(LinearLayout row,float weight){keycap(row,"Enter",null,weight,false,GO,()->send(AbntKeyboard.ENTER));}
+ private void modifiers(LinearLayout bottom,float weight,float wide){
+  keycap(bottom,layer==CompactAbnt.NUMBERS?"ABC":"123","Alternar números e símbolos",weight,layer==CompactAbnt.NUMBERS,MOD,()->switchLayer(CompactAbnt.NUMBERS));
+  keycap(bottom,layer==CompactAbnt.ACCENTS?"ABC":"´~","Alternar acentos",weight,layer==CompactAbnt.ACCENTS,MOD,()->switchLayer(CompactAbnt.ACCENTS));
+  keycap(bottom,"Ctrl","Control",weight,ctrl,MOD,()->{ctrl=!ctrl;drawKeyboard();});
+  Button win=keycap(bottom,"Super","Super. Toque e depois pressione a tecla do atalho. Segure para enviar Super sozinha.",wide,superKey,MOD,()->{superKey=!superKey;drawKeyboard();});
   win.setOnLongClickListener(v->{v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);superKey=false;compose.clear();send(0xffeb);drawKeyboard();return true;});
-  keycap(bottom,"","Espaço",3.1f,false,KEY,()->send(' '));
-  keycap(bottom,"Enter",null,1.6f,false,GO,()->send(AbntKeyboard.ENTER));
  }
  void switchLayer(int next){layer=layer==next?CompactAbnt.LETTERS:next;shift=false;compose.clear();drawKeyboard();}
  void send(int symbol){
