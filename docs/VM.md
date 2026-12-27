@@ -2,7 +2,20 @@
 
 O terminal SSH funciona com qualquer Linux que aceite login por senha. Este guia é para o **desktop remoto**.
 
-Os scripts foram feitos para um container LXC com **Arch Linux**, sem placa de vídeo e sem tela. Em outra distribuição, use-os como referência.
+Há dois caminhos, ambos para um container LXC sem placa de vídeo e sem tela: **Debian 13 com XFCE**, num comando só, ou **Arch Linux com i3**, passo a passo. Em outra distribuição, use os scripts como referência.
+
+## Debian 13 com XFCE
+
+Num container novo (testado no Proxmox: sem privilégios, `nesting=1`, 4 núcleos, 4 GB de RAM), como root, na pasta do projeto:
+
+```sh
+CYBERDECK_USER=maria bash tools/guest/setup-debian.sh
+passwd maria
+```
+
+O script cria o usuário, instala XFCE, Firefox, som e Sunshine, cria a credencial do painel e só então abre o streaming para a rede. Depois é só criar o favorito no app. Pode ser repetido: fecha os programas abertos no desktop, mas mantém os pareamentos. Mudanças feitas à mão em `sunshine.conf` e em `cyberdeck-desktop` são refeitas.
+
+As seções **Portas**, **Teclado ABNT2** e **Manutenção** valem para os dois caminhos; **Antes de começar** e **Instalação** são só do Arch.
 
 ## Como funciona
 
