@@ -26,14 +26,14 @@ final class StreamPairing {
  };}
  static String deviceName(String model){
   String s=model==null?"":model.replaceAll("[^A-Za-z0-9_-]+","-").replaceAll("^-+|-+$","");
-  s=s.isEmpty()?"PocketLink":"PocketLink-"+s;return s.length()>35?s.substring(0,35):s;
+  s=s.isEmpty()?"Cyberdeck":"Cyberdeck-"+s;return s.length()>35?s.substring(0,35):s;
  }
  /** {@code expected} is the certificate of an earlier pairing with this address, or null the first time. Uses up and closes {@code host}. */
  static X509Certificate run(StreamHost host,String base,X509Certificate expected,Approver guest)throws StreamException{
   // Unique per attempt: the server keeps an abandoned attempt listed for minutes and the helper matches by name.
   checked(base);String device=checked(base+String.format(Locale.ROOT,"-%04x",new SecureRandom().nextInt(0x10000)));
   String pin=String.format(Locale.ROOT,"%04d",new SecureRandom().nextInt(10000));
-  ExecutorService pool=Executors.newFixedThreadPool(2,r->{Thread t=new Thread(r,"pocket-pair");t.setDaemon(true);return t;});
+  ExecutorService pool=Executors.newFixedThreadPool(2,r->{Thread t=new Thread(r,"cyberdeck-pair");t.setDaemon(true);return t;});
   CompletionService<Object> order=new ExecutorCompletionService<>(pool);
   long end=System.nanoTime()+LIMIT_MS*1_000_000L;CountDownLatch waiting=new CountDownLatch(1);
   try{

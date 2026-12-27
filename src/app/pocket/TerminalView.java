@@ -16,7 +16,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /** Construct on UI thread AFTER Ssh.connect(). Keep the instance across tab switches. */
 public final class TerminalView extends FrameLayout {
-    private static final String BASE = "https://pocket.invalid/";
+    private static final String BASE = "https://cyberdeck.invalid/";
     public TerminalView(Activity a, Ssh ssh) {
         super(a);
         WebView web = new WebView(a);
@@ -47,7 +47,7 @@ public final class TerminalView extends FrameLayout {
             }
         });
         web.setDownloadListener((url,agent,disposition,mime,length)->{});
-        web.addJavascriptInterface(new Bridge(ssh), "Pocket");
+        web.addJavascriptInterface(new Bridge(ssh), "Cyberdeck");
         addView(web,new LayoutParams(-1,-1)); web.loadUrl(BASE+"index.html");
     }
 

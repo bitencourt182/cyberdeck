@@ -62,7 +62,7 @@ p() { "$root/tests/stream/probe.sh" "$@"; }
 if [[ ${SSH_PYTHON:-} ]]; then # the app's own path: password SSH with a pinned host key, then the helper over exec
  mkdir -p "$d/home/.local/bin"; cp "$d/approve" "$d/home/.local/bin/pocketlink-pair"
  "$SSH_PYTHON" "$root/tests/stream/ssh_guest.py" "$d/home" >"$d/fingerprint" 2>"$d/ssh.log" & for i in {1..50}; do [[ -s $d/fingerprint ]] && break; sleep .1; done
- POCKETLINK_SSH_PASSWORD=fixture-only p pair --host 127.0.0.1 --state "$d/state" --ssh-user fixture --ssh-port 2222 --ssh-pin "$(cat "$d/fingerprint")"
+ CYBERDECK_SSH_PASSWORD=fixture-only p pair --host 127.0.0.1 --state "$d/state" --ssh-user fixture --ssh-port 2222 --ssh-pin "$(cat "$d/fingerprint")"
 else p pair --host 127.0.0.1 --state "$d/state" --approver "$d/approve"; fi
 p info --host 127.0.0.1 --state "$d/state"
 p stream --host 127.0.0.1 --state "$d/state" --seconds "${SECONDS_TO_STREAM:-5}" --out "$d/first.h264" "$@"

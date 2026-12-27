@@ -42,10 +42,10 @@ public class SplitUi {
   Bitmap b=Bitmap.createBitmap(v.getWidth(),v.getHeight(),Bitmap.Config.ARGB_8888);Canvas c=new Canvas(b);v.draw(c);
   Bitmap image=BitmapFactory.decodeFile("/root/.hermes/cache/scratch/pl-last.png");
   if(image!=null)c.drawBitmap(image,null,new Rect(v.viewport.getLeft()+v.screen.getLeft(),v.viewport.getTop()+v.screen.getTop(),v.viewport.getLeft()+v.screen.getRight(),v.viewport.getTop()+v.screen.getBottom()),null);
-  try(OutputStream o=new FileOutputStream("/root/.cache/pocketlink/ui-render/"+name+".png")){b.compress(Bitmap.CompressFormat.PNG,100,o);}
+  try(OutputStream o=new FileOutputStream("/root/.cache/cyberdeck/ui-render/"+name+".png")){b.compress(Bitmap.CompressFormat.PNG,100,o);}
  }
  @Test public void layout()throws Exception{
-  Activity a=Robolectric.buildActivity(Activity.class).setup().get();a.setTheme(R.style.PocketTheme);
+  Activity a=Robolectric.buildActivity(Activity.class).setup().get();a.setTheme(R.style.DeckTheme);
   for(Skin s:Skin.ALL){Skin.now=s;StreamView v=view(a);v.status.setVisibility(View.GONE);v.controls(true);find(v.deck.left,"Ctrl").performClick();size(v,2400,1080);shot(v,"v31-largo-"+s.id);}
   Skin.now=Skin.ALL[0];StreamView v=view(a);v.status.setVisibility(View.GONE);v.controls(true);
   for(int w:new int[]{2400,2310,2160,1920}){

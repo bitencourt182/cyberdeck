@@ -2,7 +2,7 @@
 
 App Android para usar uma máquina Linux pelo celular: **terminal SSH** e **desktop remoto**, com teclado ABNT2, touchpad e visual de cyberdeck. Interface em português, sem conta, sem anúncios e sem servidor de terceiros.
 
-O projeto se chamava PocketLink. O pacote Android (`app.pocket`), os repositórios, os scripts e os serviços da VM mantêm o nome antigo de propósito: trocar esses nomes apagaria dados salvos ou quebraria o pareamento.
+O projeto se chamava PocketLink. O pacote Android (`app.pocket`), a pasta da chave de assinatura e os scripts e serviços da VM (`pocketlink-*`) mantêm o nome antigo de propósito: trocar esses nomes apagaria dados salvos, impediria a atualização ou quebraria o pareamento.
 
 ## Requisitos
 
@@ -13,7 +13,7 @@ O projeto se chamava PocketLink. O pacote Android (`app.pocket`), os repositóri
 
 ## Instalar e atualizar
 
-No [Obtainium](https://github.com/ImranR98/Obtainium), adicione `https://github.com/bitencourt182/pocketlink-releases`. Também dá para baixar o APK direto da página de releases.
+No [Obtainium](https://github.com/ImranR98/Obtainium), adicione `https://github.com/bitencourt182/cyberdeck`. Também dá para baixar o APK em [Releases](https://github.com/bitencourt182/cyberdeck/releases/latest).
 
 Atualize sempre **por cima**. Desinstalar apaga favoritos, senhas, pareamento e tema.
 
@@ -103,6 +103,6 @@ O que a frase do som significa:
 
 ## Código e licença
 
-O código está em https://github.com/bitencourt182/pocketlink-source. Cada APK publicado desde a v0.15 tem uma tag de mesmo nome lá.
+Código, documentação e APKs ficam neste repositório. Cada APK publicado desde a v0.15 tem o código correspondente na tag de mesmo nome. As versões até a v0.13 são anteriores à publicação do código, e suas tags só marcam os APKs.
 
-O app incorpora o moonlight-common-c e é distribuído sob a **GPL-3.0** (arquivo `LICENSE` do repositório público). Quem redistribuir o APK precisa oferecer o código correspondente. As licenças dos componentes incluídos vão dentro do APK, em `assets/`.
+O app incorpora o moonlight-common-c e é distribuído sob a **GPL-3.0** (arquivo [LICENSE](LICENSE)). Quem redistribuir o APK precisa oferecer o código correspondente. As licenças dos componentes incluídos vão dentro do APK, em `assets/`.

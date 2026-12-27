@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Renders the real views with the app's own theme, fonts and resources (Robolectric native graphics).
-# Needs Maven and its repository in $POCKETLINK_CACHE/ui-render; images are written there.
+# Needs Maven and its repository in $CYBERDECK_CACHE/ui-render; images are written there.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd -P)
-C=${POCKETLINK_CACHE:-$HOME/.cache/pocketlink}; R=$C/ui-render; P=$R/proj; T=$P/src/test/java/app/pocket
+C=${CYBERDECK_CACHE:-$HOME/.cache/cyberdeck}; R=$C/ui-render; P=$R/proj; T=$P/src/test/java/app/pocket
 mkdir -p "$T" "$P/src/test/resources/com/android/tools"
 cp "$root"/tests/ui/pom.xml "$P/"; cp "$root"/src/app/pocket/*.java "$T/"
 cp "$root/tests/ui/DeckRender.java.txt" "$T/RenderTest.java"

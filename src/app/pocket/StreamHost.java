@@ -141,7 +141,7 @@ final class StreamHost {
    if(!query.contains("uniqueid="))query="uniqueid=0123456789ABCDEF"+(query.isEmpty()?"":"&"+query);
    String name=host.contains(":")?"["+host+"]":host;
    OutputStream out=s.getOutputStream();
-   out.write(("GET "+path+"?"+query+" HTTP/1.1\r\nHost: "+name+":"+(tls?https:http)+"\r\nUser-Agent: PocketLink\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII));out.flush();
+   out.write(("GET "+path+"?"+query+" HTTP/1.1\r\nHost: "+name+":"+(tls?https:http)+"\r\nUser-Agent: Cyberdeck\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII));out.flush();
    if(sent!=null)sent.run();
    return parse(body(s.getInputStream()));
   }catch(IOException e){

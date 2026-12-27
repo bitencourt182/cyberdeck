@@ -3,13 +3,13 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd -P)
 project=$(cd "${1:-$here}" && pwd -P)
-out=${2:-$project/build/PocketLink-debug.apk}
-export POCKETLINK_CACHE=${POCKETLINK_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/pocketlink}
+out=${2:-$project/build/Cyberdeck-debug.apk}
+export CYBERDECK_CACHE=${CYBERDECK_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/cyberdeck}
 python3 "$here/tools/bootstrap.py"
-export JAVA_HOME="$POCKETLINK_CACHE/jdk-17.0.21.1" PATH="$POCKETLINK_CACHE/jdk-17.0.21.1/bin:$PATH"
-bt="$POCKETLINK_CACHE/bt-35"; android="$POCKETLINK_CACHE/api-35/android.jar"
-libs=("$POCKETLINK_CACHE/jsch-2.28.10.jar" "$POCKETLINK_CACHE/bcprov-jdk18on-1.87.jar")
-work=$(mktemp -d "$POCKETLINK_CACHE/work.XXXXXXXX"); trap 'rm -rf -- "$work"' EXIT
+export JAVA_HOME="$CYBERDECK_CACHE/jdk-17.0.21.1" PATH="$CYBERDECK_CACHE/jdk-17.0.21.1/bin:$PATH"
+bt="$CYBERDECK_CACHE/bt-35"; android="$CYBERDECK_CACHE/api-35/android.jar"
+libs=("$CYBERDECK_CACHE/jsch-2.28.10.jar" "$CYBERDECK_CACHE/bcprov-jdk18on-1.87.jar")
+work=$(mktemp -d "$CYBERDECK_CACHE/work.XXXXXXXX"); trap 'rm -rf -- "$work"' EXIT
 mkdir "$work/gen" "$work/classes" "$work/dex"; mkdir -p "$(dirname "$out")"
 manifest="$project/AndroidManifest.xml"
 min=$(python3 - "$manifest" <<'PY'
@@ -39,18 +39,18 @@ with ZipFile(w/'base.apk','a') as z:
         if p.is_file():z.write(p,str(p.relative_to(w/'jar-res')),compress_type=ZIP_DEFLATED)
 
 PY
-if [[ -f $project/native/pocketlink_stream.c ]]; then
+if [[ -f $project/native/cyberdeck_stream.c ]]; then
  # Streaming: pinned moonlight-common-c stage (GPL-3.0, OpenSSL inside) plus our JNI bridge. arm64-v8a only.
- stage="$POCKETLINK_CACHE/native-moonlight/stage-arm64"; ndk=${ANDROID_NDK_ROOT:-$POCKETLINK_CACHE/native-rdp/android-ndk-r29}/toolchains/llvm/prebuilt/linux-x86_64/bin
+ stage="$CYBERDECK_CACHE/native-moonlight/stage-arm64"; ndk=${ANDROID_NDK_ROOT:-$CYBERDECK_CACHE/native-rdp/android-ndk-r29}/toolchains/llvm/prebuilt/linux-x86_64/bin
  [[ -f $stage/SHA256SUMS && -x $ndk/clang ]] || { echo "Missing Moonlight stage or NDK r29; see tools/BUILD.md" >&2; exit 1; }
  (cd "$stage" && sha256sum --quiet -c SHA256SUMS)
  # Prebuilt Opus from the pinned Moonlight Android tree; only our bridge links it.
- opus="$POCKETLINK_CACHE/native-moonlight/src/moonlight-android/app/src/main/jni/moonlight-core/opus"
+ opus="$CYBERDECK_CACHE/native-moonlight/src/moonlight-android/app/src/main/jni/moonlight-core/opus"
  echo "d6c39b9135017ab76a42e364569f18622e6e3df691ac2d1d9d36ee4a02eb2e13  $opus/arm64-v8a/libopus.a" | sha256sum --quiet -c
  mkdir -p "$work/native/lib/arm64-v8a"; abi="$work/native/lib/arm64-v8a"
  cp "$stage/lib/arm64-v8a/libmoonlight-common-c.so" "$abi/"
- "$ndk/clang" --target=aarch64-linux-android26 -std=gnu11 -O2 -Wall -Wextra -Werror -fPIC -shared -fvisibility=hidden -I"$stage/include" -I"$opus/include" -o "$abi/libpocketlink_stream.so" "$project/native/pocketlink_stream.c" "$opus/arm64-v8a/libopus.a" \
-  -L"$abi" -lmoonlight-common-c -llog -lm -Wl,--exclude-libs,ALL -Wl,-soname,libpocketlink_stream.so -Wl,--no-undefined -Wl,-z,max-page-size=16384 -s
+ "$ndk/clang" --target=aarch64-linux-android26 -std=gnu11 -O2 -Wall -Wextra -Werror -fPIC -shared -fvisibility=hidden -I"$stage/include" -I"$opus/include" -o "$abi/libcyberdeck_stream.so" "$project/native/cyberdeck_stream.c" "$opus/arm64-v8a/libopus.a" \
+  -L"$abi" -lmoonlight-common-c -llog -lm -Wl,--exclude-libs,ALL -Wl,-soname,libcyberdeck_stream.so -Wl,--no-undefined -Wl,-z,max-page-size=16384 -s
  for so in "$abi"/*.so; do "$ndk/llvm-readelf" -lW "$so" | awk '/^ *LOAD/ {n++; if ($NF != "0x4000") bad=1} END {exit (bad || !n)}' || { echo "Not 16 KiB aligned: $so" >&2; exit 1; }; done
  python3 - "$work/base.apk" "$work/native" "$stage" "$project/native/opus-LICENSE.txt" <<'PY'
 from pathlib import Path
@@ -67,7 +67,7 @@ fi
 keydir="${XDG_DATA_HOME:-$HOME/.local/share}/pocketlink-signing"; keydir=$(realpath -m "$keydir")
 case "$keydir/" in "$project/"*|"$here/"*) echo 'Signing directory must be outside source tree' >&2; exit 1;; esac
 (umask 077; mkdir -p "$keydir"; chmod 700 "$keydir"; exec 9>"$keydir/.lock"; flock 9; if [[ ! -f $keydir/debug.p12 ]]; then
- keytool -genkeypair -keystore "$keydir/tmp.$$.p12" -storetype PKCS12 -storepass android -alias androiddebugkey -keyalg RSA -keysize 3072 -validity 10000 -dname 'CN=PocketLink Local Debug' >/dev/null
+ keytool -genkeypair -keystore "$keydir/tmp.$$.p12" -storetype PKCS12 -storepass android -alias androiddebugkey -keyalg RSA -keysize 3072 -validity 10000 -dname 'CN=Cyberdeck Local Debug' >/dev/null
  mv "$keydir/tmp.$$.p12" "$keydir/debug.p12"
 fi) 
 "$bt/apksigner" sign --ks "$keydir/debug.p12" --ks-pass pass:android --ks-key-alias androiddebugkey --v4-signing-enabled false --out "$work/signed.apk" "$work/aligned.apk"

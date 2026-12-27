@@ -3,7 +3,7 @@
 import concurrent.futures, hashlib, os, platform, shutil, stat, subprocess, tempfile, urllib.request, zipfile
 from pathlib import Path
 
-CACHE = Path(os.environ.get('POCKETLINK_CACHE', Path.home()/'.cache/pocketlink')).resolve()
+CACHE = Path(os.environ.get('CYBERDECK_CACHE', Path.home()/'.cache/cyberdeck')).resolve()
 GOOGLE = 'https://dl.google.com/android/repository/'
 MAVEN = 'https://repo.maven.apache.org/maven2/'
 PACKAGES = [

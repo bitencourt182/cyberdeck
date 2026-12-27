@@ -66,7 +66,7 @@ final class StreamView extends ViewGroup implements SurfaceHolder.Callback {
    public void started(){}
    public void ended(StreamException e){post(()->end(e));}
   });
-  final StreamSession s=session;new Thread(()->s.start(launch),"pocket-stream").start();
+  final StreamSession s=session;new Thread(()->s.start(launch),"cyberdeck-stream").start();
  }
  public void surfaceChanged(SurfaceHolder h,int format,int w,int height){}
  public void surfaceDestroyed(SurfaceHolder h){
@@ -85,6 +85,6 @@ final class StreamView extends ViewGroup implements SurfaceHolder.Callback {
   if(closed)return;
   closed=true;showing=false;controls(false);
   speaker.release();final StreamSession s=session;final H264Decoder d=decoder;if(s==null)return;
-  s.input.close();new Thread(()->{s.close();d.release();},"pocket-stream-close").start();
+  s.input.close();new Thread(()->{s.close();d.release();},"cyberdeck-stream-close").start();
  }
 }

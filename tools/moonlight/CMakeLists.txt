@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(pocketlink_moonlight_stage LANGUAGES C CXX)
+project(cyberdeck_moonlight_stage LANGUAGES C CXX)
 include(CheckFunctionExists)
 include(CheckCXXSourceCompiles)
 add_subdirectory("${MOONLIGHT_SOURCE}" moonlight)

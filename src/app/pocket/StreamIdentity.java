@@ -24,7 +24,7 @@ final class StreamIdentity {
  static StreamIdentity generate()throws GeneralSecurityException{
   KeyPairGenerator g=KeyPairGenerator.getInstance("RSA");g.initialize(2048);KeyPair pair=g.generateKeyPair();
   AlgorithmIdentifier algorithm=new AlgorithmIdentifier(PKCSObjectIdentifiers.sha256WithRSAEncryption,DERNull.INSTANCE);
-  X500Name name=new X500Name("CN=PocketLink");
+  X500Name name=new X500Name("CN=Cyberdeck");
   long now=System.currentTimeMillis(),day=86400000L;
   V3TBSCertificateGenerator t=new V3TBSCertificateGenerator();
   t.setSerialNumber(new ASN1Integer(new BigInteger(63,new SecureRandom()).setBit(0)));

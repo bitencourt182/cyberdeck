@@ -17,7 +17,7 @@ public class StreamProbe {
  public static void main(String[] a)throws Exception{
   try{System.exit(run(a));}
   catch(Usage e){System.err.println("uso inválido: "+e.getMessage());System.exit(2);}
-  catch(StreamException e){System.out.println("{\"ok\":false,\"kind\":\""+e.kind+"\",\"notPaired\":"+e.notPaired+",\"message\":\""+e.getMessage()+"\"}");if(System.getenv("POCKETLINK_STREAM_LOG")!=null)e.printStackTrace();System.exit(3);}
+  catch(StreamException e){System.out.println("{\"ok\":false,\"kind\":\""+e.kind+"\",\"notPaired\":"+e.notPaired+",\"message\":\""+e.getMessage()+"\"}");if(System.getenv("CYBERDECK_STREAM_LOG")!=null)e.printStackTrace();System.exit(3);}
  }
  static int run(String[] a)throws Exception{
   if(a.length==0||!Arrays.asList("pair","info","stream","quit").contains(a[0]))throw new Usage("comando: pair | info | stream | quit");
@@ -35,7 +35,7 @@ public class StreamProbe {
   StreamHost client=new StreamHost(host,StreamHost.HTTP,StreamHost.HTTPS,id,pin);
   if(a[0].equals("pair")){
    long t=System.nanoTime();
-   X509Certificate server=StreamPairing.run(client,o.getOrDefault("device","PocketLink-Probe"),pin,approver(o,host));
+   X509Certificate server=StreamPairing.run(client,o.getOrDefault("device","Cyberdeck-Probe"),pin,approver(o,host));
    Files.write(pinFile,server.getEncoded());
    System.out.println("{\"ok\":true,\"paired\":true,\"ms\":"+(System.nanoTime()-t)/1000000+",\"server_sha256\":\""+hash(server)+"\"}");return 0;
   }
@@ -93,7 +93,7 @@ public class StreamProbe {
     public int approve(String pin,String device)throws Exception{p[0]=new ProcessBuilder(o.get("approver"),pin,device).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.INHERIT).start();return p[0].waitFor();}
     public void cancel(){if(p[0]!=null)p[0].destroy();}};
   }
-  String password=System.getenv("POCKETLINK_SSH_PASSWORD");if(password==null)throw new Usage("use --approver PROGRAMA, ou --ssh-user/--ssh-pin com POCKETLINK_SSH_PASSWORD");
+  String password=System.getenv("CYBERDECK_SSH_PASSWORD");if(password==null)throw new Usage("use --approver PROGRAMA, ou --ssh-user/--ssh-pin com CYBERDECK_SSH_PASSWORD");
   Ssh ssh=new Ssh(host,Integer.parseInt(o.getOrDefault("ssh-port","22")),need(o,"ssh-user"),password,need(o,"ssh-pin"));ssh.connect();return StreamPairing.over(ssh);
  }
  static String need(Map<String,String> o,String k){String v=o.get(k);if(v==null)throw new Usage("falta --"+k);return v;}

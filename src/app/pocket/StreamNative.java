@@ -14,7 +14,7 @@ final class StreamNative implements StreamInput.Port {
   void terminated(int error);
  }
  static final int OK=0,NEED_IDR=-1;
- static {System.loadLibrary("moonlight-common-c");System.loadLibrary("pocketlink_stream");}
+ static {System.loadLibrary("moonlight-common-c");System.loadLibrary("cyberdeck_stream");}
  static native String launchQuery();
  static native int start(Listener listener,String host,String appVersion,String gfeVersion,String sessionUrl,int codecs,int width,int height,int fps,int kbps,byte[] key,byte[] iv);
  static native void interrupt();

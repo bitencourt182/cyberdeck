@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 base=$(cd -- "$(dirname -- "$0")" && pwd)
-ndk=${ANDROID_NDK_ROOT:-$HOME/.cache/pocketlink/native-rdp/android-ndk-r29}
+ndk=${ANDROID_NDK_ROOT:-$HOME/.cache/cyberdeck/native-rdp/android-ndk-r29}
 ndk=$(realpath -- "$ndk")
 llvm="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin"
 android="$base/src/moonlight-android"

@@ -15,7 +15,7 @@ Não usam a rede da casa, senhas nem um sshd instalado:
 ```sh
 python3 tools/bootstrap.py
 python -m pip install asyncssh==2.25.0 playwright==1.66.1   # num ambiente virtual
-for k in ssh-ed25519 ecdsa-sha2-nistp256 ssh-rsa; do POCKET_TEST_KEY=$k python tests/ssh/protocol.py || exit 1; done
+for k in ssh-ed25519 ecdsa-sha2-nistp256 ssh-rsa; do CYBERDECK_TEST_KEY=$k python tests/ssh/protocol.py || exit 1; done
 python -m playwright install chromium                        # ou defina CHROME_PATH
 python tests/ssh/terminal_ui.py
 ```

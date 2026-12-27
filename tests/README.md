@@ -11,9 +11,9 @@ Antes de lançar uma versão, rode pelo menos os dois primeiros.
 
 ## Telas
 
-`tests/ui/render.sh` usa Robolectric com o tema, as fontes e os recursos do app. As imagens saem em `~/.cache/pocketlink/ui-render/`. Os arquivos terminam em `.java.txt` para o `build.sh` não os compilar.
+`tests/ui/render.sh` usa Robolectric com o tema, as fontes e os recursos do app. As imagens saem em `~/.cache/cyberdeck/ui-render/`. Os arquivos terminam em `.java.txt` para o `build.sh` não os compilar.
 
-O script roda o Maven sem internet: ele espera o Maven 3.9.16 em `ui-render/apache-maven-3.9.16` e as dependências de `tests/ui/pom.xml` já baixadas em `ui-render/m2`. Para preparar, rode uma vez, em `tests/ui`, `mvn -Dmaven.repo.local=$HOME/.cache/pocketlink/ui-render/m2 dependency:go-offline`; o Robolectric ainda baixa a imagem do Android na primeira execução com internet.
+O script roda o Maven sem internet: ele espera o Maven 3.9.16 em `ui-render/apache-maven-3.9.16` e as dependências de `tests/ui/pom.xml` já baixadas em `ui-render/m2`. Para preparar, rode uma vez, em `tests/ui`, `mvn -Dmaven.repo.local=$HOME/.cache/cyberdeck/ui-render/m2 dependency:go-offline`; o Robolectric ainda baixa a imagem do Android na primeira execução com internet.
 
 | Arquivo | Cobre |
 |---|---|

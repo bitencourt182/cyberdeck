@@ -2,7 +2,7 @@
 # Host test suite: no Android device and no live server.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd -P)
-cache=${POCKETLINK_CACHE:-$HOME/.cache/pocketlink}
+cache=${CYBERDECK_CACHE:-$HOME/.cache/cyberdeck}
 export JAVA_HOME="$cache/jdk-17.0.21.1" PATH="$cache/jdk-17.0.21.1/bin:$PATH"
 cp="$cache/jsch-2.28.10.jar:$cache/bcprov-jdk18on-1.87.jar"
 out=$(mktemp -d); trap 'rm -rf -- "$out"' EXIT

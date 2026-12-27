@@ -30,10 +30,10 @@ async def main():
     async def banner(reader, writer):
         writer.write(b'RFB 003.008\n'); await writer.drain(); writer.close(); await writer.wait_closed()
     import os
-    key = asyncssh.generate_private_key(os.environ.get('POCKET_TEST_KEY','ssh-ed25519'))
+    key = asyncssh.generate_private_key(os.environ.get('CYBERDECK_TEST_KEY','ssh-ed25519'))
     src = ROOT/'src/app/pocket/Ssh.java'
     assert src.exists(), 'missing SSH module: cannot enforce pre-authentication pin'
-    cache = pathlib.Path(os.environ.get('POCKETLINK_CACHE',pathlib.Path.home()/'.cache/pocketlink'))
+    cache = pathlib.Path(os.environ.get('CYBERDECK_CACHE',pathlib.Path.home()/'.cache/cyberdeck'))
     jar = cache/'jsch-2.28.10.jar'; bc = cache/'bcprov-jdk18on-1.87.jar'
     assert jar.is_file() and bc.is_file(), 'run tools/bootstrap.py first'
     with tempfile.TemporaryDirectory() as classes:
@@ -52,7 +52,7 @@ async def main():
                 assert not auth, 'server received authentication before pin verification'
                 await run('good',key.get_fingerprint()); assert auth == ['fixture'], auth
                 assert ptys == [('xterm-256color',(81,23))] and (97,31) in resizes, (ptys,resizes)
-                assert commands == ['$HOME/.local/bin/pocketlink-pair 0042 PocketLink-Fixture','exit 7','hang'], commands
+                assert commands == ['$HOME/.local/bin/pocketlink-pair 0042 Cyberdeck-Fixture','exit 7','hang'], commands
                 assert dests == [('127.0.0.1',rport)], dests
     print('PASS: mismatched pin before auth; password login; PTY, input/output and resize; exec exit status and deadline; SSH forwarding and teardown')
 

@@ -4,6 +4,10 @@ Só versões publicadas. Os números que faltam foram versões de teste, incluí
 
 ## Cyberdeck
 
+### Ainda não publicado
+- Código e APKs reunidos em um só repositório, `cyberdeck`.
+- Nomes internos trocados de PocketLink para Cyberdeck, sem afetar dados salvos, atualização ou VM.
+
 ### v0.31 (26/12/2026)
 - Modo horizontal: tela quadrada no centro, teclado dividido e a própria tela como touchpad.
 - Toque longo para o botão direito e dois dedos para rolar.

@@ -173,7 +173,7 @@ public class MainActivity extends Activity {
      else status.setText("Falha na conexão SSH: "+e.getMessage());
     });
    }
-  },"pocket-connect").start();
+  },"cyberdeck-connect").start();
  }
  static final String NO_NATIVE="O streaming precisa de um celular Android de 64 bits (arm64).";
  void streaming(Favorites f){
@@ -191,7 +191,7 @@ public class MainActivity extends Activity {
     if(e instanceof StreamException&&((StreamException)e).notPaired){credentials(f,true);status.setText("A VM não reconhece mais este celular. Conecte por SSH para parear de novo.");}
     else choose(f,e instanceof StreamException?describe((StreamException)e):e instanceof LinkageError?NO_NATIVE:"Não foi possível abrir o streaming.");
    });}
-  },"pocket-stream-open").start();
+  },"cyberdeck-stream-open").start();
  }
  /** Worker thread. Uses the authenticated SSH session once and closes it. */
  void pairStream(Favorites f,Ssh ssh,int token)throws Exception{
@@ -256,7 +256,7 @@ public class MainActivity extends Activity {
  void openFavorite(String name){try{choose(Favorites.decode(favs().getString(name,"")));}catch(IllegalArgumentException e){new AlertDialog.Builder(this).setMessage("Favorito inválido.").setPositiveButton("Excluir",(a,b)->{passwords.forget(name);favs().edit().remove(name).apply();home();}).setNegativeButton("Voltar",null).show();}}
  void disconnect(){++generation;
   if(stream!=null){stream.close();lastSound=stream.sound(volume());stream=null;}
-  final StreamHost pending=streamHost;streamHost=null;if(pending!=null)new Thread(pending::close,"pocket-stream-cancel").start();
+  final StreamHost pending=streamHost;streamHost=null;if(pending!=null)new Thread(pending::close,"cyberdeck-stream-cancel").start();
   if(session!=null){session.close();session=null;}}
  @Override public void onBackPressed(){if(active){new AlertDialog.Builder(this).setMessage("Encerrar esta conexão?").setNegativeButton("Continuar",null).setPositiveButton("Encerrar",(d,w)->{disconnect();home();}).show();}else if(!onHome){disconnect();home();}else super.onBackPressed();}
  @Override protected void onStop(){super.onStop();if(stream!=null||connecting&&toStream){disconnect();if(!isFinishing())choose(chosen,"O streaming foi encerrado porque o app saiu da tela.");}}

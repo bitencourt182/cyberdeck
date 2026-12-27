@@ -9,17 +9,17 @@ public class RenderTest {
  void drag(View v,float from,float to){touch(v,0,from);touch(v,2,to);touch(v,1,to);}
  void shot(View root,int w,int h,String name)throws Exception{
   root.measure(View.MeasureSpec.makeMeasureSpec(w,1<<30),View.MeasureSpec.makeMeasureSpec(h,1<<30));root.layout(0,0,w,h);
-  Bitmap b=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);root.draw(new Canvas(b));try(OutputStream o=new FileOutputStream("/root/.cache/pocketlink/ui-render/"+name+".png")){b.compress(Bitmap.CompressFormat.PNG,100,o);}
+  Bitmap b=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);root.draw(new Canvas(b));try(OutputStream o=new FileOutputStream("/root/.cache/cyberdeck/ui-render/"+name+".png")){b.compress(Bitmap.CompressFormat.PNG,100,o);}
  }
  @Test public void render()throws Exception{
-  Activity a=Robolectric.buildActivity(Activity.class).setup().get();a.setTheme(R.style.PocketTheme);
+  Activity a=Robolectric.buildActivity(Activity.class).setup().get();a.setTheme(R.style.DeckTheme);
   NotebookDeck deck=new NotebookDeck(a,new NotebookDeck.Input(){public void move(float x,float y){}public void click(int b){log.add("b"+b);}public void scroll(int n){log.add("s"+n);}public void keys(int[] s,boolean c,boolean sh,boolean su){log.add(Arrays.toString(s)+c+sh+su);}});
   for(String shape:new String[]{"circle","squircle"}){
    android.graphics.drawable.AdaptiveIconDrawable icon=(android.graphics.drawable.AdaptiveIconDrawable)a.getDrawable(R.mipmap.ic_launcher);
    Bitmap b=Bitmap.createBitmap(432,432,Bitmap.Config.ARGB_8888);Canvas c=new Canvas(b);Path clip=new Path();
    if(shape.equals("circle"))clip.addCircle(216,216,216,Path.Direction.CW);else clip.addRoundRect(0,0,432,432,110,110,Path.Direction.CW);c.clipPath(clip);
    for(android.graphics.drawable.Drawable l:new android.graphics.drawable.Drawable[]{icon.getBackground(),icon.getForeground()}){l.setBounds(-108,-108,540,540);l.draw(c);}
-   try(OutputStream o=new FileOutputStream("/root/.cache/pocketlink/ui-render/v31-icon-"+shape+".png")){b.compress(Bitmap.CompressFormat.PNG,100,o);}
+   try(OutputStream o=new FileOutputStream("/root/.cache/cyberdeck/ui-render/v31-icon-"+shape+".png")){b.compress(Bitmap.CompressFormat.PNG,100,o);}
   }
   for(Skin s:Skin.ALL){
    Skin.now=s;NotebookDeck one=new NotebookDeck(a,new NotebookDeck.Input(){public void move(float x,float y){}public void click(int b){}public void scroll(int n){}public void keys(int[] k,boolean c,boolean sh,boolean su){}});

@@ -11,7 +11,7 @@ Tudo em `src/app/pocket/`, salvo indicação.
 | Telas | `MainActivity` | Favoritos, formulários, temas, resolução e ciclo das conexões |
 | Dados | `Favorites`, `SavedPasswords`, `SecretBox`, `StreamStore`, `Resolution` | Favoritos, senhas cifradas, identidade do streaming e tamanho da tela |
 | Terminal | `Ssh`, `TerminalView`, `assets/terminal/` | Sessão JSch e xterm.js num WebView sem acesso à rede |
-| Streaming | `StreamHost`, `StreamPairing`, `StreamIdentity`, `StreamSession`, `StreamNative`, `StreamException`, `native/pocketlink_stream.c` | Protocolo GameStream, pareamento e núcleo Moonlight |
+| Streaming | `StreamHost`, `StreamPairing`, `StreamIdentity`, `StreamSession`, `StreamNative`, `StreamException`, `native/cyberdeck_stream.c` | Protocolo GameStream, pareamento e núcleo Moonlight |
 | Mídia | `H264Decoder`, `Speaker`, `SoundReport` | Vídeo por MediaCodec, som por AudioTrack e o diagnóstico |
 | Controles | `StreamView`, `NotebookDeck`, `ScreenPad`, `DesktopViewport`, `CompactAbnt`, `AbntKeyboard`, `PadCursor`, `StreamInput` | Disposição da tela, teclado, touchpad, gestos e tradução das teclas |
 | Visual | `Skin`, `SkinSwatch`, `Plate`, `Chassis`, `Motif`, `res/`, `tools/icon.py` | Temas, formas, enfeites e ícone |

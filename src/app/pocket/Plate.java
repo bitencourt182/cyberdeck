@@ -13,7 +13,7 @@ public final class Plate extends Drawable {
  int kind=LINE;
  private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);private final Path path=new Path();
  private int top,bottom,edge;private final boolean button;private float density,cut,inset;private boolean enabled=true,focused;private int alpha=255;
- /** Button face; inflated from res/drawable/pocket_button.xml. */
+ /** Button face; inflated from res/drawable/deck_button.xml. */
  public Plate(){density=1;cut=10;inset=3;button=true;}
  Plate(float density,int top,int bottom,int edge,int cut){this.density=density;this.top=top;this.bottom=bottom;this.edge=edge;this.cut=cut;button=false;}
  @Override public void inflate(Resources r,XmlPullParser p,AttributeSet a,Resources.Theme t){density=r.getDisplayMetrics().density;}

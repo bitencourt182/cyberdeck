@@ -1,4 +1,4 @@
-/* PocketLink JNI bridge for moonlight-common-c (GPL-3.0). Audio is decoded here with the Opus build pinned by Moonlight Android. */
+/* Cyberdeck JNI bridge for moonlight-common-c (GPL-3.0). Audio is decoded here with the Opus build pinned by Moonlight Android. */
 #include <jni.h>
 #include <pthread.h>
 #include <stdarg.h>
@@ -153,9 +153,9 @@ static void terminated(int error) {
 static void message(const char *format, ...) {
     va_list args; va_start(args, format);
 #ifdef __ANDROID__
-    __android_log_vprint(ANDROID_LOG_INFO, "PocketStream", format, args);
+    __android_log_vprint(ANDROID_LOG_INFO, "CyberdeckStream", format, args);
 #else
-    if (getenv("POCKETLINK_STREAM_LOG")) vfprintf(stderr, format, args);
+    if (getenv("CYBERDECK_STREAM_LOG")) vfprintf(stderr, format, args);
 #endif
     va_end(args);
 }

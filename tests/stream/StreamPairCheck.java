@@ -25,14 +25,14 @@ public class StreamPairCheck {
    // HTTPS is refused locally while there is no pinned certificate
    fails(StreamException.Kind.PAIRING,()->host(s,client,null).info());check(s.requests.isEmpty(),"contato sem pin");
    // guest refuses: fail quickly, and the next attempt is not blocked by the stale session
-   long t=System.nanoTime();fails(StreamException.Kind.PAIRING,()->StreamPairing.run(host(s,client,null),"PocketLink-A",null,new StreamPairing.Approver(){public int approve(String p,String d){return 1;}public void cancel(){}}));
+   long t=System.nanoTime();fails(StreamException.Kind.PAIRING,()->StreamPairing.run(host(s,client,null),"Cyberdeck-A",null,new StreamPairing.Approver(){public int approve(String p,String d){return 1;}public void cancel(){}}));
    check(System.nanoTime()-t<5_000_000_000L,"recusa lenta");for(int i=0;i<100&&s.pending.isEmpty();i++)Thread.sleep(10);check(s.pending.size()==1,"sessão pendente esperada"); // left behind on purpose: later attempts must not collide with it
    // guest types another PIN
-   fails(StreamException.Kind.PAIRING,()->StreamPairing.run(host(s,client,null),"PocketLink-A",null,new StreamPairing.Approver(){public int approve(String p,String d)throws Exception{return s.guest(p.equals("0000")?"0001":"0000",d);}public void cancel(){}}));
+   fails(StreamException.Kind.PAIRING,()->StreamPairing.run(host(s,client,null),"Cyberdeck-A",null,new StreamPairing.Approver(){public int approve(String p,String d)throws Exception{return s.guest(p.equals("0000")?"0001":"0000",d);}public void cancel(){}}));
    check(s.authorized.isEmpty(),"PIN errado autorizou");
    // a server that cannot prove possession of the certificate key, or of the PIN
-   s.signer=other.key;fails(StreamException.Kind.PAIRING,()->StreamPairing.run(host(s,client,null),"PocketLink-A",null,guest(s)));s.signer=server.key;
-   s.lieAboutHash=true;fails(StreamException.Kind.PAIRING,()->StreamPairing.run(host(s,client,null),"PocketLink-A",null,guest(s)));s.lieAboutHash=false;
+   s.signer=other.key;fails(StreamException.Kind.PAIRING,()->StreamPairing.run(host(s,client,null),"Cyberdeck-A",null,guest(s)));s.signer=server.key;
+   s.lieAboutHash=true;fails(StreamException.Kind.PAIRING,()->StreamPairing.run(host(s,client,null),"Cyberdeck-A",null,guest(s)));s.lieAboutHash=false;
    check(s.authorized.isEmpty(),"cliente autorizado por servidor falso");
    // argument validation happens before any traffic
    int before=s.requests.size();for(String bad:new String[]{"","a b","x;id","$(id)","é","a".repeat(36)})try{StreamPairing.run(host(s,client,null),bad,null,guest(s));throw new AssertionError(bad);}catch(IllegalArgumentException expected){}
@@ -40,8 +40,8 @@ public class StreamPairCheck {
 
    // success: the guest call returns only after the handshake, so it must run concurrently
    String[] seen=new String[2];StreamHost h=host(s,client,null);
-   X509Certificate pin=StreamPairing.run(h,"PocketLink-A",null,new StreamPairing.Approver(){public int approve(String p,String d)throws Exception{seen[0]=p;seen[1]=d;return s.guest(p,d);}public void cancel(){}});
-   check(pin.equals(server.certificate)&&seen[0].matches("[0-9]{4}")&&seen[1].matches("PocketLink-A-[0-9a-f]{4}"),"pareamento");
+   X509Certificate pin=StreamPairing.run(h,"Cyberdeck-A",null,new StreamPairing.Approver(){public int approve(String p,String d)throws Exception{seen[0]=p;seen[1]=d;return s.guest(p,d);}public void cancel(){}});
+   check(pin.equals(server.certificate)&&seen[0].matches("[0-9]{4}")&&seen[1].matches("Cyberdeck-A-[0-9a-f]{4}"),"pareamento");
    check(s.requests.stream().noneMatch(r->r.contains("phrase=pairchallenge")&&r.startsWith("http ")),"desafio final fora do TLS");
    check(s.requests.stream().noneMatch(r->r.contains("pin=")||r.contains("="+seen[0]+"&")),"PIN na rede");
    StreamHost paired=host(s,client,pin);check(paired.info().paired,"não pareado");
@@ -58,7 +58,7 @@ public class StreamPairCheck {
    // a client the server does not know (certificate still pinned): asks to pair again
    StreamException unknown=fails(StreamException.Kind.PAIRING,()->open(host(s,other,pin)));check(unknown.notPaired,"notPaired");
    // re-pairing must meet the same server certificate
-   fails(StreamException.Kind.IDENTITY,()->StreamPairing.run(host(s,other,null),"PocketLink-B",client.certificate,guest(s)));
+   fails(StreamException.Kind.IDENTITY,()->StreamPairing.run(host(s,other,null),"Cyberdeck-B",client.certificate,guest(s)));
 
    // another certificate on the same address: rejected in the handshake, no request reaches it, no fallback
    int port=s.https.getLocalPort();s.https.close();
@@ -70,12 +70,12 @@ public class StreamPairCheck {
    fails(StreamException.Kind.ROUTE,()->host(s,client,pin).info());
    // close() unblocks a pairing that waits for the PIN
    StreamHost waiting=host(s,client,null);new Thread(()->{try{Thread.sleep(300);}catch(InterruptedException e){}waiting.close();}).start();t=System.nanoTime();
-   try{waiting.pair("1234","PocketLink-C",()->{});throw new AssertionError();}catch(StreamException expected){}check(System.nanoTime()-t<3_000_000_000L,"cancelamento lento");
+   try{waiting.pair("1234","Cyberdeck-C",()->{});throw new AssertionError();}catch(StreamException expected){}check(System.nanoTime()-t<3_000_000_000L,"cancelamento lento");
   }
   // guest command: exactly the contract, no shell metacharacters
-  check(StreamPairing.command("0042","PocketLink-A_1").equals("$HOME/.local/bin/pocketlink-pair 0042 PocketLink-A_1"),"comando");
+  check(StreamPairing.command("0042","Cyberdeck-A_1").equals("$HOME/.local/bin/pocketlink-pair 0042 Cyberdeck-A_1"),"comando");
   for(String[] bad:new String[][]{{"12345","a"},{"12a4","a"},{"1234","a;b"},{"1234",""},{"１２３４","a"},{"1234","a\n"}})try{StreamPairing.command(bad[0],bad[1]);throw new AssertionError(bad[0]+bad[1]);}catch(IllegalArgumentException expected){}
-  check(StreamPairing.deviceName("SM-G991B / Galaxy (é)").matches("PocketLink-[A-Za-z0-9_-]{1,24}"),"nome do aparelho");check(StreamPairing.deviceName(null).equals("PocketLink"),"nome padrão");
+  check(StreamPairing.deviceName("SM-G991B / Galaxy (é)").matches("Cyberdeck-[A-Za-z0-9_-]{1,24}"),"nome do aparelho");check(StreamPairing.deviceName(null).equals("Cyberdeck"),"nome padrão");
   // stream key is sealed to its own context, separate from SSH passwords
   javax.crypto.spec.SecretKeySpec k=new javax.crypto.spec.SecretKeySpec(new byte[32],"AES");String sealed=SecretBox.sealStreamKey(k,client.certificate.getEncoded(),"segredo");
   check(SecretBox.openStreamKey(k,client.certificate.getEncoded(),sealed).equals("segredo"),"selo");

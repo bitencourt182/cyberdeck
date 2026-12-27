@@ -68,7 +68,7 @@ final class H264Decoder implements StreamSession.Video {
     }
     c=MediaCodec.createByCodecName(info.getName());c.configure(f,surface,null,0);c.setVideoScalingMode(MediaCodec.VIDEO_SCALING_MODE_SCALE_TO_FIT);c.start();
     codec=c;parameters=Arrays.copyOf(data,sps+pps);queued=0;
-    final MediaCodec running=c;output=new Thread(()->show(running),"pocket-video");output.setPriority(Thread.MAX_PRIORITY);output.start();
+    final MediaCodec running=c;output=new Thread(()->show(running),"cyberdeck-video");output.setPriority(Thread.MAX_PRIORITY);output.start();
     return;
    }catch(Exception e){last=e;codec=null;if(c!=null)c.release();}
   }

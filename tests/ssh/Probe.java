@@ -17,7 +17,7 @@ public final class Probe {
             }
             try { ssh.connect(); } catch (com.jcraft.jsch.JSchChangedHostKeyException e) { if (mode.equals("bad")) return; throw e; }
             if (mode.equals("bad")) throw new AssertionError("pin mismatch accepted");
-            if (ssh.exec(StreamPairing.command("0042", "PocketLink-Fixture"), 5000) != 0) throw new AssertionError("exec exit 0");
+            if (ssh.exec(StreamPairing.command("0042", "Cyberdeck-Fixture"), 5000) != 0) throw new AssertionError("exec exit 0");
             if (ssh.exec("exit 7", 5000) != 7) throw new AssertionError("exec exit code");
             try { ssh.exec("hang", 700); throw new AssertionError("exec without deadline"); } catch (IOException expected) { }
             ChannelShell ch = ssh.shell(81, 23);
