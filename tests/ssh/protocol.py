@@ -31,18 +31,18 @@ async def main():
         writer.write(b'RFB 003.008\n'); await writer.drain(); writer.close(); await writer.wait_closed()
     import os
     key = asyncssh.generate_private_key(os.environ.get('CYBERDECK_TEST_KEY','ssh-ed25519'))
-    src = ROOT/'src/app/pocket/Ssh.java'
+    src = ROOT/'src/app/cyberdeck/Ssh.java'
     assert src.exists(), 'missing SSH module: cannot enforce pre-authentication pin'
     cache = pathlib.Path(os.environ.get('CYBERDECK_CACHE',pathlib.Path.home()/'.cache/cyberdeck'))
     jar = cache/'jsch-2.28.10.jar'; bc = cache/'bcprov-jdk18on-1.87.jar'
     assert jar.is_file() and bc.is_file(), 'run tools/bootstrap.py first'
     with tempfile.TemporaryDirectory() as classes:
-        subprocess.run(['javac','--release','8','-cp',str(jar)+':'+str(bc),'-d',classes,str(src),*[str(ROOT/'src/app/pocket'/n) for n in ('StreamPairing.java','StreamHost.java','StreamIdentity.java','StreamException.java')],str(HERE/'Probe.java')],check=True)
+        subprocess.run(['javac','--release','8','-cp',str(jar)+':'+str(bc),'-d',classes,str(src),*[str(ROOT/'src/app/cyberdeck'/n) for n in ('StreamPairing.java','StreamHost.java','StreamIdentity.java','StreamException.java')],str(HERE/'Probe.java')],check=True)
         async with await asyncio.start_server(banner,'127.0.0.1',0) as rfb:
             rport = rfb.sockets[0].getsockname()[1]
             async with asyncssh.listen('127.0.0.1',0,server_factory=Server,server_host_keys=[key],line_editor=False) as server:
                 async def run(mode,pin,expected=None):
-                    proc = await asyncio.create_subprocess_exec('java','-Djdk.util.jar.enableMultiRelease=false','-cp',classes+':'+str(jar)+':'+str(bc),'app.pocket.Probe',mode,str(server.get_port()),pin,expected or str(rport))
+                    proc = await asyncio.create_subprocess_exec('java','-Djdk.util.jar.enableMultiRelease=false','-cp',classes+':'+str(jar)+':'+str(bc),'app.cyberdeck.Probe',mode,str(server.get_port()),pin,expected or str(rport))
                     try: assert await asyncio.wait_for(proc.wait(), 30) == 0
                     finally:
                         if proc.returncode is None: proc.kill(); await proc.wait()
@@ -52,7 +52,7 @@ async def main():
                 assert not auth, 'server received authentication before pin verification'
                 await run('good',key.get_fingerprint()); assert auth == ['fixture'], auth
                 assert ptys == [('xterm-256color',(81,23))] and (97,31) in resizes, (ptys,resizes)
-                assert commands == ['$HOME/.local/bin/pocketlink-pair 0042 Cyberdeck-Fixture','exit 7','hang'], commands
+                assert commands == ['$HOME/.local/bin/cyberdeck-pair 0042 Cyberdeck-Fixture','exit 7','hang'], commands
                 assert dests == [('127.0.0.1',rport)], dests
     print('PASS: mismatched pin before auth; password login; PTY, input/output and resize; exec exit status and deadline; SSH forwarding and teardown')
 

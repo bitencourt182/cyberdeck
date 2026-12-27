@@ -2,7 +2,7 @@
 
 App Android para usar uma máquina Linux pelo celular: **terminal SSH** e **desktop remoto**, com teclado ABNT2, touchpad e visual de cyberdeck. Interface em português, sem conta, sem anúncios e sem servidor de terceiros.
 
-O projeto se chamava PocketLink. O pacote Android (`app.pocket`), a pasta da chave de assinatura e os scripts e serviços da VM (`pocketlink-*`) mantêm o nome antigo de propósito: trocar esses nomes apagaria dados salvos, impediria a atualização ou quebraria o pareamento.
+**Quem usa a v0.31 ou anterior:** a próxima versão muda o pacote Android para `app.cyberdeck` e o Android a instala como outro app. Refaça os favoritos, as senhas e o pareamento nela e depois remova o antigo. A máquina Linux também precisa ser migrada: veja [docs/VM.md](docs/VM.md#migrar-uma-instalação-antiga).
 
 ## Requisitos
 
@@ -15,7 +15,7 @@ O projeto se chamava PocketLink. O pacote Android (`app.pocket`), a pasta da cha
 
 No [Obtainium](https://github.com/ImranR98/Obtainium), adicione `https://github.com/bitencourt182/cyberdeck`. Também dá para baixar o APK em [Releases](https://github.com/bitencourt182/cyberdeck/releases/latest).
 
-Atualize sempre **por cima**. Desinstalar apaga favoritos, senhas, pareamento e tema.
+Fora essa mudança de pacote, atualize sempre **por cima**. Desinstalar apaga favoritos, senhas, pareamento e tema.
 
 ## Primeira conexão
 
@@ -70,7 +70,7 @@ O botão **Tema**, na tela inicial, troca as cores do app inteiro: Grafite (padr
 | Não conecta | Confira se a VPN está ativa e se a máquina está ligada. |
 | "A identidade do servidor mudou" | Se você reinstalou a máquina, exclua e recrie o favorito. Se não, investigue antes de conectar. |
 | Conexão de streaming bloqueada por identidade | Confira a máquina e use **Esquecer pareamento do streaming**. |
-| "O auxiliar pocketlink-pair não está instalado na VM" | Siga [docs/VM.md](docs/VM.md). |
+| "O auxiliar cyberdeck-pair não está instalado na VM" | Siga [docs/VM.md](docs/VM.md). |
 | Ç, til ou circunflexo não saem | O mapa ABNT2 não foi aplicado antes do Sunshine. Veja [docs/VM.md](docs/VM.md#teclado-abnt2). |
 | Sem som | Veja **Som da última sessão**, abaixo dos favoritos, depois de encerrar o desktop. |
 
@@ -79,7 +79,7 @@ O que a frase do som significa:
 | Som da última sessão | Onde está o problema |
 |---|---|
 | a VM não enviou nada / não iniciou no celular | Áudio desligado no Sunshine |
-| chegou só silêncio da VM | O programa não está usando a saída `pocketlink`; reabra-o |
+| chegou só silêncio da VM | O programa não está usando a saída `cyberdeck`; reabra-o |
 | o celular recusou a saída / o celular não tocou | Android |
 | tocou, mas o volume de mídia está no zero | Volume de mídia |
 | tocou X de Y s | O som foi reproduzido |

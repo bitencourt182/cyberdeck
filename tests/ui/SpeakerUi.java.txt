@@ -1,4 +1,4 @@
-package app.pocket;
+package app.cyberdeck;
 import org.junit.*;import org.junit.runner.RunWith;import org.robolectric.*;import org.robolectric.annotation.*;
 @RunWith(RobolectricTestRunner.class) @Config(sdk=32,manifest=Config.NONE)
 public class SpeakerUi {

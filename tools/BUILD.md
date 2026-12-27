@@ -9,7 +9,7 @@ Sem Gradle, Android Studio ou instalação global. Precisa de Linux x86-64.
 - Cerca de 5 GB livres (só o NDK extraído ocupa 2,4 GB) e 2 GB de memória.
 - Internet na primeira compilação. As seguintes usam o cache.
 
-O cache fica em `~/.cache/cyberdeck`; `CYBERDECK_CACHE` muda o lugar. Se você já compilava com o nome antigo, reaproveite o cache com `mv ~/.cache/pocketlink ~/.cache/cyberdeck`; a variável `POCKETLINK_CACHE` não é mais lida.
+O cache fica em `~/.cache/cyberdeck`; `CYBERDECK_CACHE` muda o lugar. Quem já compilava com o nome antigo move as duas pastas antes: `mv ~/.cache/pocketlink ~/.cache/cyberdeck` e `mv ~/.local/share/pocketlink-signing ~/.local/share/cyberdeck-signing`.
 
 ## 1. Preparar a parte nativa (uma vez)
 
@@ -42,7 +42,7 @@ O `build.sh`:
 
 ## Assinatura
 
-A chave é criada na primeira compilação em `~/.local/share/pocketlink-signing/debug.p12`, fora do projeto. A pasta mantém o nome antigo para o `build.sh` não criar outra chave por engano. O Android só atualiza o app por cima se a assinatura for a mesma: **sem essa chave não há como lançar atualizações para quem já instalou.** Guarde uma cópia em lugar privado e nunca a coloque no Git, em releases ou em conversas. A senha do arquivo é a padrão de depuração e não protege nada: quem tiver o arquivo pode assinar versões no seu lugar.
+A chave é criada na primeira compilação em `~/.local/share/cyberdeck-signing/debug.p12`, fora do projeto. O Android só atualiza o app por cima se a assinatura for a mesma: **sem essa chave não há como lançar atualizações para quem já instalou.** Guarde uma cópia em lugar privado e nunca a coloque no Git, em releases ou em conversas. A senha do arquivo é a padrão de depuração e não protege nada: quem tiver o arquivo pode assinar versões no seu lugar.
 
 Um APK compilado por outra pessoa tem outra assinatura e só instala depois de remover o oficial.
 

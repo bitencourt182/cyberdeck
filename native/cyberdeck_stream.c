@@ -26,7 +26,7 @@ static void detach(void *unused) { (void)unused; (*vm)->DetachCurrentThread(vm);
 JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *v, void *reserved) {
     JNIEnv *env; (void)reserved; vm = v;
     if ((*v)->GetEnv(v, (void **)&env, JNI_VERSION_1_6) != JNI_OK || pthread_key_create(&attached, detach)) return JNI_ERR;
-    jclass c = (*env)->FindClass(env, "app/pocket/StreamNative$Listener");
+    jclass c = (*env)->FindClass(env, "app/cyberdeck/StreamNative$Listener");
     if (!c) return JNI_ERR;
     m_video = (*env)->GetMethodID(env, c, "video", "(IIII)I");
     m_frame = m_video ? (*env)->GetMethodID(env, c, "frame", "([BIIIZJ)I") : NULL;
@@ -160,7 +160,7 @@ static void message(const char *format, ...) {
     va_end(args);
 }
 
-#define API(type, name) JNIEXPORT type JNICALL Java_app_pocket_StreamNative_##name
+#define API(type, name) JNIEXPORT type JNICALL Java_app_cyberdeck_StreamNative_##name
 
 API(jstring, launchQuery)(JNIEnv *env, jclass c) { (void)c; return (*env)->NewStringUTF(env, LiGetLaunchUrlQueryParameters()); }
 

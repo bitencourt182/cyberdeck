@@ -1,4 +1,4 @@
-package app.pocket;
+package app.cyberdeck;
 import java.util.*;
 public class FavoriteCheck {
  static String pack(String... parts){return String.join(".",Arrays.stream(parts).map(p->Base64.getUrlEncoder().withoutPadding().encodeToString(p.getBytes(java.nio.charset.StandardCharsets.UTF_8))).toArray(String[]::new));}

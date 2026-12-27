@@ -1,4 +1,4 @@
-package app.pocket;
+package app.cyberdeck;
 public class QwertyCheck {
  public static void main(String[] args){
   String[] rows=QwertyLayout.letters(false);

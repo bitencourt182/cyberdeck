@@ -1,4 +1,4 @@
-package app.pocket;
+package app.cyberdeck;
 public class DesktopViewportCheck {
  static void eq(int expected,int actual){if(expected!=actual)throw new AssertionError(expected+" != "+actual);}
  public static void main(String[] args){

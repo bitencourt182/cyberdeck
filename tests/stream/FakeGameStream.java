@@ -1,4 +1,4 @@
-package app.pocket;
+package app.cyberdeck;
 import java.io.*;
 import java.net.*;
 import java.nio.charset.StandardCharsets;

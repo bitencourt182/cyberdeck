@@ -1,4 +1,4 @@
-package app.pocket;
+package app.cyberdeck;
 
 /** Failure classes shown to the person: route, capture, decoder, host. */
 public class StreamSessionCheck {

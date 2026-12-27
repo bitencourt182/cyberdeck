@@ -6,7 +6,8 @@ Só versões publicadas. Os números que faltam foram versões de teste, incluí
 
 ### Ainda não publicado
 - Código e APKs reunidos em um só repositório, `cyberdeck`.
-- Nomes internos trocados de PocketLink para Cyberdeck, sem afetar dados salvos, atualização ou VM.
+- Todos os nomes trocados de PocketLink para Cyberdeck: pacote Android (`app.cyberdeck`), cifra, chave de assinatura, scripts e serviços da VM.
+- **Instala como outro app:** é preciso refazer favoritos, senhas e pareamento, e migrar a VM com `tools/guest/migrate-from-pocketlink.sh`.
 
 ### v0.31 (26/12/2026)
 - Modo horizontal: tela quadrada no centro, teclado dividido e a própria tela como touchpad.

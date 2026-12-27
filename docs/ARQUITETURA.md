@@ -4,7 +4,7 @@ App em Java puro, sem Gradle e sem bibliotecas de interface, com uma ponte nativ
 
 ## Componentes
 
-Tudo em `src/app/pocket/`, salvo indicação.
+Tudo em `src/app/cyberdeck/`, salvo indicação.
 
 | Área | Arquivos | Papel |
 |---|---|---|
@@ -20,7 +20,7 @@ Tudo em `src/app/pocket/`, salvo indicação.
 
 ## Conectar ao desktop
 
-1. **Primeira vez:** o app entra por SSH, gera um PIN e executa `pocketlink-pair` na VM ao mesmo tempo em que negocia com o Sunshine. O certificado do servidor fica gravado.
+1. **Primeira vez:** o app entra por SSH, gera um PIN e executa `cyberdeck-pair` na VM ao mesmo tempo em que negocia com o Sunshine. O certificado do servidor fica gravado.
 2. **Depois:** conecta direto por TLS e confere esse certificado. O SSH não participa.
 3. O app cancela a sessão anterior e lança uma nova, porque o Sunshine só executa o ajuste de resolução no lançamento, não na retomada. Os programas não dependem dessa sessão e continuam abertos.
 4. O vídeo segue para uma `Surface`. Os controles aparecem depois do primeiro quadro.
@@ -44,9 +44,9 @@ Tudo em `src/app/pocket/`, salvo indicação.
 | `resolution-v1`, `skin-v1` | Resolução por favorito e tema |
 
 Não mudar, sob pena de perder dados de quem já usa:
-- o pacote `app.pocket` e a chave de assinatura;
-- os nomes acima e as chaves do Keystore `app.pocket.credentials.aes.v1` e `app.pocket.streaming.aes.v1`;
-- os textos `PocketLink:v1:SSH` e `PocketLink:v1:STREAM:`, que fazem parte da cifra.
+- o pacote `app.cyberdeck` e a chave de assinatura;
+- os nomes acima e as chaves do Keystore `app.cyberdeck.credentials.aes.v1` e `app.cyberdeck.streaming.aes.v1`;
+- os textos `Cyberdeck:v1:SSH` e `Cyberdeck:v1:STREAM:`, que fazem parte da cifra.
 
 ## Decisões
 

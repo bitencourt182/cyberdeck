@@ -1,4 +1,4 @@
-package app.pocket;
+package app.cyberdeck;
 public class ResolutionCheck {
  static void check(boolean ok,String m){if(!ok)throw new AssertionError(m);}
  public static void main(String[] args){

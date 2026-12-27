@@ -1,4 +1,4 @@
-package app.pocket;
+package app.cyberdeck;
 import android.app.Activity;import android.content.res.Configuration;import android.graphics.*;import android.os.Looper;import android.view.*;import android.widget.*;import java.io.*;import java.time.Duration;import java.util.*;
 import org.junit.*;import org.junit.runner.RunWith;import org.robolectric.*;import org.robolectric.annotation.*;import org.robolectric.util.ReflectionHelpers;
 /** Landscape: the screen as a touchpad between the two halves of the keyboard. */

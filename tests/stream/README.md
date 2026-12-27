@@ -12,7 +12,7 @@ The probe has its own identity in `--state` (0700). Its private key is not wrapp
 
 Pairing through SSH from a host that already has key access to the VM (the probe only passes digits and `[A-Za-z0-9_-]`):
 
-    printf '%s\n' '#!/bin/sh' 'exec ssh USER@192.0.2.10 "\$HOME/.local/bin/pocketlink-pair $1 $2"' > /root/pl-approve && chmod 700 /root/pl-approve
+    printf '%s\n' '#!/bin/sh' 'exec ssh USER@192.0.2.10 "\$HOME/.local/bin/cyberdeck-pair $1 $2"' > /root/pl-approve && chmod 700 /root/pl-approve
     tests/stream/probe.sh pair --host 192.0.2.10 --state /root/pl-probe --approver /root/pl-approve
 
 Or through the app's own SSH class (password from the environment, host key pinned):

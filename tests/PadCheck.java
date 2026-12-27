@@ -1,2 +1,2 @@
-package app.pocket;
+package app.cyberdeck;
 public class PadCheck { public static void main(String[] args){PadCursor p=new PadCursor();p.size(800,600);if(p.x()!=400||p.y()!=300)throw new AssertionError();p.move(9,-3);if(p.x()!=409||p.y()!=297)throw new AssertionError();p.move(2000,-1000);if(p.x()!=799||p.y()!=0)throw new AssertionError();p.move(-.4,0);p.move(-.4,0);if(p.x()!=798)throw new AssertionError();int[] d=p.step(.6,0);if(d[0]!=0||d[1]!=0)throw new AssertionError("fração enviada");d=p.step(.6,-3.2);if(d[0]!=1||d[1]!=-3)throw new AssertionError("fração perdida");System.out.println("OK movimento relativo, limites e precisão subpixel");}}

@@ -64,7 +64,7 @@ with ZipFile(apk,'a') as z:
 PY
 fi
 "$bt/zipalign" -P 16 -f 4 "$work/base.apk" "$work/aligned.apk"
-keydir="${XDG_DATA_HOME:-$HOME/.local/share}/pocketlink-signing"; keydir=$(realpath -m "$keydir")
+keydir="${XDG_DATA_HOME:-$HOME/.local/share}/cyberdeck-signing"; keydir=$(realpath -m "$keydir")
 case "$keydir/" in "$project/"*|"$here/"*) echo 'Signing directory must be outside source tree' >&2; exit 1;; esac
 (umask 077; mkdir -p "$keydir"; chmod 700 "$keydir"; exec 9>"$keydir/.lock"; flock 9; if [[ ! -f $keydir/debug.p12 ]]; then
  keytool -genkeypair -keystore "$keydir/tmp.$$.p12" -storetype PKCS12 -storepass android -alias androiddebugkey -keyalg RSA -keysize 3072 -validity 10000 -dname 'CN=Cyberdeck Local Debug' >/dev/null

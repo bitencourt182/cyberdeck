@@ -1,13 +1,13 @@
 import pathlib, re, unittest, xml.etree.ElementTree as ET
 P=pathlib.Path(__file__).resolve().parents[1]
-S=P/'src/app/pocket'
+S=P/'src/app/cyberdeck'
 A='{http://schemas.android.com/apk/res/android}'
 def body(src,start): return src.split(start,1)[1].split('\n void ',1)[0]
 class StreamUi(unittest.TestCase):
  def setUp(self): self.main=(S/'MainActivity.java').read_text()
  def test_version_and_network_policy(self):
   m=ET.parse(P/'AndroidManifest.xml').getroot()
-  self.assertEqual((m.get(A+'versionCode'),m.get(A+'versionName'),m.get('package')),('31','0.31','app.pocket'))
+  self.assertEqual((m.get(A+'versionCode'),m.get(A+'versionName'),m.get('package')),('31','0.31','app.cyberdeck'))
   app=m.find('application')
   self.assertEqual(app.get(A+'usesCleartextTraffic'),'false'); self.assertEqual(app.get(A+'allowBackup'),'false')
  def test_favorite_offers_terminal_and_streaming_only(self):
@@ -38,11 +38,11 @@ class StreamUi(unittest.TestCase):
   self.assertNotRegex((S/'Speaker.java').read_text(),r'StreamException|events\.')
  def test_new_name_keeps_the_stored_data_readable(self):
   app=ET.parse(P/'AndroidManifest.xml').getroot().find('application'); self.assertEqual(app.get(A+'label'),'Cyberdeck')
-  box=(S/'SecretBox.java').read_text(); self.assertIn('"PocketLink:v1:SSH"',box); self.assertIn('"PocketLink:v1:STREAM:"',box)
+  box=(S/'SecretBox.java').read_text(); self.assertIn('"Cyberdeck:v1:SSH"',box); self.assertIn('"Cyberdeck:v1:STREAM:"',box)
  def test_client_key_is_wrapped_by_its_own_keystore_key(self):
   s=(S/'StreamStore.java').read_text()
-  self.assertIn('"AndroidKeyStore"',s); self.assertIn('app.pocket.streaming.aes.v1',s); self.assertIn('SecretBox.sealStreamKey',s)
-  self.assertNotIn('app.pocket.credentials.aes.v1',s)
+  self.assertIn('"AndroidKeyStore"',s); self.assertIn('app.cyberdeck.streaming.aes.v1',s); self.assertIn('SecretBox.sealStreamKey',s)
+  self.assertNotIn('app.cyberdeck.credentials.aes.v1',s)
  def test_no_permissive_tls_anywhere(self):
   for f in S.glob('*.java'): self.assertNotRegex(f.read_text(),r'HostnameVerifier|ALLOW_ALL|checkServerTrusted\([^)]*\)[^{]*\{\s*\}')
  def test_app_never_sends_text_events(self):

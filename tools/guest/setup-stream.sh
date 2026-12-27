@@ -3,14 +3,14 @@
 # Sunshine starts loopback-only; expose it only after admin credentials exist.
 set -euo pipefail
 [[ $(hostname) == archlinux ]]
-H=/home/usuario; B=$H/.local/opt/sunshine-ct129; C=$H/.config/pocketlink-stream
+H=/home/usuario; B=$H/.local/opt/sunshine-ct129; C=$H/.config/cyberdeck-stream
 [[ -x $B/xvfb/usr/bin/Xvfb && -x $B/squashfs-root/usr/bin/sunshine ]]
-[[ ! -e /etc/systemd/system/pocketlink-desktop.service && ! -e /etc/systemd/system/pocketlink-sunshine.service ]]
+[[ ! -e /etc/systemd/system/cyberdeck-desktop.service && ! -e /etc/systemd/system/cyberdeck-sunshine.service ]]
 install -d -o usuario -g usuario -m 700 "$C" "$H/.local/bin"
 
-cat > "$H/.local/bin/pocketlink-desktop" <<'E'
+cat > "$H/.local/bin/cyberdeck-desktop" <<'E'
 #!/bin/bash
-# Headless square X display (1080 at boot, up to 2160) plus i3. Run by pocketlink-desktop.service.
+# Headless square X display (1080 at boot, up to 2160) plus i3. Run by cyberdeck-desktop.service.
 set -euo pipefail
 umask 077
 export DISPLAY=:1 XAUTHORITY="$HOME/.Xauthority"
@@ -20,8 +20,8 @@ python -c 'import secrets; print("add :1 MIT-MAGIC-COOKIE-1 " + secrets.token_he
 x=$!
 trap 'kill "$x" 2>/dev/null || :' EXIT
 for i in {1..50}; do xdpyinfo >/dev/null 2>&1 && break; kill -0 "$x"; sleep .1; done
-"$HOME/.local/bin/pocketlink-resolution" 1080
-"$HOME/.local/bin/pocketlink-abnt2"
+"$HOME/.local/bin/cyberdeck-resolution" 1080
+"$HOME/.local/bin/cyberdeck-abnt2"
 dbus-run-session -- i3
 E
 
@@ -37,19 +37,19 @@ upnp = disabled
 system_tray = disabled
 controller = disabled
 stream_audio = disabled
-sunshine_name = PocketLink
+sunshine_name = Cyberdeck
 hevc_mode = 1
 av1_mode = 1
 min_log_level = info
-file_apps = /home/usuario/.config/pocketlink-stream/apps.json
+file_apps = /home/usuario/.config/cyberdeck-stream/apps.json
 E
-echo '{"env":{},"apps":[{"name":"Desktop","prep-cmd":[{"do":"/home/usuario/.local/bin/pocketlink-resolution","undo":""}]}]}' > "$C/apps.json"
-chmod 755 "$H/.local/bin/pocketlink-desktop"; chmod 600 "$C"/*
-chown usuario:usuario "$H/.local/bin/pocketlink-desktop" "$C"/*
+echo '{"env":{},"apps":[{"name":"Desktop","prep-cmd":[{"do":"/home/usuario/.local/bin/cyberdeck-resolution","undo":""}]}]}' > "$C/apps.json"
+chmod 755 "$H/.local/bin/cyberdeck-desktop"; chmod 600 "$C"/*
+chown usuario:usuario "$H/.local/bin/cyberdeck-desktop" "$C"/*
 
-cat > /etc/systemd/system/pocketlink-desktop.service <<'E'
+cat > /etc/systemd/system/cyberdeck-desktop.service <<'E'
 [Unit]
-Description=PocketLink desktop virtual 1080x1080 (Xvfb + i3)
+Description=Cyberdeck desktop virtual 1080x1080 (Xvfb + i3)
 After=network.target
 
 [Service]
@@ -57,7 +57,7 @@ Type=exec
 User=usuario
 PAMName=login
 WorkingDirectory=/home/usuario
-ExecStart=/home/usuario/.local/bin/pocketlink-desktop
+ExecStart=/home/usuario/.local/bin/cyberdeck-desktop
 ExecStartPost=/bin/bash -c 'for i in {1..80}; do DISPLAY=:1 XAUTHORITY=/home/usuario/.Xauthority xprop -root _NET_SUPPORTING_WM_CHECK 2>/dev/null | grep -q "window id" && exit 0; sleep .1; done; exit 1'
 TimeoutStartSec=20
 Restart=on-failure
@@ -66,19 +66,19 @@ RestartSec=3
 [Install]
 WantedBy=multi-user.target
 E
-cat > /etc/systemd/system/pocketlink-sunshine.service <<'E'
+cat > /etc/systemd/system/cyberdeck-sunshine.service <<'E'
 [Unit]
-Description=PocketLink Sunshine streaming
-After=network-online.target pocketlink-desktop.service
+Description=Cyberdeck Sunshine streaming
+After=network-online.target cyberdeck-desktop.service
 Wants=network-online.target
-Requires=pocketlink-desktop.service
-PartOf=pocketlink-desktop.service
+Requires=cyberdeck-desktop.service
+PartOf=cyberdeck-desktop.service
 
 [Service]
 User=usuario
 Environment=DISPLAY=:1 XAUTHORITY=/home/usuario/.Xauthority
 WorkingDirectory=/home/usuario/.local/opt/sunshine-ct129/squashfs-root
-ExecStart=/home/usuario/.local/opt/sunshine-ct129/squashfs-root/usr/bin/sunshine /home/usuario/.config/pocketlink-stream/sunshine.conf
+ExecStart=/home/usuario/.local/opt/sunshine-ct129/squashfs-root/usr/bin/sunshine /home/usuario/.config/cyberdeck-stream/sunshine.conf
 Restart=on-failure
 RestartSec=3
 NoNewPrivileges=yes
@@ -87,8 +87,8 @@ NoNewPrivileges=yes
 WantedBy=multi-user.target
 E
 systemctl daemon-reload
-systemctl start pocketlink-desktop.service pocketlink-sunshine.service || :
+systemctl start cyberdeck-desktop.service cyberdeck-sunshine.service || :
 sleep 9
-systemctl is-active pocketlink-desktop pocketlink-sunshine || :
+systemctl is-active cyberdeck-desktop cyberdeck-sunshine || :
 ss -H -ltnup | grep -i sunshine || :
-journalctl -u pocketlink-desktop -u pocketlink-sunshine --no-pager -n 60 -o cat
+journalctl -u cyberdeck-desktop -u cyberdeck-sunshine --no-pager -n 60 -o cat

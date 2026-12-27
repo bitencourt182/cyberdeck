@@ -1,4 +1,4 @@
-package app.pocket;
+package app.cyberdeck;
 import javax.crypto.spec.SecretKeySpec;
 import java.security.GeneralSecurityException;
 public class SecretCheck {

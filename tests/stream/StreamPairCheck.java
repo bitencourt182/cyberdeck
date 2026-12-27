@@ -1,4 +1,4 @@
-package app.pocket;
+package app.cyberdeck;
 import java.security.cert.X509Certificate;
 import java.util.*;
 
@@ -73,7 +73,7 @@ public class StreamPairCheck {
    try{waiting.pair("1234","Cyberdeck-C",()->{});throw new AssertionError();}catch(StreamException expected){}check(System.nanoTime()-t<3_000_000_000L,"cancelamento lento");
   }
   // guest command: exactly the contract, no shell metacharacters
-  check(StreamPairing.command("0042","Cyberdeck-A_1").equals("$HOME/.local/bin/pocketlink-pair 0042 Cyberdeck-A_1"),"comando");
+  check(StreamPairing.command("0042","Cyberdeck-A_1").equals("$HOME/.local/bin/cyberdeck-pair 0042 Cyberdeck-A_1"),"comando");
   for(String[] bad:new String[][]{{"12345","a"},{"12a4","a"},{"1234","a;b"},{"1234",""},{"１２３４","a"},{"1234","a\n"}})try{StreamPairing.command(bad[0],bad[1]);throw new AssertionError(bad[0]+bad[1]);}catch(IllegalArgumentException expected){}
   check(StreamPairing.deviceName("SM-G991B / Galaxy (é)").matches("Cyberdeck-[A-Za-z0-9_-]{1,24}"),"nome do aparelho");check(StreamPairing.deviceName(null).equals("Cyberdeck"),"nome padrão");
   // stream key is sealed to its own context, separate from SSH passwords

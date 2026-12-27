@@ -1,4 +1,4 @@
-package app.pocket;
+package app.cyberdeck;
 import java.util.*;
 public class SkinCheck {
  static void reads(Skin s,String what,int ink,int back,double least){double c=Skin.contrast(ink,back);if(c<least)throw new AssertionError(s.id+" "+what+": "+c);}

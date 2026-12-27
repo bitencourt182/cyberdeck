@@ -1,3 +1,3 @@
 <ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#40FFFFFF">
- <item><drawable class="app.pocket.Plate"/></item>
+ <item><drawable class="app.cyberdeck.Plate"/></item>
 </ripple>

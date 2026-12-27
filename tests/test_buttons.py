@@ -9,9 +9,9 @@ class Buttons(unittest.TestCase):
   style=root.find("style[@name='DeckButton']")
   self.assertEqual(style.findtext("item[@name='android:background']"),'@drawable/deck_button')
   self.assertEqual(style.findtext("item[@name='android:textColor']"),'?android:attr/textColorLink')
-  self.assertIn('app.pocket.Plate',(P/'res/drawable/deck_button.xml').read_text())
+  self.assertIn('app.cyberdeck.Plate',(P/'res/drawable/deck_button.xml').read_text())
  def test_favorites_and_landing_action_inherit_common_style(self):
-  src=(P/'src/app/pocket/MainActivity.java').read_text()
+  src=(P/'src/app/cyberdeck/MainActivity.java').read_text()
   self.assertNotIn('add.setBackground',src)
   self.assertNotIn('item.setBackground',src)
  def test_terminal_button_has_brand_colors_and_cut_corners(self):

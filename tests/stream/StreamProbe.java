@@ -1,4 +1,4 @@
-package app.pocket;
+package app.cyberdeck;
 import java.io.*;
 import java.nio.file.*;
 import java.nio.file.attribute.PosixFilePermissions;

@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Approve a Cyberdeck pairing on the local Sunshine. Usage: cyberdeck-pair PIN NAME
+`cyberdeck-pair --init` creates the random local admin credential once."""
+import base64, http.client, json, os, pathlib, re, secrets, ssl, sys, time
+
+HOME = pathlib.Path.home()
+CRED = HOME / '.config/cyberdeck-stream/admin.json'
+CERT = HOME / '.config/sunshine/credentials/cacert.pem'
+
+
+def call(path, body, auth=None, method='POST'):
+    # Trust exactly this host's own certificate; the name is not meaningful on loopback.
+    ctx = ssl.create_default_context(cafile=str(CERT))
+    ctx.check_hostname = False
+    ctx.verify_flags &= ~ssl.VERIFY_X509_STRICT
+    c = http.client.HTTPSConnection('127.0.0.1', 47990, timeout=25, context=ctx)
+    h = {'Content-Type': 'application/json', 'Origin': 'https://localhost:47990'}
+    if auth:
+        h['Authorization'] = 'Basic ' + base64.b64encode(f"{auth['username']}:{auth['password']}".encode()).decode()
+    c.request(method, path, None if body is None else json.dumps(body), h)
+    r = c.getresponse()
+    data = r.read().decode(errors='replace')
+    try:
+        parsed = json.loads(data)
+    except ValueError:
+        parsed = {}
+    return r.status == 200 and parsed.get('status') in (True, 'true'), r.status, parsed if method == 'GET' else data[:200]
+
+
+def main(a):
+    if a == ['--init']:
+        if CRED.exists():
+            print('Credencial já existe.')
+            return 0
+        cred = {'username': 'cyberdeck', 'password': secrets.token_urlsafe(24)}
+        fd = os.open(CRED, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, 'w') as f:
+            json.dump(cred, f)
+        ok, code, msg = call('/api/password', {
+            'currentUsername': '', 'currentPassword': '', 'newUsername': cred['username'],
+            'newPassword': cred['password'], 'confirmNewPassword': cred['password']})
+        if not ok:
+            CRED.unlink()
+            print(f'Falha ao criar credencial: HTTP {code} {msg}', file=sys.stderr)
+            return 1
+        print('Credencial criada.')
+        return 0
+    if len(a) != 2 or not re.fullmatch(r'[0-9]{4}', a[0]) or not re.fullmatch(r'[A-Za-z0-9_-]{1,40}', a[1]):
+        print('Uso: cyberdeck-pair PIN NOME', file=sys.stderr)
+        return 2
+    cred = json.loads(CRED.read_text())
+    code = msg = None
+    # The app sends the pairing request concurrently; wait for it to become pending.
+    for _ in range(20):
+        _, code, msg = call('/api/pin', None, cred, 'GET')
+        if code != 200:
+            break
+        pending = msg.get('pairings', [])
+        # The app sends a unique name per attempt; aborted ones stay pending for minutes.
+        pending = [p for p in pending if p.get('name') == a[1]]
+        if len(pending) > 1:
+            msg = 'mais de um pedido com o mesmo nome; tente de novo'
+            break
+        if pending:
+            ok, code, msg = call('/api/pin', {'pairing_id': pending[0]['id'], 'pin': a[0], 'name': a[1]}, cred)
+            if ok:
+                print('Pareamento aceito.')
+                return 0
+            break
+        msg = 'nenhum pedido pendente'
+        time.sleep(.5)
+    print(f'Pareamento recusado: HTTP {code} {msg}', file=sys.stderr)
+    return 1
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

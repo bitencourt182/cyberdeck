@@ -37,8 +37,8 @@ credentials_file = $d/home/creds.json
 file_state = $d/home/state.json
 file_apps = $d/apps.json
 C
-printf '{"env":{},"apps":[{"name":"Desktop","prep-cmd":[{"do":"%s","undo":""}]}]}' "$root/tools/guest/pocketlink-resolution" >"$d/apps.json"
-x "$root/tools/guest/pocketlink-resolution" 1080
+printf '{"env":{},"apps":[{"name":"Desktop","prep-cmd":[{"do":"%s","undo":""}]}]}' "$root/tools/guest/cyberdeck-resolution" >"$d/apps.json"
+x "$root/tools/guest/cyberdeck-resolution" 1080
 (L="$FIXTURE/root/usr/lib/x86_64-linux-gnu"; export LD_LIBRARY_PATH="$L:$L/pulseaudio" HOME="$d/home" XDG_CONFIG_HOME="$d/home/c" XDG_RUNTIME_DIR="$d/run" DBUS_SYSTEM_BUS_ADDRESS="unix:path=$d/no" DBUS_SESSION_BUS_ADDRESS="unix:path=$d/no"
  cd "$FIXTURE/sun/squashfs-root"; ./usr/bin/sunshine "$d/sunshine.conf" --creds fixture fixture-only >"$d/creds.log" 2>&1 </dev/null || :
  exec ./usr/bin/sunshine "$d/sunshine.conf" >"$d/sunshine.log" 2>&1 </dev/null) &
@@ -60,7 +60,7 @@ A
 chmod +x "$d/approve"; export FIXTURE_DIR="$d"
 p() { "$root/tests/stream/probe.sh" "$@"; }
 if [[ ${SSH_PYTHON:-} ]]; then # the app's own path: password SSH with a pinned host key, then the helper over exec
- mkdir -p "$d/home/.local/bin"; cp "$d/approve" "$d/home/.local/bin/pocketlink-pair"
+ mkdir -p "$d/home/.local/bin"; cp "$d/approve" "$d/home/.local/bin/cyberdeck-pair"
  "$SSH_PYTHON" "$root/tests/stream/ssh_guest.py" "$d/home" >"$d/fingerprint" 2>"$d/ssh.log" & for i in {1..50}; do [[ -s $d/fingerprint ]] && break; sleep .1; done
  CYBERDECK_SSH_PASSWORD=fixture-only p pair --host 127.0.0.1 --state "$d/state" --ssh-user fixture --ssh-port 2222 --ssh-pin "$(cat "$d/fingerprint")"
 else p pair --host 127.0.0.1 --state "$d/state" --approver "$d/approve"; fi

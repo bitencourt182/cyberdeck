@@ -1,4 +1,4 @@
-package app.pocket;
+package app.cyberdeck;
 import java.util.Arrays;
 public class CompactAbntCheck {
  public static void main(String[] args){

@@ -1,4 +1,4 @@
-package app.pocket;
+package app.cyberdeck;
 import java.util.*;
 
 /** Keysym -> GameStream mapping, and the guarantee that nothing stays pressed. */
