@@ -2,7 +2,7 @@
 
 App Android para usar uma máquina Linux pelo celular: **terminal SSH** e **desktop remoto**, com teclado ABNT2, touchpad e visual de cyberdeck. Interface em português, sem conta, sem anúncios e sem servidor de terceiros.
 
-**Quem usa a v0.31 ou anterior:** a próxima versão muda o pacote Android para `app.cyberdeck` e o Android a instala como outro app. Refaça os favoritos, as senhas e o pareamento nela e depois remova o antigo. A máquina Linux também precisa ser migrada: veja [docs/VM.md](docs/VM.md#migrar-uma-instalação-antiga).
+**Quem usa a v0.31 ou anterior:** a v0.32 muda o pacote Android para `app.cyberdeck` e o Android a instala como outro app. Refaça os favoritos, as senhas e o pareamento nela e depois remova o antigo. A máquina Linux também precisa ser migrada: veja [docs/VM.md](docs/VM.md#migrar-uma-instalação-antiga).
 
 ## Requisitos
 

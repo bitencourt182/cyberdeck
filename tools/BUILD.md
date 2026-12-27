@@ -29,7 +29,7 @@ O script baixa as revisões fixadas em `PINS.txt` e gera `stage-arm64/`, com um 
 
 ```sh
 ./build.sh                                     # build/Cyberdeck-debug.apk
-./build.sh . "$PWD/build/Cyberdeck-v0.31.apk"  # escolher o nome
+./build.sh . "$PWD/build/Cyberdeck-v0.32.apk"  # escolher o nome
 ```
 
 O `build.sh`:
