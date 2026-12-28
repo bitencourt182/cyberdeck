@@ -11,6 +11,7 @@ import android.widget.*;
 final class NotebookDeck extends LinearLayout {
  interface Input {void move(float dx,float dy);void click(int button);void scroll(int clicks);void keys(int[] symbols,boolean ctrl,boolean shift,boolean superKey);}
  private static final int KEY=0,MOD=1,HOT=2,GO=3;
+ private static final int GAP=4; // dp above and below each portrait key: touchable, not drawn
  private static final int HOME=0xff50,END=0xff57;
  final Input input;private final Skin skin=Skin.now;
  final LinearLayout keyboard;final View palm;
@@ -41,8 +42,8 @@ final class NotebookDeck extends LinearLayout {
   }
   @Override protected void onMeasure(int w,int h){keys.getLayoutParams().height=Math.max(0,Math.min(dp(290),MeasureSpec.getSize(h)-dp(40)));super.onMeasure(w,h);}
  }
- /** Six rows as tall as one of the eleven columns is wide: square keys. The palm rest takes the remaining height. */
- static int keyboardHeight(int width,float density){return Math.round(Math.min(400*density,(width-10*density)*6/11+4*density));}
+ /** Six rows of square keys, ten to a row, with a gap between rows that still belongs to the keys. The palm rest takes the remaining height. */
+ static int keyboardHeight(int width,float density){return Math.round(Math.min(440*density,((width-10*density)/10+2*GAP*density)*6+4*density));}
  /** Height the hinge and the keyboard need; the screen may use the rest. */
  static int wanted(int width,float density){return keyboardHeight(width,density)+Math.round(28*density);}
  @Override protected void onMeasure(int widthSpec,int heightSpec){
@@ -56,8 +57,8 @@ final class NotebookDeck extends LinearLayout {
   keyboard.removeAllViews();
   boolean symbols=layer==CompactAbnt.NUMBERS;
   LinearLayout top=row(keyboard,1);
-  int[] nav={AbntKeyboard.ESC,AbntKeyboard.TAB,HOME,END,AbntKeyboard.LEFT,AbntKeyboard.UP,AbntKeyboard.DOWN,AbntKeyboard.RIGHT,AbntKeyboard.DEL};
-  for(int k:nav)symbol(top,k,k==AbntKeyboard.ESC?HOT:MOD);
+  int[] nav={AbntKeyboard.ESC,AbntKeyboard.TAB,AbntKeyboard.LEFT,AbntKeyboard.UP,AbntKeyboard.DOWN,AbntKeyboard.RIGHT,symbols?HOME:shift?AbntKeyboard.GRAVE:AbntKeyboard.ACUTE,symbols?END:shift?AbntKeyboard.CIRCUMFLEX:AbntKeyboard.TILDE,AbntKeyboard.DEL};
+  for(int k:nav)symbol(top,k,k==AbntKeyboard.ESC?HOT:k<0?KEY:MOD);
   backKey(top,1);
   int[][] rows=CompactAbnt.full(symbols,shift);
   for(int r=0;r<rows.length;r++){
@@ -67,8 +68,8 @@ final class NotebookDeck extends LinearLayout {
   }
   LinearLayout bottom=row(keyboard,1);
   keycap(bottom,symbols?"ABC":"#+=","Alternar letras e símbolos",1.2f,symbols,MOD,()->switchLayer(CompactAbnt.NUMBERS));
-  control(bottom,1.2f);superKey(bottom,1.5f);space(bottom,3.1f);
-  symbol(bottom,shift?'_':'-',KEY);symbol(bottom,shift?'?':'/',KEY);enter(bottom,2);
+  control(bottom,1.2f);superKey(bottom,1.5f);space(bottom,2.3f);
+  symbol(bottom,shift?'_':'-',KEY);symbol(bottom,shift?'?':'/',KEY);enter(bottom,1.8f);
  }
  private static final int[] NAV_LEFT={AbntKeyboard.ESC,AbntKeyboard.TAB,HOME,END,AbntKeyboard.DEL},NAV_RIGHT={AbntKeyboard.LEFT,AbntKeyboard.UP,AbntKeyboard.DOWN,AbntKeyboard.RIGHT};
  /** Five columns a side. There is height to spare, so digits get their own row. */
@@ -130,7 +131,8 @@ final class NotebookDeck extends LinearLayout {
   int ink=on||kind==HOT||kind==GO?Skin.inkOn(face):kind==MOD?skin.modInk:skin.keyInk;b.setTextColor(ink);
   if(Skin.luminance(face)<.1)b.setShadowLayer(dp(2),0,0,ink&0xffffff|0x70000000); // backlight only where the cap is dark
   Plate cap=plate(Skin.tone(face,.05f),Skin.tone(face,-.2f),Skin.luminance(face)<.1?Skin.tone(face,.16f):Skin.tone(face,.35f),4);
-  b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x60ffffff),cap,null));
+  RippleDrawable pressable=new RippleDrawable(ColorStateList.valueOf(0x60ffffff),cap,null);
+  b.setBackground(split?pressable:new android.graphics.drawable.InsetDrawable(pressable,0,dp(GAP),0,dp(GAP)));b.setPadding(0,0,0,0);
   LayoutParams lp=new LayoutParams(0,-1,weight);lp.setMargins(dp(1),dp(1),dp(1),dp(1));row.addView(b,lp);
   b.setOnClickListener(v->{v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);action.run();});return b;
  }

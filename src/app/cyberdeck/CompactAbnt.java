@@ -17,11 +17,11 @@ final class CompactAbnt {
   };
  }
  private static int[] cut(int row,int from,int count,boolean shift){int[] k=new int[count];for(int i=0;i<count;i++)k[i]=AbntKeyboard.at(row,from+i,shift?1:0);return k;}
- /** Portrait: digits plus three rows in ABNT2 order, with its dead keys in place. The last row leaves room for Shift. */
+ /** Portrait: digits plus three rows in ABNT2 order, ten columns wide. The last row leaves room for Shift. */
  static int[][] full(boolean symbols,boolean shift){
-  int[] digits=cut(0,0,11,shift);
-  if(symbols)return new int[][]{digits,chars("=+[]{}\\|<>?"),chars("!@#$%&*()_\""),chars("ªº°§£¢¬`^~")};
-  return new int[][]{digits,cut(1,1,11,shift),cut(2,1,11,shift),cut(3,2,10,shift)};
+  int[] digits=cut(0,1,10,shift);
+  if(symbols)return new int[][]{digits,chars("=+[]{}\\|<>"),chars("'\";:?&*()_"),chars(shift?"ªº°§£¢¬`^":"!@#$%ªº`^")};
+  return new int[][]{digits,cut(1,1,10,shift),cut(2,1,10,shift),cut(3,2,9,shift)};
  }
  static String label(int k){switch(k){
   case AbntKeyboard.ESC:return "Esc";case AbntKeyboard.DEL:return "Del";

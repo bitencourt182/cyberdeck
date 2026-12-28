@@ -4,6 +4,10 @@ Só versões publicadas. Os números que faltam foram versões de teste, incluí
 
 ## Cyberdeck
 
+### v0.36 (28/12/2026)
+- Teclado em pé menos apertado: dez teclas por fileira, maiores, e espaço entre as fileiras que também aceita o toque.
+- `´` e `~` foram para a fileira do Esc; `'`, `;`, Home e End, para `#+=`.
+
 ### v0.35 (28/12/2026)
 - Teclado em pé com teclas quadradas: ocupa cerca de metade da altura de antes.
 
