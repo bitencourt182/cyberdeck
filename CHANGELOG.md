@@ -4,6 +4,9 @@ Só versões publicadas. Os números que faltam foram versões de teste, incluí
 
 ## Cyberdeck
 
+### v0.35 (28/12/2026)
+- Teclado em pé com teclas quadradas: ocupa cerca de metade da altura de antes.
+
 ### v0.34 (28/12/2026)
 - Teclado em pé na ordem do ABNT2: fileira de números sempre visível, `´` ao lado do P, `~` ao lado do Ç e pontuação depois do M.
 - Acentos direto na tecla, que fica acesa até a letra. `#+=` abre os demais símbolos.

@@ -43,7 +43,7 @@ final class StreamView extends ViewGroup implements SurfaceHolder.Callback {
  private static void exactly(View v,int w,int h){v.measure(MeasureSpec.makeMeasureSpec(w,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(h,MeasureSpec.EXACTLY));}
  @Override protected void onMeasure(int widthSpec,int heightSpec){
   int w=MeasureSpec.getSize(widthSpec),h=MeasureSpec.getSize(heightSpec);float d=getResources().getDisplayMetrics().density;setMeasuredDimension(w,h);
-  int side=wide?DesktopViewport.split(w,h,Math.round(d*180)):DesktopViewport.height(w,h,Math.round(d*330)),half=(w-side)/2;
+  int side=wide?DesktopViewport.split(w,h,Math.round(d*180)):DesktopViewport.height(w,h,NotebookDeck.wanted(w,d)),half=(w-side)/2;
   int areaW=wide?side:w,areaH=wide?h:side;
   DesktopViewport.Bounds b=DesktopViewport.fit(areaW,areaH,imageWidth,imageHeight);
   screen.getLayoutParams().width=Math.round(b.width);screen.getLayoutParams().height=Math.round(b.height);

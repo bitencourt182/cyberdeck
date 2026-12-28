@@ -41,10 +41,12 @@ final class NotebookDeck extends LinearLayout {
   }
   @Override protected void onMeasure(int w,int h){keys.getLayoutParams().height=Math.max(0,Math.min(dp(290),MeasureSpec.getSize(h)-dp(40)));super.onMeasure(w,h);}
  }
- /** Rows are capped, so keys stay close to square; the palm rest takes the remaining height. */
- static int keyboardHeight(int deck,int max,int hinge){return Math.max(0,Math.min(max,deck-hinge));}
+ /** Six rows as tall as one of the eleven columns is wide: square keys. The palm rest takes the remaining height. */
+ static int keyboardHeight(int width,float density){return Math.round(Math.min(400*density,(width-10*density)*6/11+4*density));}
+ /** Height the hinge and the keyboard need; the screen may use the rest. */
+ static int wanted(int width,float density){return keyboardHeight(width,density)+Math.round(28*density);}
  @Override protected void onMeasure(int widthSpec,int heightSpec){
-  keyboard.getLayoutParams().height=keyboardHeight(MeasureSpec.getSize(heightSpec),dp(400),dp(28));
+  keyboard.getLayoutParams().height=Math.max(0,Math.min(keyboardHeight(MeasureSpec.getSize(widthSpec),getResources().getDisplayMetrics().density),MeasureSpec.getSize(heightSpec)-dp(28)));
   super.onMeasure(widthSpec,heightSpec);
  }
  int dp(int x){return Math.round(x*getResources().getDisplayMetrics().density);}
@@ -53,7 +55,7 @@ final class NotebookDeck extends LinearLayout {
   if(split){drawHalves();return;}
   keyboard.removeAllViews();
   boolean symbols=layer==CompactAbnt.NUMBERS;
-  LinearLayout top=row(keyboard,.72f);
+  LinearLayout top=row(keyboard,1);
   int[] nav={AbntKeyboard.ESC,AbntKeyboard.TAB,HOME,END,AbntKeyboard.LEFT,AbntKeyboard.UP,AbntKeyboard.DOWN,AbntKeyboard.RIGHT,AbntKeyboard.DEL};
   for(int k:nav)symbol(top,k,k==AbntKeyboard.ESC?HOT:MOD);
   backKey(top,1);
