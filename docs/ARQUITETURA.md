@@ -56,6 +56,6 @@ Não mudar, sob pena de perder dados de quem já usa:
 | Pareamento por SSH | Evita digitar PIN e reaproveita uma sessão já verificada |
 | H.264 por software | O container não tem GPU |
 | 30 quadros, 7 Mbps em 1080 (4 a 16 Mbps conforme o tamanho) | Texto legível sem pesar na rede móvel |
-| Tela no formato do celular, com nova resolução ao girar | Aproveita a tela inteira em pé. O Sunshine só troca de resolução numa sessão nova, então girar reconecta |
+| Tela no formato do celular, com nova resolução ao girar | Aproveita a tela inteira deitado e todo o espaço acima do teclado em pé. O Sunshine só troca de resolução numa sessão nova, então girar reconecta |
 | Temas só no app | O desktop remoto fica com a aparência que o dono escolher |
 | Debian dentro do celular: cancelado | Foi feito um protótipo separado com PRoot, mas o projeto ficou só com acesso remoto |

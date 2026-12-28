@@ -13,7 +13,7 @@ final class Chassis extends Drawable {
   paint.setStyle(Paint.Style.FILL);paint.setColor(palm?Skin.now.casing:MainActivity.BG);c.drawRect(0,0,w,h,paint);
   if(palm){
    float x=w*.055f;
-   screw(c,x,16*d);screw(c,w-x,16*d);screw(c,x,h-16*d);screw(c,w-x,h-16*d);
+   if(h>=48*d){screw(c,x,16*d);screw(c,w-x,16*d);screw(c,x,h-16*d);screw(c,w-x,h-16*d);}
    // ruler marks, centred between the screws
    paint.setStyle(Paint.Style.STROKE);paint.setStrokeCap(Paint.Cap.BUTT);paint.setStrokeWidth(1.5f*d);paint.setColor(Skin.now.engraving());
    int n=Math.max(0,(int)((h-76*d)/(5*d))/10*10);

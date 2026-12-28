@@ -34,7 +34,7 @@ Usa o teclado do Android, com uma fileira extra: Esc, Tab, Ctrl-C, Ctrl-D, Ctrl-
 
 ## Desktop remoto
 
-Em pé, a tela da VM ocupa o celular inteiro. Deitado, ela fica à esquerda, com o teclado à direita. Ao virar o celular, a resolução muda e o vídeo pausa por um instante; os programas continuam abertos. A rotação funciona mesmo com a trava do Android ligada.
+Deitado, a tela da VM ocupa o celular inteiro. Em pé, ela ocupa todo o espaço acima do teclado. Ao virar o celular, a resolução muda e o vídeo pausa por um instante; os programas continuam abertos.
 
 A própria tela é o touchpad, nos dois modos:
 
@@ -46,7 +46,7 @@ A própria tela é o touchpad, nos dois modos:
 | Rolar | dois dedos para cima ou para baixo |
 
 **Teclado:**
-- Aparece com o celular deitado e segue a ordem do ABNT2, com números e acentos à vista. Toque no acento e depois na letra: `~` e `a` dão `ã`; `Shift` e `6` dão o trema. Os outros símbolos, Home e End ficam em `#+=`.
+- Aparece com o celular em pé e segue a ordem do ABNT2, com números e acentos à vista. Toque no acento e depois na letra: `~` e `a` dão `ã`; `Shift` e `6` dão o trema. Os outros símbolos, Home e End ficam em `#+=`.
 - `Shift`, `Ctrl` e `Super` valem para a próxima tecla. Exemplo: `Super` e depois `Enter`.
 - Segurar `Super` envia a tecla sozinha.
 

@@ -7,7 +7,7 @@ import android.graphics.drawable.RippleDrawable;
 import android.view.*;
 import android.widget.*;
 
-/** Cyberdeck base: hinge, keyboard, then the palm rest. Beside the remote screen in landscape. The screen is the touchpad (ScreenPad). Nothing covers the framebuffer. */
+/** Cyberdeck base: hinge, keyboard, then the palm rest. Below the remote screen in portrait. The screen is the touchpad (ScreenPad). Nothing covers the framebuffer. */
 final class NotebookDeck extends LinearLayout {
  interface Input {void move(float dx,float dy);void click(int button);void scroll(int clicks);void keys(int[] symbols,boolean ctrl,boolean shift,boolean superKey);}
  private static final int KEY=0,MOD=1,HOT=2,GO=3;
@@ -28,6 +28,8 @@ final class NotebookDeck extends LinearLayout {
  }
  /** Six rows of square keys, ten to a row, with a gap between rows that still belongs to the keys. The palm rest takes the remaining height. */
  static int keyboardHeight(int width,float density){return Math.round(Math.min(440*density,((width-10*density)/10+2*GAP*density)*6+4*density));}
+ /** Height of the hinge, the keyboard and a strip that keeps the last row off the rounded corners. */
+ static int wanted(int width,float density){return keyboardHeight(width,density)+Math.round(40*density);}
  @Override protected void onMeasure(int widthSpec,int heightSpec){
   keyboard.getLayoutParams().height=Math.max(0,Math.min(keyboardHeight(MeasureSpec.getSize(widthSpec),getResources().getDisplayMetrics().density),MeasureSpec.getSize(heightSpec)-dp(28)));
   super.onMeasure(widthSpec,heightSpec);

@@ -11,7 +11,7 @@ public class ResolutionCheck {
   check(Resolution.label(1080).equals("Padrão · 1080")&&Resolution.label(904).equals("Personalizada · 904"),"rótulos");
   check(Resolution.kbps(1080,1080)==7000&&Resolution.kbps(480,480)==4000&&Resolution.kbps(1440,1440)==12444&&Resolution.kbps(2160,2160)==16000,"taxa");
   check(java.util.Arrays.equals(Resolution.shape(1080,1080,2400,1080),new int[]{1080,2400})&&java.util.Arrays.equals(Resolution.shape(1080,1200,1080,1080),new int[]{1200,1080})&&java.util.Arrays.equals(Resolution.shape(720,0,0,0),new int[]{720,720}),"formato do celular");
-  for(int n=Resolution.MIN;n<=Resolution.MAX;n+=Resolution.STEP)for(int[] a:new int[][]{{1080,1920},{1080,2310},{1080,2640},{1200,1080},{768,1080},{1440,3200},{1800,2200}}){
+  for(int n=Resolution.MIN;n<=Resolution.MAX;n+=Resolution.STEP)for(int[] a:new int[][]{{1080,1920},{1080,2310},{1080,2640},{1200,1080},{2400,1080},{1080,1494},{1440,3200},{1800,2200}}){
    int[] s=Resolution.shape(n,a[0],a[1],Math.min(1080,a[0]));check(s[0]%8==0&&s[1]%8==0&&Math.min(s[0],s[1])>=320&&Math.max(s[0],s[1])<=3440&&(long)s[0]*s[1]<=2160*2160&&Math.abs((double)s[0]/s[1]*a[1]/a[0]-1)<.03,"formato "+n+" "+s[0]+"x"+s[1]);}
   System.out.println("PASS resolução: formato do celular, limites, arredondamento e taxa de vídeo");
  }

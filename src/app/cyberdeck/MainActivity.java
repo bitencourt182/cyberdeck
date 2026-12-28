@@ -189,7 +189,7 @@ public class MainActivity extends Activity {
     final StreamHost.Launch launch=openStream(f,token);
     runOnUiThread(()->{if(token==generation)showStream(f,launch);});
    }catch(Exception|LinkageError e){runOnUiThread(()->{
-    if(token!=generation)return;connecting=active=false;stream=null;upright();
+    if(token!=generation)return;connecting=active=false;stream=null;
     if(e instanceof StreamException&&((StreamException)e).notPaired){credentials(f,true);status.setText("A VM não reconhece mais este celular. Conecte por SSH para parear de novo.");}
     else choose(f,e instanceof StreamException?describe((StreamException)e):e instanceof LinkageError?NO_NATIVE:"Não foi possível abrir o streaming.");
    });}
@@ -214,7 +214,7 @@ public class MainActivity extends Activity {
   WindowInsets in=android.os.Build.VERSION.SDK_INT>=28?getWindow().getDecorView().getRootWindowInsets():null;DisplayCutout notch=in==null?null:in.getDisplayCutout();
   if(notch!=null)large-=notch.getSafeInsetTop()+notch.getSafeInsetBottom()+notch.getSafeInsetLeft()+notch.getSafeInsetRight();
   boolean w=openedWide=wide();
-  return Resolution.shape(side,DesktopViewport.width(w?large:small,w,getResources().getDisplayMetrics().density),w?small:large,small);
+  return Resolution.shape(side,w?large:small,DesktopViewport.height(w?small:large,w,NotebookDeck.wanted(small,getResources().getDisplayMetrics().density)),small);
  }
  volatile boolean openedWide;
  /** The host only takes a new size on a fresh launch. Programs stay open; the last picture stays until the new one. */
@@ -229,14 +229,11 @@ public class MainActivity extends Activity {
   streamHost=h;if(token!=generation)h.close();return h;
  }
  void showStream(Favorites f,StreamHost.Launch launch){
-  boolean first=stream==null;active=true;connecting=false;if(password!=null)password.setText("");
+  active=true;connecting=false;if(password!=null)password.setText("");
   stream=new StreamView(this,launch,reason->{disconnect();choose(f,describe(reason));});
   setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
   setContentView(stream);immersive();
-  setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR); // the keyboard is only there sideways, so ignore the rotation lock
   if(openedWide!=wide()){turned();return;} // turned while connecting
-  if(!first)return;
-  if(!openedWide)Toast.makeText(this,"Vire o celular para usar o teclado.",Toast.LENGTH_SHORT).show();
   if(volume()==0)Toast.makeText(this,"O volume de mídia do celular está no zero.",Toast.LENGTH_LONG).show();
  }
  void immersive(){getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY|View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);}
@@ -278,9 +275,8 @@ public class MainActivity extends Activity {
  }
  SharedPreferences favs(){return getSharedPreferences("favorites-v1",MODE_PRIVATE);}
  void openFavorite(String name){try{choose(Favorites.decode(favs().getString(name,"")));}catch(IllegalArgumentException e){new AlertDialog.Builder(this).setMessage("Favorito inválido.").setPositiveButton("Excluir",(a,b)->{passwords.forget(name);favs().edit().remove(name).apply();home();}).setNegativeButton("Voltar",null).show();}}
- private void upright(){setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);}
  void disconnect(){++generation;
-  if(stream!=null){stream.close();lastSound=stream.sound(volume());stream=null;upright();}
+  if(stream!=null){stream.close();lastSound=stream.sound(volume());stream=null;}
   final StreamHost pending=streamHost;streamHost=null;if(pending!=null)new Thread(pending::close,"cyberdeck-stream-cancel").start();
   if(session!=null){session.close();session=null;}}
  @Override public void onBackPressed(){if(active){new AlertDialog.Builder(this).setMessage("Encerrar esta conexão?").setNegativeButton("Continuar",null).setPositiveButton("Encerrar",(d,w)->{disconnect();home();}).show();}else if(!onHome){disconnect();home();}else super.onBackPressed();}

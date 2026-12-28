@@ -7,7 +7,7 @@ class StreamUi(unittest.TestCase):
  def setUp(self): self.main=(S/'MainActivity.java').read_text()
  def test_version_and_network_policy(self):
   m=ET.parse(P/'AndroidManifest.xml').getroot()
-  self.assertEqual((m.get(A+'versionCode'),m.get(A+'versionName'),m.get('package')),('37','0.37','app.cyberdeck'))
+  self.assertEqual((m.get(A+'versionCode'),m.get(A+'versionName'),m.get('package')),('38','0.38','app.cyberdeck'))
   app=m.find('application')
   self.assertEqual(app.get(A+'usesCleartextTraffic'),'false'); self.assertEqual(app.get(A+'allowBackup'),'false')
  def test_favorite_offers_terminal_and_streaming_only(self):
@@ -26,7 +26,7 @@ class StreamUi(unittest.TestCase):
   for k in kinds: self.assertIn('case '+k+':',heading)
  def test_view_reuses_deck_and_viewport(self):
   v=(S/'StreamView.java').read_text()
-  for used in ('new NotebookDeck(','DesktopViewport.width(','DesktopViewport.fit(','new SurfaceView('): self.assertIn(used,v)
+  for used in ('new NotebookDeck(','DesktopViewport.height(','DesktopViewport.fit(','new SurfaceView('): self.assertIn(used,v)
  def test_rotation_never_recreates_the_activity(self):
   a=ET.parse(P/'AndroidManifest.xml').getroot().find('application/activity')
   self.assertLessEqual({'orientation','screenSize','smallestScreenSize','screenLayout'},set(a.get(A+'configChanges').split('|')))

@@ -4,6 +4,10 @@ Só versões publicadas. Os números que faltam foram versões de teste, incluí
 
 ## Cyberdeck
 
+### v0.38 (28/12/2026)
+- Os modos da v0.37 estavam trocados. Deitado, a tela da VM ocupa o celular inteiro; em pé, ela ocupa todo o espaço acima do teclado.
+- A trava de rotação do Android volta a valer.
+
 ### v0.37 (28/12/2026)
 - Em pé, a tela da VM ocupa o celular inteiro, sem teclado. As letras continuam do mesmo tamanho.
 - Deitado, a tela fica à esquerda e o teclado inteiro à direita, com as teclas quadradas na ordem do ABNT2.

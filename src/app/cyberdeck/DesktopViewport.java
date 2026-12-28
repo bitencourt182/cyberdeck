@@ -2,10 +2,10 @@ package app.cyberdeck;
 
 final class DesktopViewport {
  private DesktopViewport(){}
- /** Width of the remote screen: all of it upright; beside the keyboard, half, or less when ten columns of keys need more. */
- static int width(int window,boolean wide,float density){
-  if(!wide||window<=0)return Math.max(0,window);
-  return window-Math.max(window/2,Math.min(Math.round(400*density),window*3/5));
+ /** Height of the remote screen: all of it sideways; upright, what the keyboard leaves, and at least a third. */
+ static int height(int window,boolean wide,int keyboard){
+  if(wide||window<=0)return Math.max(0,window);
+  return Math.max(window/3,window-keyboard);
  }
  static Bounds fit(int w,int h,int imageWidth,int imageHeight){
   float ratio=Math.min((float)w/imageWidth,(float)h/imageHeight);

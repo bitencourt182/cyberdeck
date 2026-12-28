@@ -4,7 +4,7 @@ import android.app.Activity;
 import android.view.*;
 import android.widget.*;
 
-/** Remote screen, also the touchpad: alone in portrait, to the left of the notebook deck in landscape. Create and close on the main thread. */
+/** Remote screen, also the touchpad: above the notebook deck in portrait, alone in landscape. Create and close on the main thread. */
 final class StreamView extends ViewGroup implements SurfaceHolder.Callback {
  static final int FPS=30;
  interface Listener {void ended(StreamException reason);}
@@ -36,19 +36,19 @@ final class StreamView extends ViewGroup implements SurfaceHolder.Callback {
  }
  /** Hidden controls keep their place, so the surface is not resized when they appear. */
  void controls(boolean on){
-  ready=on;deck.setVisibility(!wide?GONE:on?VISIBLE:INVISIBLE);
+  ready=on;deck.setVisibility(wide?GONE:on?VISIBLE:INVISIBLE);
  }
  private static void exactly(View v,int w,int h){v.measure(MeasureSpec.makeMeasureSpec(w,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(h,MeasureSpec.EXACTLY));}
  @Override protected void onMeasure(int widthSpec,int heightSpec){
   int w=MeasureSpec.getSize(widthSpec),h=MeasureSpec.getSize(heightSpec);float d=getResources().getDisplayMetrics().density;setMeasuredDimension(w,h);
-  int areaW=DesktopViewport.width(w,wide,d);
-  DesktopViewport.Bounds b=DesktopViewport.fit(areaW,h,imageWidth,imageHeight);
+  int area=DesktopViewport.height(h,wide,NotebookDeck.wanted(w,d));
+  DesktopViewport.Bounds b=DesktopViewport.fit(w,area,imageWidth,imageHeight);
   screen.getLayoutParams().width=Math.round(b.width);screen.getLayoutParams().height=Math.round(b.height);
-  exactly(viewport,areaW,h);if(wide)exactly(deck,w-areaW,h);
+  exactly(viewport,w,area);if(!wide)exactly(deck,w,h-area);
  }
  @Override protected void onLayout(boolean changed,int l,int t,int r,int b){
   int w=r-l,h=b-t,vw=viewport.getMeasuredWidth(),vh=viewport.getMeasuredHeight();
-  viewport.layout(0,0,vw,vh);if(wide)deck.layout(vw,0,w,h);
+  viewport.layout(0,0,vw,vh);if(!wide)deck.layout(0,vh,w,h);
  }
  public void surfaceCreated(SurfaceHolder holder){
   if(closed||session!=null)return;
