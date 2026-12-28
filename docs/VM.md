@@ -4,6 +4,34 @@ O terminal SSH funciona com qualquer Linux que aceite login por senha. Este guia
 
 Há dois caminhos, ambos para um container LXC sem placa de vídeo e sem tela: **Debian 13 com XFCE**, num comando só, ou **Arch Linux com i3**, passo a passo. Em outra distribuição, use os scripts como referência.
 
+## O que a máquina precisa ter
+
+**Só para o terminal SSH:** servidor SSH ativo, com login por senha liberado para o seu usuário (`PasswordAuthentication yes`), e a porta dele acessível pelo celular. O `tmux` é opcional, para retomar o trabalho depois de uma queda.
+
+**Para o desktop remoto**, além do SSH acima:
+
+| Precisa de | Detalhe | No Debian, o script resolve? |
+|---|---|---|
+| Sistema | Debian 13 amd64 com systemd, ou Arch Linux | Não: crie a máquina antes |
+| Recursos | 4 núcleos e 4 GB de RAM é a configuração testada. O vídeo é codificado pelo processador | Não |
+| Internet | Para baixar os pacotes e o Sunshine na instalação | Não |
+| Rede | Celular e máquina na mesma LAN ou VPN, com as [portas](#portas) liberadas no firewall | Não |
+| Usuário comum com senha | Dono do desktop. O favorito do app usa **este** usuário, não o root | Cria o usuário; a senha é com você (`passwd`) |
+| Tela virtual | Xvfb em `:1`, de 2160×2160, com `xauth`, `xrandr`, `xdpyinfo` e `xprop` | Sim |
+| Ambiente gráfico em X11 | XFCE no Debian, i3 no Arch. Wayland não serve | Sim |
+| Sunshine | Versão testada: 2026.914.233613, com captura X11 e H.264 por software | Sim |
+| Python 3 | Usado pelo `cyberdeck-pair` e para iniciar a tela | Sim |
+| Auxiliares | `cyberdeck-pair`, `cyberdeck-resolution` e `cyberdeck-abnt2` em `~/.local/bin` do usuário, executáveis. O app procura o primeiro exatamente ali | Sim |
+| Credencial do Sunshine | Criada por `cyberdeck-pair --init`; sem ela o pareamento falha | Sim |
+| Som | PulseAudio (ou `pipewire-pulse`, no Arch) com a saída virtual `cyberdeck` como padrão | Sim |
+| Teclado e idioma | `setxkbmap`, `xmodmap` e um idioma UTF-8, como `pt_BR.UTF-8` | Sim |
+
+No Arch, cada item é instalado à mão, seguindo as seções **Antes de começar** e **Instalação**.
+
+**Não precisa** de placa de vídeo, monitor, `/dev/uinput` nem container privilegiado. Os testes foram feitos em container LXC, não em máquina virtual completa. Nesse caso, confira se o usuário do desktop não tem acesso a `/dev/uinput`: com ele, o Sunshine pode criar teclado e mouse que a tela virtual não enxerga.
+
+Depois de instalar, use [Conferir se está tudo certo](#conferir-se-está-tudo-certo).
+
 ## Debian 13 com XFCE
 
 Num container novo (testado no Proxmox: sem privilégios, `nesting=1`, 4 núcleos, 4 GB de RAM), como root, na pasta do projeto:
@@ -15,7 +43,7 @@ passwd maria
 
 O script cria o usuário, instala XFCE, Firefox, som e Sunshine, cria a credencial do painel e só então abre o streaming para a rede. Depois é só criar o favorito no app. Pode ser repetido: fecha os programas abertos no desktop, mas mantém os pareamentos. Mudanças feitas à mão em `sunshine.conf` e em `cyberdeck-desktop` são refeitas.
 
-As seções **Portas**, **Teclado ABNT2** e **Manutenção** valem para os dois caminhos; **Antes de começar** e **Instalação** são só do Arch.
+As seções **Conferir se está tudo certo**, **Portas**, **Teclado ABNT2** e **Manutenção** valem para os dois caminhos; **Antes de começar** e **Instalação** são só do Arch.
 
 ## Como funciona
 
@@ -78,6 +106,23 @@ bash tools/guest/setup-audio.sh
 ```
 
 Feche e abra de novo os programas que já estavam rodando, como o navegador.
+
+## Conferir se está tudo certo
+
+Entre por SSH **com o usuário do favorito** (não por `su`) e rode:
+
+| Comando | Resultado esperado |
+|---|---|
+| `systemctl is-active cyberdeck-desktop cyberdeck-sunshine` | `active` duas vezes |
+| `ls -l ~/.local/bin/cyberdeck-{pair,resolution,abnt2}` | Os três arquivos, com permissão de execução (`x`) |
+| `ls -l ~/.config/cyberdeck-stream/admin.json` | O arquivo existe |
+| `ss -Hltn \| grep -E '47984\|47989'` | As duas portas em `0.0.0.0`. Se aparecer `127.0.0.1`, o Sunshine ainda não foi aberto para a rede |
+| `DISPLAY=:1 xrandr \| head -1` | `current` com largura e altura iguais, como `1080 x 1080` |
+| `DISPLAY=:1 xmodmap -pke \| grep 'keycode 191 '` | Uma linha com `ccedilla` |
+| `pactl get-default-sink` | `cyberdeck` |
+| `locale \| grep LANG=` | Um idioma terminado em `UTF-8` |
+
+Se tudo bater e o app não conectar, o problema costuma estar na VPN ou no firewall: confira as [portas](#portas).
 
 ## Migrar uma instalação antiga
 

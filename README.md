@@ -9,7 +9,7 @@ App Android para usar uma máquina Linux pelo celular: **terminal SSH** e **desk
 - Android 8.0 ou mais novo. O desktop remoto exige um aparelho arm64, que é o caso de quase todos os atuais.
 - Uma máquina Linux com SSH e login por **senha**. O app não importa chaves SSH.
 - Um caminho de rede até ela: o mesmo Wi-Fi ou uma VPN como o NetBird. Não abra portas no roteador.
-- Para o desktop remoto, a máquina precisa do Sunshine e dos scripts deste projeto. Veja [docs/VM.md](docs/VM.md).
+- Para o desktop remoto, a máquina precisa do Sunshine e dos scripts deste projeto. Veja a [lista completa do que ela precisa ter](docs/VM.md#o-que-a-máquina-precisa-ter).
 
 ## Instalar e atualizar
 
