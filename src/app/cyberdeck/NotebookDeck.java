@@ -44,7 +44,7 @@ final class NotebookDeck extends LinearLayout {
  /** Rows are capped, so keys stay close to square; the palm rest takes the remaining height. */
  static int keyboardHeight(int deck,int max,int hinge){return Math.max(0,Math.min(max,deck-hinge));}
  @Override protected void onMeasure(int widthSpec,int heightSpec){
-  keyboard.getLayoutParams().height=keyboardHeight(MeasureSpec.getSize(heightSpec),dp(320),dp(28));
+  keyboard.getLayoutParams().height=keyboardHeight(MeasureSpec.getSize(heightSpec),dp(400),dp(28));
   super.onMeasure(widthSpec,heightSpec);
  }
  int dp(int x){return Math.round(x*getResources().getDisplayMetrics().density);}
@@ -52,18 +52,21 @@ final class NotebookDeck extends LinearLayout {
  void drawKeyboard(){
   if(split){drawHalves();return;}
   keyboard.removeAllViews();
+  boolean symbols=layer==CompactAbnt.NUMBERS;
   LinearLayout top=row(keyboard,.72f);
   int[] nav={AbntKeyboard.ESC,AbntKeyboard.TAB,HOME,END,AbntKeyboard.LEFT,AbntKeyboard.UP,AbntKeyboard.DOWN,AbntKeyboard.RIGHT,AbntKeyboard.DEL};
-  for(int k:nav)keycap(top,k==HOME?"Home":k==END?"End":CompactAbnt.label(k),null,1,false,k==AbntKeyboard.ESC?HOT:MOD,()->send(k));
-  int[][] rows=CompactAbnt.rows(layer,shift);
+  for(int k:nav)symbol(top,k,k==AbntKeyboard.ESC?HOT:MOD);
+  backKey(top,1);
+  int[][] rows=CompactAbnt.full(symbols,shift);
   for(int r=0;r<rows.length;r++){
    LinearLayout keys=row(keyboard,1);
-   if(r==2)shiftKey(keys,1.45f);
-   for(int c:rows[r])keycap(keys,CompactAbnt.label(c),null,1,false,KEY,()->send(c));
-   if(r==2)backKey(keys,1.45f);
+   if(r==3)keycap(keys,"⇧","Shift",1,shift,MOD,()->{shift=!shift;drawKeyboard();});
+   for(int k:rows[r])symbol(keys,k,KEY);
   }
-  LinearLayout bottom=row(keyboard,1);modifiers(bottom,1.1f,1.35f);
-  space(bottom,3.1f);enter(bottom,1.6f);
+  LinearLayout bottom=row(keyboard,1);
+  keycap(bottom,symbols?"ABC":"#+=","Alternar letras e símbolos",1.2f,symbols,MOD,()->switchLayer(CompactAbnt.NUMBERS));
+  control(bottom,1.2f);superKey(bottom,1.5f);space(bottom,3.1f);
+  symbol(bottom,shift?'_':'-',KEY);symbol(bottom,shift?'?':'/',KEY);enter(bottom,2);
  }
  private static final int[] NAV_LEFT={AbntKeyboard.ESC,AbntKeyboard.TAB,HOME,END,AbntKeyboard.DEL},NAV_RIGHT={AbntKeyboard.LEFT,AbntKeyboard.UP,AbntKeyboard.DOWN,AbntKeyboard.RIGHT};
  /** Five columns a side. There is height to spare, so digits get their own row. */
@@ -82,7 +85,7 @@ final class NotebookDeck extends LinearLayout {
  }
  private void half(int[] ten){LinearLayout l=row(left.keys,1),r=row(right.keys,1);for(int i=0;i<ten.length;i++)symbol(i<5?l:r,ten[i],KEY);}
  private void symbol(LinearLayout row,int k,int kind){
-  Button b=keycap(row,k==HOME?"Home":k==END?"End":CompactAbnt.label(k),null,1,false,kind,()->send(k));
+  Button b=keycap(row,k==HOME?"Home":k==END?"End":CompactAbnt.label(k),null,1,k<0&&k==compose.pending(),kind,()->send(k)); // an accent stays lit until its letter
   if(k==HOME)b.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP,10); // the widest legend on a one-unit key
  }
  private void shiftKey(LinearLayout row,float weight){keycap(row,layer==CompactAbnt.NUMBERS?"#+=":"⇧",layer==CompactAbnt.NUMBERS?"Mais símbolos":"Shift",weight,shift,MOD,()->{shift=!shift;drawKeyboard();});}
@@ -92,7 +95,10 @@ final class NotebookDeck extends LinearLayout {
  private void modifiers(LinearLayout bottom,float weight,float wide){
   keycap(bottom,layer==CompactAbnt.NUMBERS?"ABC":"123","Alternar números e símbolos",weight,layer==CompactAbnt.NUMBERS,MOD,()->switchLayer(CompactAbnt.NUMBERS));
   keycap(bottom,layer==CompactAbnt.ACCENTS?"ABC":"´~","Alternar acentos",weight,layer==CompactAbnt.ACCENTS,MOD,()->switchLayer(CompactAbnt.ACCENTS));
-  keycap(bottom,"Ctrl","Control",weight,ctrl,MOD,()->{ctrl=!ctrl;drawKeyboard();});
+  control(bottom,weight);superKey(bottom,wide);
+ }
+ private void control(LinearLayout bottom,float weight){keycap(bottom,"Ctrl","Control",weight,ctrl,MOD,()->{ctrl=!ctrl;drawKeyboard();});}
+ private void superKey(LinearLayout bottom,float wide){
   Button win=keycap(bottom,"Super","Super. Toque e depois pressione a tecla do atalho. Segure para enviar Super sozinha.",wide,superKey,MOD,()->{superKey=!superKey;drawKeyboard();});
   win.setOnLongClickListener(v->{v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);superKey=false;compose.clear();send(0xffeb);drawKeyboard();return true;});
  }
@@ -103,10 +109,11 @@ final class NotebookDeck extends LinearLayout {
   }
   boolean physicalShift=shift&&(ctrl||superKey||symbol>=0xff00);
   int sent=physicalShift&&Character.isUpperCase(symbol)?Character.toLowerCase(symbol):symbol;
+  boolean accent=compose.pending()!=0;
   if(ctrl||superKey)compose.clear();
   int[] keys=compose.press(sent);
   if(keys.length>0)input.keys(keys,ctrl,physicalShift,superKey);
-  if(shift||ctrl||superKey){shift=ctrl=superKey=false;drawKeyboard();}
+  if(accent||shift||ctrl||superKey){shift=ctrl=superKey=false;drawKeyboard();}
  }
  LinearLayout row(LinearLayout parent,float weight){LinearLayout r=new LinearLayout(getContext());r.setBaselineAligned(false);parent.addView(r,new LayoutParams(-1,0,weight));return r;}
  Button keycap(LinearLayout row,String label,String description,float weight,boolean on,int kind,Runnable action){

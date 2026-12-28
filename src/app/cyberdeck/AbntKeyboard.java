@@ -16,6 +16,8 @@ final class AbntKeyboard {
  static int at(int row,int col,int layer){int[] k=ROWS[row][col];return layer<k.length?k[layer]:k[0];}
  private int pending;
  void clear(){pending=0;}
+ /** Accent waiting for its letter, or 0. */
+ int pending(){return pending;}
  static String label(int sym){
   switch(sym){case ACUTE:return "´";case GRAVE:return "`";case TILDE:return "~";case CIRCUMFLEX:return "^";case DIAERESIS:return "¨";
    case BACK:return "⌫";case TAB:return "Tab";case ENTER:return "↵";case SHIFT:return "⇧";case CAPS:return "Caps";default:return new String(Character.toChars(sym));}

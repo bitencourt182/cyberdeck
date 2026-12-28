@@ -46,7 +46,8 @@ A própria tela é o touchpad, nos dois modos:
 | Rolar | dois dedos para cima ou para baixo |
 
 **Teclado:**
-- Números e símbolos ficam em `123`, e acentos em `´~`. Deitado, os números têm uma fileira própria.
+- Em pé, segue a ordem do ABNT2, com números e acentos à vista. Toque no acento e depois na letra: `~` e `a` dão `ã`; `Shift` e `6` dão o trema. Os outros símbolos ficam em `#+=`.
+- Deitado, os números têm uma fileira própria, os símbolos ficam em `123` e os acentos em `´~`.
 - `Shift`, `Ctrl` e `Super` valem para a próxima tecla. Exemplo: `Super` e depois `Enter`.
 - Segurar `Super` envia a tecla sozinha.
 

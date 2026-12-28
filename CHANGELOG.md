@@ -4,6 +4,10 @@ Só versões publicadas. Os números que faltam foram versões de teste, incluí
 
 ## Cyberdeck
 
+### v0.34 (28/12/2026)
+- Teclado em pé na ordem do ABNT2: fileira de números sempre visível, `´` ao lado do P, `~` ao lado do Ç e pontuação depois do M.
+- Acentos direto na tecla, que fica acesa até a letra. `#+=` abre os demais símbolos.
+
 ### v0.33 (28/12/2026)
 - **Não instala por cima da v0.32:** a chave de assinatura mudou. Desinstale a anterior e refaça favoritos, senhas e pareamento.
 - Em pé, a própria tela virou o touchpad, como já era deitado. O touchpad separado e os botões de clique saíram, e o teclado ficou maior.

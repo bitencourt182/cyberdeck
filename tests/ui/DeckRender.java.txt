@@ -5,6 +5,10 @@ import org.junit.*;import org.junit.runner.RunWith;import org.robolectric.*;impo
 public class RenderTest {
  final List<String> log=new ArrayList<>();
  Button find(View v,String s){if(v instanceof Button&&(s.contentEquals(((Button)v).getText())||s.equals(String.valueOf(v.getContentDescription()))))return (Button)v;if(v instanceof ViewGroup)for(int i=0;i<((ViewGroup)v).getChildCount();i++){Button b=find(((ViewGroup)v).getChildAt(i),s);if(b!=null)return b;}return null;}
+ void measure(View v,int[] m){
+  if(v instanceof Button){m[0]=Math.min(m[0],v.getWidth());m[1]=Math.min(m[1],v.getHeight());android.text.Layout t=((Button)v).getLayout();Assert.assertTrue(((Button)v).getText()+" cortado",t==null||t.getLineCount()==0||t.getLineWidth(0)<=v.getWidth());}
+  if(v instanceof ViewGroup)for(int i=0;i<((ViewGroup)v).getChildCount();i++)measure(((ViewGroup)v).getChildAt(i),m);
+ }
  void touch(View v,int action,float y){MotionEvent e=MotionEvent.obtain(0,0,action,50,y,0);v.dispatchTouchEvent(e);e.recycle();}
  void drag(View v,float from,float to){touch(v,0,from);touch(v,2,to);touch(v,1,to);}
  void shot(View root,int w,int h,String name)throws Exception{
@@ -33,8 +37,14 @@ public class RenderTest {
   for(int[] s:sizes){lp.height=DesktopViewport.height(s[0]*d,s[1]*d,330*d);shot(root,s[0]*d,s[1]*d,"v31-"+s[1]);}
   find(deck,"Super").performClick();find(deck,"q").performClick();find(deck,"Home").performClick();
   Assert.assertEquals("[[113]falsefalsetrue, [65360]falsefalsefalse]",log.toString());
-  Assert.assertNull(find(deck,"Num"));Assert.assertNull(find(deck,"7"));
+  Assert.assertNull(find(deck,"Num"));for(char c:"'1234567890qwertyuiop´asdfghjklç~zxcvbnm,.;-/".toCharArray())Assert.assertNotNull(""+c,find(deck,""+c));
+  log.clear();find(deck,"~").performClick();Assert.assertTrue(deck.compose.pending()!=0);shot(root,1080,2400,"v31-acento");find(deck,"a").performClick();Assert.assertEquals(0,deck.compose.pending());
+  find(deck,"´").performClick();find(deck,"e").performClick();find(deck,"Shift").performClick();find(deck,"^").performClick();find(deck,"o").performClick();find(deck,"Shift").performClick();find(deck,"¨").performClick();find(deck,"u").performClick();
+  find(deck,"Shift").performClick();find(deck,"Ç").performClick();find(deck,"Super").performClick();find(deck,"3").performClick();
+  Assert.assertEquals("[[227]falsefalsefalse, [233]falsefalsefalse, [244]falsefalsefalse, [252]falsefalsefalse, [199]falsefalsefalse, [51]falsefalsetrue]",log.toString());
+  shot(root,1080,2400,"v31-abnt2");int[] min={9999,9999};measure(deck.keyboard,min);System.out.println("retrato 360dp: menor tecla "+min[0]/3+"x"+min[1]/3+"dp");Assert.assertTrue(min[0]>=28*3&&min[1]>=36*3);
+  
   Assert.assertNull(find(deck,"Clique esquerdo"));Assert.assertTrue(deck.keyboard.getHeight()>=270*d);Assert.assertTrue(deck.keyboard.getBottom()<=deck.getHeight());
-  find(deck,"Super").performClick();shot(root,1080,2400,"v31-super");find(deck,"Super").performClick();find(deck,"123").performClick();Assert.assertNotNull(find(deck,"7"));lp.height=1080;shot(root,1080,2400,"v31-123");
+  find(deck,"Super").performClick();shot(root,1080,2400,"v31-super");find(deck,"Super").performClick();find(deck,"#+=").performClick();Assert.assertNotNull(find(deck,"7"));Assert.assertNotNull(find(deck,"["));lp.height=1080;shot(root,1080,2400,"v31-123");
  }
 }
