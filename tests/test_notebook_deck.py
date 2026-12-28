@@ -5,13 +5,9 @@ class NotebookDeck(unittest.TestCase):
   deck = P.read_text()
   keyboard = deck.split(' void drawKeyboard()',1)[1].split(' void switchLayer',1)[0]
   self.assertNotIn('trackPoint()', keyboard)
- def test_touchpad_keeps_all_three_clicks(self):
-  deck = P.read_text()
-  pad = deck.split(' void drawPad()',1)[1].split(' void pointer(',1)[0]
-  for button in (1,2,4): self.assertIn(f'input.click({button})',pad if button!=2 else deck)
-  self.assertIn('Wheel wheel=wheel();',pad); self.assertIn('scroller(w);return w;',deck); self.assertIn('input.scroll(clicks)',deck)
- def test_keyboard_and_touchpad_share_the_screen_without_a_keypad(self):
-  deck = P.read_text()
-  self.assertNotIn('Mudar para', deck); self.assertNotIn('drawNumpad', deck)
-  self.assertIn('drawKeyboard();drawPad();', deck)
+ def test_the_screen_is_the_only_touchpad(self):
+  deck = P.read_text(); view = P.with_name('StreamView.java').read_text(); pad = P.with_name('ScreenPad.java').read_text()
+  for gone in ('Wheel','drawPad','input.click','input.scroll','input.move','drawNumpad','Mudar para'): self.assertNotIn(gone, deck)
+  self.assertIn('new ScreenPad(viewport,deck.input)', view)
+  for used in ('input.move(','input.click(1)','input.click(4)','input.scroll(clicks)'): self.assertIn(used, pad)
 if __name__=='__main__': unittest.main()

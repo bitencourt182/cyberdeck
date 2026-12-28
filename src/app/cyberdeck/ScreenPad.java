@@ -14,10 +14,6 @@ final class ScreenPad implements View.OnTouchListener {
   view.setOnLongClickListener(v->{input.click(4);return true;}); // the platform adds the long-press vibration
   view.setOnTouchListener(this);
  }
- void detach(){
-  view.removeCallbacks(hold);state=IDLE;view.setOnTouchListener(null);
-  view.setOnClickListener(null);view.setOnLongClickListener(null);view.setClickable(false);view.setLongClickable(false);
- }
  private void held(){if(state==TOUCH){state=IDLE;view.performLongClick();}}
  private void become(int next){view.removeCallbacks(hold);state=next;}
  private static float middle(MotionEvent e){return (e.getY(0)+e.getY(1))/2;}

@@ -1,7 +1,7 @@
 package app.cyberdeck;
 import android.app.Activity;import android.content.res.Configuration;import android.graphics.*;import android.os.Looper;import android.view.*;import android.widget.*;import java.io.*;import java.time.Duration;import java.util.*;
 import org.junit.*;import org.junit.runner.RunWith;import org.robolectric.*;import org.robolectric.annotation.*;import org.robolectric.util.ReflectionHelpers;
-/** Landscape: the screen as a touchpad between the two halves of the keyboard. */
+/** The screen as a touchpad, in both orientations, and the split keyboard. */
 @RunWith(RobolectricTestRunner.class) @Config(sdk=32,qualifiers="w800dp-h360dp-land-xxhdpi") @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class SplitUi {
  final List<String> log=new ArrayList<>();
@@ -22,7 +22,7 @@ public class SplitUi {
  }
  @Test public void gestures(){
   Activity a=Robolectric.buildActivity(Activity.class).setup().get();FrameLayout v=new FrameLayout(a);a.setContentView(v);wait(50);
-  ScreenPad pad=new ScreenPad(v,input);
+  new ScreenPad(v,input);
   touch(v,0,300,300);touch(v,2,305,303);wait(60);touch(v,1,305,303);wait(900);Assert.assertEquals("[b1]",take());
   touch(v,0,300,300);touch(v,2,304,300);wait(900);touch(v,2,500,300);touch(v,1,500,300);Assert.assertEquals("[b4]",take());
   touch(v,0,300,300);touch(v,2,400,350);touch(v,2,390,350);wait(900);touch(v,1,390,350);Assert.assertEquals("[m100,50, m-10,0]",take());
@@ -30,7 +30,6 @@ public class SplitUi {
   touch(v,0,300,300);touch(v,second,300,300,500,300);touch(v,2,300,420,500,420);touch(v,2,300,340,500,340);touch(v,up,300,340,500,340);touch(v,2,100,100);wait(900);touch(v,1,100,100);Assert.assertEquals("[s2, s-1]",take());
   touch(v,0,300,300);touch(v,3,300,300);wait(900);Assert.assertEquals("[]",take());
   v.performClick();v.performLongClick();Assert.assertEquals("[b1, b4]",take());
-  touch(v,0,300,300);pad.detach();wait(900);touch(v,0,300,300);touch(v,1,300,300);Assert.assertEquals("[]",take());
  }
  StreamView view(Activity a)throws Exception{
   java.lang.reflect.Constructor<?> k=StreamHost.Info.class.getDeclaredConstructors()[0];k.setAccessible(true);Object[] args=new Object[k.getParameterCount()];Class<?>[] t=k.getParameterTypes();
@@ -70,7 +69,7 @@ public class SplitUi {
   SurfaceView before=v.screen;int was=before.getWidth();find(v.deck.left,"Super").performClick();Assert.assertTrue(v.viewport.isClickable());
   Configuration c=new Configuration(a.getResources().getConfiguration());c.orientation=Configuration.ORIENTATION_PORTRAIT;v.dispatchConfigurationChanged(c);size(v,1080,2400);
   Assert.assertSame(before,v.viewport.getChildAt(0));Assert.assertEquals(was,before.getWidth());Assert.assertEquals(View.VISIBLE,v.deck.getVisibility());Assert.assertEquals(View.GONE,v.deck.left.getVisibility());
-  Assert.assertTrue(v.deck.superKey);Assert.assertNotNull(find(v.deck.keyboard,"q"));Assert.assertFalse(v.viewport.isClickable());shot(v,"v31-retrato");
+  Assert.assertTrue(v.deck.superKey);Assert.assertNotNull(find(v.deck.keyboard,"q"));Assert.assertTrue(v.viewport.isClickable()&&v.viewport.isLongClickable());shot(v,"v31-retrato");
   c.orientation=Configuration.ORIENTATION_LANDSCAPE;v.dispatchConfigurationChanged(c);size(v,2400,1080);Assert.assertEquals(View.VISIBLE,v.deck.right.getVisibility());Assert.assertTrue(v.viewport.isLongClickable());
   v.controls(false);Assert.assertEquals(View.INVISIBLE,v.deck.right.getVisibility());
  }

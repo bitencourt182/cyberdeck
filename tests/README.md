@@ -17,9 +17,9 @@ O script roda o Maven sem internet: ele espera o Maven 3.9.16 em `ui-render/apac
 
 | Arquivo | Cobre |
 |---|---|
-| `DeckRender` | Teclado e touchpad em todos os temas, tamanhos de tela e ícone |
+| `DeckRender` | Teclado em todos os temas, tamanhos de tela e ícone |
 | `ResolutionUi` | Tela inicial, favorito, temas, resolução e legibilidade dos botões |
-| `SplitUi` | Modo horizontal: gestos, digitação, tamanho das teclas e rotação |
+| `SplitUi` | Gestos na tela nos dois modos; no horizontal, digitação, tamanho das teclas e rotação |
 | `SpeakerUi` | Abertura e fechamento da saída de som |
 
 ## O que os testes não mostram

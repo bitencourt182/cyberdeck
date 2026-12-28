@@ -4,12 +4,12 @@ import android.app.Activity;
 import android.view.*;
 import android.widget.*;
 
-/** Square remote screen: above the notebook deck in portrait, between the keyboard halves in landscape. Create and close on the main thread. */
+/** Square remote screen, also the touchpad: above the notebook deck in portrait, between the keyboard halves in landscape. Create and close on the main thread. */
 final class StreamView extends ViewGroup implements SurfaceHolder.Callback {
  static final int FPS=30;
  interface Listener {void ended(StreamException reason);}
  private final StreamHost.Launch launch;private final Listener listener;
- final FrameLayout viewport;final SurfaceView screen;final TextView status;final NotebookDeck deck;private ScreenPad pad;private boolean wide,ready;
+ final FrameLayout viewport;final SurfaceView screen;final TextView status;final NotebookDeck deck;private boolean wide,ready;
  private H264Decoder decoder;private StreamSession session;private final Speaker speaker=new Speaker();
  private int imageWidth,imageHeight;private boolean showing,closed;
 
@@ -26,14 +26,13 @@ final class StreamView extends ViewGroup implements SurfaceHolder.Callback {
    public void scroll(int clicks){if(showing)session.input.scroll(clicks);}
    public void keys(int[] symbols,boolean ctrl,boolean shift,boolean superKey){if(showing)session.input.keys(symbols,ctrl,shift,superKey);}
   });
+  new ScreenPad(viewport,deck.input);viewport.setContentDescription("Tela da VM. Deslize para mover o ponteiro, toque para clique esquerdo, segure para clique direito, dois dedos para rolar.");
   addView(deck);addView(deck.left);addView(deck.right);arrange(getResources().getConfiguration());
  }
  /** Rotating only moves views around: the surface, the codec and the connection stay as they are. */
  @Override protected void onConfigurationChanged(android.content.res.Configuration c){super.onConfigurationChanged(c);arrange(c);}
  private void arrange(android.content.res.Configuration c){
   wide=c.orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE;deck.setSplit(wide);
-  if(wide&&pad==null)pad=new ScreenPad(viewport,deck.input);else if(!wide&&pad!=null){pad.detach();pad=null;}
-  viewport.setContentDescription(wide?"Tela da VM. Deslize para mover o ponteiro, toque para clique esquerdo, segure para clique direito, dois dedos para rolar.":null);
   controls(ready);
  }
  /** Hidden controls keep their place, so the surface is not resized when they appear. */

@@ -7,13 +7,13 @@ import android.graphics.drawable.RippleDrawable;
 import android.view.*;
 import android.widget.*;
 
-/** Cyberdeck base, opened flat like a notebook: hinge, keyboard, then a centred touchpad. Nothing covers the framebuffer. */
+/** Cyberdeck base, opened flat like a notebook: hinge, keyboard, then the palm rest. The remote screen is the touchpad (ScreenPad). Nothing covers the framebuffer. */
 final class NotebookDeck extends LinearLayout {
  interface Input {void move(float dx,float dy);void click(int button);void scroll(int clicks);void keys(int[] symbols,boolean ctrl,boolean shift,boolean superKey);}
- private static final int KEY=0,PAD=1,MOD=2,HOT=3,GO=4;
+ private static final int KEY=0,MOD=1,HOT=2,GO=3;
  private static final int HOME=0xff50,END=0xff57;
  final Input input;private final Skin skin=Skin.now;
- final LinearLayout keyboard,palm;
+ final LinearLayout keyboard;final View palm;
  /** The same keyboard in two parts, for landscape. The owner places them; layers and modifiers are shared. */
  final Half left,right;private boolean split;
  final AbntKeyboard compose=new AbntKeyboard();
@@ -24,11 +24,10 @@ final class NotebookDeck extends LinearLayout {
   addView(new Hinge(c,skin),new LayoutParams(-1,dp(22)));
   keyboard=new LinearLayout(c);keyboard.setOrientation(VERTICAL);keyboard.setPadding(dp(2),dp(2),dp(2),dp(2));keyboard.setBackground(plate(Skin.tone(skin.casing,-.75f),Skin.tone(skin.casing,-.75f),skin.line(),8));
   LayoutParams well=new LayoutParams(-1,0);well.setMargins(dp(3),dp(3),dp(3),0);addView(keyboard,well);
-  palm=new LinearLayout(c);palm.setBackground(new Chassis(getResources().getDisplayMetrics().density,true));palm.setGravity(Gravity.CENTER_HORIZONTAL);palm.setWeightSum(1);palm.setPadding(0,dp(8),0,dp(10));addView(palm,new LayoutParams(-1,0,1));
+  palm=new View(c);palm.setBackground(new Chassis(getResources().getDisplayMetrics().density,true));addView(palm,new LayoutParams(-1,0,1));
   left=new Half(c);right=new Half(c);
   TextView plate=new TextView(c);plate.setText("CYBERDECK");plate.setTextColor(skin.pale()?skin.keyInk:skin.mark);plate.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP,12);plate.setLetterSpacing(.3f);plate.setGravity(Gravity.CENTER);plate.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);left.top.addView(plate,new LayoutParams(-1,-1));
-  Wheel wheel=wheel();LayoutParams knob=new LayoutParams(dp(84),-1);knob.setMargins(0,dp(5),0,dp(3));right.top.addView(wheel,knob);
-  drawKeyboard();drawPad();
+  drawKeyboard();
  }
  void setSplit(boolean on){if(split==on)return;split=on;drawKeyboard();}
  /** One side of the split keyboard: a strip above, keys below within thumb reach. */
@@ -42,56 +41,13 @@ final class NotebookDeck extends LinearLayout {
   }
   @Override protected void onMeasure(int w,int h){keys.getLayoutParams().height=Math.max(0,Math.min(dp(290),MeasureSpec.getSize(h)-dp(40)));super.onMeasure(w,h);}
  }
- /** Keys stay close to square: rows are capped and the palm rest takes the remaining height. */
- static int keyboardHeight(int deck,int max){return Math.max(0,Math.min(max,deck/2));}
+ /** Rows are capped, so keys stay close to square; the palm rest takes the remaining height. */
+ static int keyboardHeight(int deck,int max,int hinge){return Math.max(0,Math.min(max,deck-hinge));}
  @Override protected void onMeasure(int widthSpec,int heightSpec){
-  keyboard.getLayoutParams().height=keyboardHeight(MeasureSpec.getSize(heightSpec),dp(236));
+  keyboard.getLayoutParams().height=keyboardHeight(MeasureSpec.getSize(heightSpec),dp(320),dp(28));
   super.onMeasure(widthSpec,heightSpec);
  }
  int dp(int x){return Math.round(x*getResources().getDisplayMetrics().density);}
- void drawPad(){
-  LinearLayout side=new LinearLayout(getContext());side.setOrientation(VERTICAL);
-  palm.addView(side,new LayoutParams(0,-1,.78f));
-  LinearLayout clicks=new LinearLayout(getContext());side.addView(clicks,new LayoutParams(-1,dp(44)));
-  keycap(clicks,"","Clique esquerdo",1,false,PAD,()->input.click(1));
-  Wheel wheel=wheel();
-  LayoutParams middle=new LayoutParams(0,-1,.8f);middle.setMargins(dp(1),dp(1),dp(1),dp(1));clicks.addView(wheel,middle);
-  keycap(clicks,"","Clique direito",1,false,PAD,()->input.click(4));
-  View pad=new Pad(getContext(),skin);pad.setContentDescription("Touchpad. Toque para clique esquerdo.");
-  pad.setBackground(plate(Skin.tone(skin.casing,.05f),Skin.tone(skin.casing,-.08f),skin.line(),14));
-  LayoutParams space=new LayoutParams(-1,0,1);space.setMargins(dp(1),dp(3),dp(1),dp(1));side.addView(pad,space);
-  pointer(pad);
- }
- private Wheel wheel(){Wheel w=new Wheel(getContext(),skin);w.setBackground(plate(Skin.tone(skin.casing,-.7f),Skin.tone(skin.casing,-.75f),skin.line(),5));scroller(w);return w;}
- /** Drag moves the page with the finger, one wheel click per step; the drag may leave the wheel. A tap is still a middle click. */
- void scroller(Wheel wheel){
-  wheel.setContentDescription("Rolagem. Deslize para cima ou para baixo. Toque para clique do meio.");
-  wheel.setOnClickListener(v->{v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);input.click(2);});
-  wheel.setOnTouchListener(new OnTouchListener(){
-   float y,rest,distance;boolean active;final float step=dp(18);
-   public boolean onTouch(View v,MotionEvent e){switch(e.getActionMasked()){
-    case MotionEvent.ACTION_DOWN:y=e.getY();rest=distance=0;active=true;break;
-    case MotionEvent.ACTION_POINTER_DOWN:case MotionEvent.ACTION_CANCEL:active=false;break;
-    case MotionEvent.ACTION_MOVE:if(active){
-     float dy=e.getY()-y;y=e.getY();distance+=Math.abs(dy);rest+=dy;wheel.turn(dy);int clicks=(int)(rest/step);
-     if(clicks!=0){rest-=clicks*step;v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);input.scroll(clicks);}
-    }break;
-    case MotionEvent.ACTION_UP:if(active&&distance<=ViewConfiguration.get(getContext()).getScaledTouchSlop())v.performClick();active=false;break;
-   }return true;}
-  });
- }
- void pointer(View target){
-  target.setOnClickListener(v->{v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);input.click(1);});
-  target.setOnTouchListener(new OnTouchListener(){
-   float x,y,distance;boolean active;
-   public boolean onTouch(View v,MotionEvent e){float nextX=e.getX(),nextY=e.getY();switch(e.getActionMasked()){
-    case MotionEvent.ACTION_DOWN:x=nextX;y=nextY;distance=0;active=true;v.setPressed(true);break;
-    case MotionEvent.ACTION_POINTER_DOWN:case MotionEvent.ACTION_CANCEL:active=false;v.setPressed(false);break;
-    case MotionEvent.ACTION_MOVE:if(active){float dx=nextX-x,dy=nextY-y;distance+=Math.hypot(dx,dy);input.move(dx,dy);x=nextX;y=nextY;}break;
-    case MotionEvent.ACTION_UP:if(active&&distance<=ViewConfiguration.get(getContext()).getScaledTouchSlop())v.performClick();active=false;v.setPressed(false);break;
-   }return true;}
-  });
- }
  Plate plate(int top,int bottom,int edge,int cut){return new Plate(getResources().getDisplayMetrics().density,top,bottom,edge,cut);}
  void drawKeyboard(){
   if(split){drawHalves();return;}
@@ -167,34 +123,7 @@ final class NotebookDeck extends LinearLayout {
   Plate cap=plate(Skin.tone(face,.05f),Skin.tone(face,-.2f),Skin.luminance(face)<.1?Skin.tone(face,.16f):Skin.tone(face,.35f),4);
   b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x60ffffff),cap,null));
   LayoutParams lp=new LayoutParams(0,-1,weight);lp.setMargins(dp(1),dp(1),dp(1),dp(1));row.addView(b,lp);
-  b.setOnClickListener(v->{v.performHapticFeedback(kind==PAD?HapticFeedbackConstants.VIRTUAL_KEY:HapticFeedbackConstants.KEYBOARD_TAP);action.run();});return b;
- }
- /** Ribbed scroll wheel; the ribs follow the finger. */
- private static final class Wheel extends View {
-  private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);private final Skin skin;private float offset;
-  Wheel(Context c,Skin skin){super(c);this.skin=skin;}
-  void turn(float dy){offset+=dy;invalidate();}
-  @Override protected void onDraw(Canvas c){
-   float d=getResources().getDisplayMetrics().density,gap=7*d,h=getHeight(),w=getWidth(),first=((offset%gap)+gap)%gap;
-   paint.setStrokeWidth(2*d);paint.setStrokeCap(Paint.Cap.ROUND);
-   for(float y=first;y<h;y+=gap){
-    if(y<5*d||y>h-5*d)continue;
-    float edge=1-Math.abs(2*y/h-1);paint.setColor(skin.pale()?skin.light:skin.accent);paint.setAlpha((int)(60+195*edge));
-    c.drawLine(w*.3f,y,w*.7f,y,paint);
-   }
-  }
- }
- /** Touchpad with viewfinder marks, so its reach is visible on a dark case. */
- private static final class Pad extends View {
-  private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
-  private final Skin skin;Pad(Context c,Skin skin){super(c);this.skin=skin;}
-  @Override protected void onDraw(Canvas c){
-   float d=getResources().getDisplayMetrics().density,w=getWidth(),h=getHeight(),m=18*d,l=14*d,x=w/2,y=h/2;
-   paint.setStrokeWidth(1.5f*d);paint.setColor(skin.engraving());
-   for(int sx=-1;sx<=1;sx+=2)for(int sy=-1;sy<=1;sy+=2){float cx=x+sx*(w/2-m),cy=y+sy*(h/2-m);c.drawLine(cx,cy,cx-sx*l,cy,paint);c.drawLine(cx,cy,cx,cy-sy*l,paint);}
-   c.drawLine(x-l/2,y,x+l/2,y,paint);c.drawLine(x,y-l/2,x,y+l/2,paint);
-   c.drawLine(x,m-l/2,x,m+l/2,paint);c.drawLine(x,h-m-l/2,x,h-m+l/2,paint);c.drawLine(m-l/2,y,m+l/2,y,paint);c.drawLine(w-m-l/2,y,w-m+l/2,y,paint);
-  }
+  b.setOnClickListener(v->{v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);action.run();});return b;
  }
  /** Spine between the halves: two barrels, with the nameplate and warning stripes between them. */
  private static final class Hinge extends View {

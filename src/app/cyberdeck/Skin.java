@@ -38,7 +38,7 @@ final class Skin {
  boolean pale(){return luminance(casing)>.2;}
  /** Seams, frames and screw rims on the case. */
  int line(){return pale()?tone(casing,-.3f):tone(casing,.14f);}
- /** Faint engraving on the touchpad. */
+ /** Faint engraving on the case. */
  int engraving(){return pale()?tone(casing,-.45f):tone(casing,.28f);}
  private static String css(int c){return String.format("#%06x",c&0xffffff);}
  /** Read by assets/terminal/terminal.js, in this order. */

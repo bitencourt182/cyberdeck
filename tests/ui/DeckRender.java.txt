@@ -31,10 +31,10 @@ public class RenderTest {
   LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,0);root.addView(img,lp);root.addView(deck,new LinearLayout.LayoutParams(-1,0,1));
   int d=3;int[][] sizes={{360,800},{360,880},{360,700},{360,640}};
   for(int[] s:sizes){lp.height=DesktopViewport.height(s[0]*d,s[1]*d,330*d);shot(root,s[0]*d,s[1]*d,"v31-"+s[1]);}
-  find(deck,"Super").performClick();find(deck,"q").performClick();View wheel=((ViewGroup)((ViewGroup)deck.palm.getChildAt(0)).getChildAt(0)).getChildAt(1);touch(wheel,0,60);touch(wheel,1,60);drag(wheel,60,-120);drag(wheel,60,115);find(deck,"Home").performClick();
-  Assert.assertEquals("[[113]falsefalsetrue, b2, s-3, s1, [65360]falsefalsefalse]",log.toString());
+  find(deck,"Super").performClick();find(deck,"q").performClick();find(deck,"Home").performClick();
+  Assert.assertEquals("[[113]falsefalsetrue, [65360]falsefalsefalse]",log.toString());
   Assert.assertNull(find(deck,"Num"));Assert.assertNull(find(deck,"7"));
-  View side=deck.palm.getChildAt(0);Assert.assertEquals(side.getLeft(),deck.palm.getWidth()-side.getRight(),1);
+  Assert.assertNull(find(deck,"Clique esquerdo"));Assert.assertTrue(deck.keyboard.getHeight()>=270*d);Assert.assertTrue(deck.keyboard.getBottom()<=deck.getHeight());
   find(deck,"Super").performClick();shot(root,1080,2400,"v31-super");find(deck,"Super").performClick();find(deck,"123").performClick();Assert.assertNotNull(find(deck,"7"));lp.height=1080;shot(root,1080,2400,"v31-123");
  }
 }

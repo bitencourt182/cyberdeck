@@ -5,6 +5,9 @@ Só versões publicadas. Os números que faltam foram versões de teste, incluí
 ## Cyberdeck
 
 ### Ainda não publicado
+- Em pé, a própria tela virou o touchpad, como já era deitado. O touchpad separado e os botões de clique saíram, e o teclado ficou maior.
+- A roda de rolagem saiu dos dois modos: role com dois dedos na tela. Com ela saiu o clique do meio.
+- Máquina virtual com Omarchy (Hyprland): `tools/guest/setup-omarchy.sh`.
 - Instalador da máquina Linux para Debian 13 com XFCE: `tools/guest/setup-debian.sh`.
 
 ### v0.32 (26/12/2026)

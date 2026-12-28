@@ -34,13 +34,14 @@ Usa o teclado do Android, com uma fileira extra: Esc, Tab, Ctrl-C, Ctrl-D, Ctrl-
 
 A tela é sempre quadrada. Vire o celular para trocar de modo; a conexão continua aberta.
 
-| Ação | Em pé | Deitado |
-|---|---|---|
-| Mover o ponteiro | deslizar no touchpad | deslizar na própria tela |
-| Botão esquerdo | toque no touchpad ou botão da esquerda | toque na tela |
-| Botão direito | botão da direita | toque longo na tela |
-| Rolar | roda entre os botões | dois dedos na tela ou roda à direita |
-| Botão do meio | toque na roda | toque na roda |
+A própria tela é o touchpad, nos dois modos:
+
+| Ação | Gesto na tela |
+|---|---|
+| Mover o ponteiro | deslizar um dedo |
+| Botão esquerdo | toque |
+| Botão direito | toque longo |
+| Rolar | dois dedos para cima ou para baixo |
 
 **Teclado:**
 - Números e símbolos ficam em `123`, e acentos em `´~`. Deitado, os números têm uma fileira própria.

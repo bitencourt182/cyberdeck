@@ -2,7 +2,7 @@
 
 O terminal SSH funciona com qualquer Linux que aceite login por senha. Este guia é para o **desktop remoto**.
 
-Há dois caminhos, ambos para um container LXC sem placa de vídeo e sem tela: **Debian 13 com XFCE**, num comando só, ou **Arch Linux com i3**, passo a passo. Em outra distribuição, use os scripts como referência.
+Para uma máquina virtual com Omarchy, veja [Omarchy com Hyprland](#omarchy-com-hyprland). Os outros dois caminhos são para um container LXC sem placa de vídeo e sem tela: **Debian 13 com XFCE**, num comando só, ou **Arch Linux com i3**, passo a passo. Em outra distribuição, use os scripts como referência.
 
 ## O que a máquina precisa ter
 
@@ -18,7 +18,7 @@ Há dois caminhos, ambos para um container LXC sem placa de vídeo e sem tela: *
 | Rede | Celular e máquina na mesma LAN ou VPN, com as [portas](#portas) liberadas no firewall | Não |
 | Usuário comum com senha | Dono do desktop. O favorito do app usa **este** usuário, não o root | Cria o usuário; a senha é com você (`passwd`) |
 | Tela virtual | Xvfb em `:1`, de 2160×2160, com `xauth`, `xrandr`, `xdpyinfo` e `xprop` | Sim |
-| Ambiente gráfico em X11 | XFCE no Debian, i3 no Arch. Wayland não serve | Sim |
+| Ambiente gráfico em X11 | XFCE no Debian, i3 no Arch. O Omarchy é a exceção: usa Hyprland, em Wayland | Sim |
 | Sunshine | Versão testada: 2026.914.233613, com captura X11 e H.264 por software | Sim |
 | Python 3 | Usado pelo `cyberdeck-pair` e para iniciar a tela | Sim |
 | Auxiliares | `cyberdeck-pair`, `cyberdeck-resolution` e `cyberdeck-abnt2` em `~/.local/bin` do usuário, executáveis. O app procura o primeiro exatamente ali | Sim |
@@ -44,6 +44,20 @@ passwd maria
 O script cria o usuário, instala XFCE, Firefox, som e Sunshine, cria a credencial do painel e só então abre o streaming para a rede. Depois é só criar o favorito no app. Pode ser repetido: fecha os programas abertos no desktop, mas mantém os pareamentos. Mudanças feitas à mão em `sunshine.conf` e em `cyberdeck-desktop` são refeitas.
 
 As seções **Conferir se está tudo certo**, **Portas**, **Teclado ABNT2** e **Manutenção** valem para os dois caminhos; **Antes de começar** e **Instalação** são só do Arch.
+
+## Omarchy com Hyprland
+
+Numa **máquina virtual** com Omarchy 4 (testado no Proxmox: vídeo `virtio`, 6 núcleos, 6 GB de RAM, sem GPU), com a sessão gráfica aberta, como root, na pasta do projeto:
+
+```sh
+CYBERDECK_USER=maria bash tools/guest/setup-omarchy.sh
+```
+
+O app mostra o próprio Hyprland. O script instala o Sunshine, cria a credencial, a saída de som e o mapa de teclado, libera as portas no `ufw` e desliga o bloqueio automático de tela. Pode ser repetido.
+
+- Aqui não há Xvfb nem `cyberdeck-abnt2`: o Sunshine **precisa** de `/dev/uinput`, e o mapa em `~/.config/cyberdeck-stream/teclado.xkb` vale só para o teclado dele.
+- O Sunshine é um serviço do usuário: `systemctl --user status cyberdeck-sunshine`. As demais seções deste guia descrevem os caminhos com X11.
+- O Omarchy criptografa o disco e pede a senha ao ligar. Para religar sem ninguém por perto, use **Setup > Security > Passwordless Login**; quem tiver acesso ao disco da máquina virtual passa a poder lê-lo.
 
 ## Como funciona
 
