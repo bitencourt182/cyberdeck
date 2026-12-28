@@ -15,7 +15,9 @@ App Android para usar uma máquina Linux pelo celular: **terminal SSH** e **desk
 
 No [Obtainium](https://github.com/ImranR98/Obtainium), adicione `https://github.com/bitencourt182/cyberdeck`. Também dá para baixar o APK em [Releases](https://github.com/bitencourt182/cyberdeck/releases/latest).
 
-Fora essa mudança de pacote, atualize sempre **por cima**. Desinstalar apaga favoritos, senhas, pareamento e tema.
+**Da v0.32 para a v0.33** a chave de assinatura mudou: desinstale a v0.32 antes e refaça favoritos, senhas e pareamento.
+
+Fora essas duas mudanças, atualize sempre **por cima**. Desinstalar apaga favoritos, senhas, pareamento e tema.
 
 ## Primeira conexão
 

@@ -4,7 +4,8 @@ Só versões publicadas. Os números que faltam foram versões de teste, incluí
 
 ## Cyberdeck
 
-### Ainda não publicado
+### v0.33 (28/12/2026)
+- **Não instala por cima da v0.32:** a chave de assinatura mudou. Desinstale a anterior e refaça favoritos, senhas e pareamento.
 - Em pé, a própria tela virou o touchpad, como já era deitado. O touchpad separado e os botões de clique saíram, e o teclado ficou maior.
 - A roda de rolagem saiu dos dois modos: role com dois dedos na tela. Com ela saiu o clique do meio.
 - Máquina virtual com Omarchy (Hyprland): `tools/guest/setup-omarchy.sh`.
