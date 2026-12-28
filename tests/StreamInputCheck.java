@@ -49,7 +49,7 @@ public class StreamInputCheck {
   eq("+a0/1 +c0/1 -c0/1 -a0/0 +20/0 -20/0",key('`'));eq("+c0/0 -c0/0 +20/0 -20/0",key('´'));eq("+a0/1 +36/1 -36/1 -a0/0 +20/0 -20/0",key('¨'));
   for(int c:"ªº°§£¢¬".codePoints().toArray())if(key(c).isEmpty()||key(c).contains("t"))throw new AssertionError("sem tecla: "+(char)c);
   // the deck can produce every symbol it shows
-  for(int layer=0;layer<3;layer++)for(boolean sh:new boolean[]{false,true})for(int[] row:CompactAbnt.rows(layer,sh))for(int c:row)
+  for(boolean symbols:new boolean[]{false,true})for(boolean sh:new boolean[]{false,true})for(int[] row:CompactAbnt.full(symbols,sh))for(int c:row)
    if(c>=0&&key(c).isEmpty())throw new AssertionError("tecla do deck sem envio: "+(char)c);
   // chords: single strokes only, never half of a composition
   eq("+a2/2 +7c/2 -7c/2 -a2/0",keys('ç',true,false,false));eq("",keys('á',false,false,true));

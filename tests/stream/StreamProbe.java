@@ -45,8 +45,8 @@ public class StreamProbe {
  }
  static int stream(StreamHost client,Map<String,String> o,List<String> actions)throws Exception{
   int seconds=Integer.parseInt(o.getOrDefault("seconds","10"));Path out=Paths.get(need(o,"out"));
-  int side=Resolution.parse(o.getOrDefault("size","1080"));long begin=System.nanoTime();
-  StreamHost.Launch launch=client.open(side,side,30,StreamNative.launchQuery());
+  String[] wh=o.getOrDefault("size","1080").split("x");int wide=Integer.parseInt(wh[0]),tall=Integer.parseInt(wh[wh.length-1]);long begin=System.nanoTime();
+  StreamHost.Launch launch=client.open(wide,tall,30,StreamNative.launchQuery());
   long[] n=new long[4];int[] size=new int[3];CountDownLatch first=new CountDownLatch(1),over=new CountDownLatch(1);StreamException[] reason=new StreamException[1];
   int[] sound=new int[3];
   try(OutputStream file=new BufferedOutputStream(Files.newOutputStream(out));OutputStream raw=o.containsKey("pcm")?new BufferedOutputStream(Files.newOutputStream(Paths.get(o.get("pcm")))):OutputStream.nullOutputStream()){

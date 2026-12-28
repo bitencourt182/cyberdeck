@@ -4,7 +4,7 @@ import android.app.Activity;
 import android.view.*;
 import android.widget.*;
 
-/** Square remote screen, also the touchpad: above the notebook deck in portrait, between the keyboard halves in landscape. Create and close on the main thread. */
+/** Remote screen, also the touchpad: alone in portrait, to the left of the notebook deck in landscape. Create and close on the main thread. */
 final class StreamView extends ViewGroup implements SurfaceHolder.Callback {
  static final int FPS=30;
  interface Listener {void ended(StreamException reason);}
@@ -27,33 +27,28 @@ final class StreamView extends ViewGroup implements SurfaceHolder.Callback {
    public void keys(int[] symbols,boolean ctrl,boolean shift,boolean superKey){if(showing)session.input.keys(symbols,ctrl,shift,superKey);}
   });
   new ScreenPad(viewport,deck.input);viewport.setContentDescription("Tela da VM. Deslize para mover o ponteiro, toque para clique esquerdo, segure para clique direito, dois dedos para rolar.");
-  addView(deck);addView(deck.left);addView(deck.right);arrange(getResources().getConfiguration());
+  addView(deck);arrange(getResources().getConfiguration());
  }
- /** Rotating only moves views around: the surface, the codec and the connection stay as they are. */
+ /** The owner then replaces this view, with a desktop of the new shape. */
  @Override protected void onConfigurationChanged(android.content.res.Configuration c){super.onConfigurationChanged(c);arrange(c);}
  private void arrange(android.content.res.Configuration c){
-  wide=c.orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE;deck.setSplit(wide);
-  controls(ready);
+  wide=c.orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE;controls(ready);requestLayout();
  }
  /** Hidden controls keep their place, so the surface is not resized when they appear. */
  void controls(boolean on){
-  ready=on;int shown=on?VISIBLE:INVISIBLE;
-  deck.setVisibility(wide?GONE:shown);deck.left.setVisibility(wide?shown:GONE);deck.right.setVisibility(wide?shown:GONE);requestLayout();
+  ready=on;deck.setVisibility(!wide?GONE:on?VISIBLE:INVISIBLE);
  }
  private static void exactly(View v,int w,int h){v.measure(MeasureSpec.makeMeasureSpec(w,MeasureSpec.EXACTLY),MeasureSpec.makeMeasureSpec(h,MeasureSpec.EXACTLY));}
  @Override protected void onMeasure(int widthSpec,int heightSpec){
   int w=MeasureSpec.getSize(widthSpec),h=MeasureSpec.getSize(heightSpec);float d=getResources().getDisplayMetrics().density;setMeasuredDimension(w,h);
-  int side=wide?DesktopViewport.split(w,h,Math.round(d*180)):DesktopViewport.height(w,h,NotebookDeck.wanted(w,d)),half=(w-side)/2;
-  int areaW=wide?side:w,areaH=wide?h:side;
-  DesktopViewport.Bounds b=DesktopViewport.fit(areaW,areaH,imageWidth,imageHeight);
+  int areaW=DesktopViewport.width(w,wide,d);
+  DesktopViewport.Bounds b=DesktopViewport.fit(areaW,h,imageWidth,imageHeight);
   screen.getLayoutParams().width=Math.round(b.width);screen.getLayoutParams().height=Math.round(b.height);
-  exactly(viewport,areaW,areaH);
-  if(wide){exactly(deck.left,half,h);exactly(deck.right,w-side-half,h);}else exactly(deck,w,h-side);
+  exactly(viewport,areaW,h);if(wide)exactly(deck,w-areaW,h);
  }
  @Override protected void onLayout(boolean changed,int l,int t,int r,int b){
   int w=r-l,h=b-t,vw=viewport.getMeasuredWidth(),vh=viewport.getMeasuredHeight();
-  if(!wide){viewport.layout(0,0,vw,vh);deck.layout(0,vh,w,h);return;}
-  int x=deck.left.getMeasuredWidth();deck.left.layout(0,0,x,h);viewport.layout(x,0,x+vw,h);deck.right.layout(x+vw,0,w,h);
+  viewport.layout(0,0,vw,vh);if(wide)deck.layout(vw,0,w,h);
  }
  public void surfaceCreated(SurfaceHolder holder){
   if(closed||session!=null)return;

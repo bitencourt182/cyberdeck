@@ -52,7 +52,7 @@ public class ResolutionUi {
  @Test public void pick()throws Exception{
   MainActivity a=Robolectric.buildActivity(MainActivity.class).setup().get();View root=a.getWindow().getDecorView();
   Favorites f=new Favorites("Cyberdeck","vm","22","user","");a.favs().edit().putString(f.name,f.encode()).commit();Favorites g=new Favorites("Casa","192.0.2.4","22","root","");a.favs().edit().putString(g.name,g.encode()).commit();a.home();idle();shot(root,"v31-inicio");a.form(null);idle();shot(root,"v31-nova");a.credentials(f,false);idle();a.terminal.setEnabled(false);shot(root,"v31-senha");a.choose(f);idle();
-  Assert.assertEquals("Resolução: Padrão · 1080\u00a0×\u00a01080",find(root,"Resolução").getText().toString());shot(root,"v31-favorito");
+  Assert.assertEquals("Resolução: Padrão · 1080",find(root,"Resolução").getText().toString());shot(root,"v31-favorito");
   find(root,"Resolução").performClick();idle();AlertDialog d=ShadowAlertDialog.getLatestAlertDialog();shot(d.getWindow().getDecorView(),"v31-dialogo");
   ShadowAlertDialog s=Shadows.shadowOf(d);Assert.assertEquals(4,d.getListView().getCount());s.clickOnItem(2);idle();Assert.assertEquals(1440,a.resolution(f.name));Assert.assertNotNull(find(root,"Resolução: Mais espaço"));
   find(root,"Resolução").performClick();idle();Shadows.shadowOf(ShadowAlertDialog.getLatestAlertDialog()).clickOnItem(3);idle();

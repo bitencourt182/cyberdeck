@@ -1,7 +1,7 @@
 package app.cyberdeck;
 import android.app.Activity;import android.content.res.Configuration;import android.graphics.*;import android.os.Looper;import android.view.*;import android.widget.*;import java.io.*;import java.time.Duration;import java.util.*;
 import org.junit.*;import org.junit.runner.RunWith;import org.robolectric.*;import org.robolectric.annotation.*;import org.robolectric.util.ReflectionHelpers;
-/** The screen as a touchpad, in both orientations, and the split keyboard. */
+/** The screen as a touchpad, in both orientations, and the keyboard beside it. */
 @RunWith(RobolectricTestRunner.class) @Config(sdk=32,qualifiers="w800dp-h360dp-land-xxhdpi") @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class SplitUi {
  final List<String> log=new ArrayList<>();
@@ -31,10 +31,11 @@ public class SplitUi {
   touch(v,0,300,300);touch(v,3,300,300);wait(900);Assert.assertEquals("[]",take());
   v.performClick();v.performLongClick();Assert.assertEquals("[b1, b4]",take());
  }
- StreamView view(Activity a)throws Exception{
+ StreamView view(Activity a)throws Exception{return view(a,1200,1080);}
+ StreamView view(Activity a,int w,int h)throws Exception{
   java.lang.reflect.Constructor<?> k=StreamHost.Info.class.getDeclaredConstructors()[0];k.setAccessible(true);Object[] args=new Object[k.getParameterCount()];Class<?>[] t=k.getParameterTypes();
   for(int i=0;i<t.length;i++)args[i]=t[i]==int.class?(Object)0:t[i]==boolean.class?(Object)false:t[i]==long.class?(Object)0L:null;
-  return new StreamView(a,new StreamHost.Launch("vm",(StreamHost.Info)k.newInstance(args),"",new byte[16],new byte[16],1080,1080,30),e->{});
+  return new StreamView(a,new StreamHost.Launch("vm",(StreamHost.Info)k.newInstance(args),"",new byte[16],new byte[16],w,h,30),e->{});
  }
  void size(View v,int w,int h){v.measure(View.MeasureSpec.makeMeasureSpec(w,1<<30),View.MeasureSpec.makeMeasureSpec(h,1<<30));v.layout(0,0,w,h);}
  void shot(StreamView v,String name)throws Exception{
@@ -45,32 +46,27 @@ public class SplitUi {
  }
  @Test public void layout()throws Exception{
   Activity a=Robolectric.buildActivity(Activity.class).setup().get();a.setTheme(R.style.DeckTheme);
-  for(Skin s:Skin.ALL){Skin.now=s;StreamView v=view(a);v.status.setVisibility(View.GONE);v.controls(true);find(v.deck.left,"Ctrl").performClick();size(v,2400,1080);shot(v,"v31-largo-"+s.id);}
+  for(Skin s:Skin.ALL){Skin.now=s;StreamView v=view(a);v.status.setVisibility(View.GONE);v.controls(true);find(v.deck,"Ctrl").performClick();size(v,2400,1080);shot(v,"v31-largo-"+s.id);}
   Skin.now=Skin.ALL[0];StreamView v=view(a);v.status.setVisibility(View.GONE);v.controls(true);
   for(int w:new int[]{2400,2310,2160,1920}){
-   size(v,w,1080);Assert.assertEquals(v.screen.getWidth(),v.screen.getHeight());Assert.assertEquals(v.deck.left.getWidth(),v.deck.right.getWidth(),1);
-   Assert.assertEquals(w,v.deck.left.getWidth()+v.viewport.getWidth()+v.deck.right.getWidth());
-   int[] min={9999,9999};Assert.assertTrue(keys(v.deck.left,min)+keys(v.deck.right,min)>50);Assert.assertTrue(w+": "+Arrays.toString(min),min[0]>=28*3&&min[1]>=36*3);
+   size(v,w,1080);Assert.assertEquals(1200f/1080,(float)v.screen.getWidth()/v.screen.getHeight(),.01f);
+   Assert.assertEquals(0,v.viewport.getLeft());Assert.assertEquals(v.viewport.getRight(),v.deck.getLeft());Assert.assertEquals(w,v.deck.getRight());Assert.assertTrue(v.deck.keyboard.getBottom()<=1080);
+   int[] min={9999,9999};Assert.assertTrue(keys(v.deck,min)>50);Assert.assertTrue(w+": "+Arrays.toString(min),min[0]>=33*3&&min[1]>=36*3);
    System.out.println("largura "+w/3+"dp: tela "+v.screen.getWidth()/3+"dp, menor tecla "+min[0]/3+"x"+min[1]/3+"dp");
   }
   size(v,1920,960);shot(v,"v31-largo-curto");
  }
- @Test public void typing(){
-  Activity a=Robolectric.buildActivity(Activity.class).setup().get();NotebookDeck d=new NotebookDeck(a,input);d.setSplit(true);
-  press(d.left,"q");press(d.right,"ç");press(d.right,"7");press(d.right,".");press(d.left,"Ctrl");press(d.right,"Enter");
-  press(d.left,"Shift");press(d.right,"P");press(d.left,"Shift");press(d.left,"!");press(d.left,"Shift");press(d.right,"<");press(d.right,"Backspace");
-  press(d.left,"123");Assert.assertNotNull(find(d.right,"0"));Assert.assertNotNull(find(d.left,"["));press(d.left,"ABC");press(d.left,"Super");press(d.right,"Espaço");
-  Assert.assertEquals("[[113], [231], [55], [46], [65293]C, [80], [33], [60], [65288], [32]W]",take());
-  // every letter exists exactly once across the halves
-  for(char c='a';c<='z';c++)Assert.assertTrue(""+c,(find(d.left,""+c)==null)!=(find(d.right,""+c)==null));
+ @Test public void uprightIsAllScreen()throws Exception{
+  RuntimeEnvironment.setQualifiers("w360dp-h800dp-port-xxhdpi");Activity a=Robolectric.buildActivity(Activity.class).setup().get();
+  StreamView v=view(a,1080,2400);v.status.setVisibility(View.GONE);v.controls(true);size(v,1080,2400);Assert.assertEquals(View.GONE,v.deck.getVisibility());
+  Assert.assertEquals(1080,v.screen.getWidth());Assert.assertEquals(2400,v.screen.getHeight());shot(v,"v31-retrato");
  }
  @Test public void rotationKeepsTheSessionViews()throws Exception{
   Activity a=Robolectric.buildActivity(Activity.class).setup().get();StreamView v=view(a);v.status.setVisibility(View.GONE);v.controls(true);size(v,2400,1080);
-  SurfaceView before=v.screen;int was=before.getWidth();find(v.deck.left,"Super").performClick();Assert.assertTrue(v.viewport.isClickable());
+  find(v.deck,"Super").performClick();Assert.assertTrue(v.viewport.isClickable());
   Configuration c=new Configuration(a.getResources().getConfiguration());c.orientation=Configuration.ORIENTATION_PORTRAIT;v.dispatchConfigurationChanged(c);size(v,1080,2400);
-  Assert.assertSame(before,v.viewport.getChildAt(0));Assert.assertEquals(was,before.getWidth());Assert.assertEquals(View.VISIBLE,v.deck.getVisibility());Assert.assertEquals(View.GONE,v.deck.left.getVisibility());
-  Assert.assertTrue(v.deck.superKey);Assert.assertNotNull(find(v.deck.keyboard,"q"));Assert.assertTrue(v.viewport.isClickable()&&v.viewport.isLongClickable());shot(v,"v31-retrato");
-  c.orientation=Configuration.ORIENTATION_LANDSCAPE;v.dispatchConfigurationChanged(c);size(v,2400,1080);Assert.assertEquals(View.VISIBLE,v.deck.right.getVisibility());Assert.assertTrue(v.viewport.isLongClickable());
-  v.controls(false);Assert.assertEquals(View.INVISIBLE,v.deck.right.getVisibility());
+  Assert.assertEquals(View.GONE,v.deck.getVisibility());Assert.assertEquals(1080,v.viewport.getWidth());Assert.assertEquals(2400,v.viewport.getHeight());Assert.assertTrue(v.viewport.isLongClickable());
+  c.orientation=Configuration.ORIENTATION_LANDSCAPE;v.dispatchConfigurationChanged(c);size(v,2400,1080);Assert.assertEquals(v.viewport.getRight(),v.deck.getLeft());
+  v.controls(false);Assert.assertEquals(View.INVISIBLE,v.deck.getVisibility());
  }
 }

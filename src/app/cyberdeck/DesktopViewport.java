@@ -2,18 +2,13 @@ package app.cyberdeck;
 
 final class DesktopViewport {
  private DesktopViewport(){}
- static int height(int width,int available,int desiredControls){
-  if(width<=0||available<=0)return 0;
-  int reserve=Math.min(desiredControls,available-available/3);
-  return Math.min(width,available-reserve);
- }
- /** Side of the square between two keyboard halves, each at least {@code half} wide when there is room. */
- static int split(int width,int height,int half){
-  if(width<=0||height<=0)return 0;
-  return Math.min(height,Math.max(width-2*half,width/3));
+ /** Width of the remote screen: all of it upright; beside the keyboard, half, or less when ten columns of keys need more. */
+ static int width(int window,boolean wide,float density){
+  if(!wide||window<=0)return Math.max(0,window);
+  return window-Math.max(window/2,Math.min(Math.round(400*density),window*3/5));
  }
  static Bounds fit(int w,int h,int imageWidth,int imageHeight){
-  float ratio=(float)Math.min(w,h)/Math.max(imageWidth,imageHeight);
+  float ratio=Math.min((float)w/imageWidth,(float)h/imageHeight);
   float width=imageWidth*ratio,height=imageHeight*ratio;
   return new Bounds((w-width)/2,(h-height)/2,width,height);
  }

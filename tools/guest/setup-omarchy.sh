@@ -20,15 +20,14 @@ u mkdir -p "$B" "$C" "$H/.config/hypr" "$H/.config/systemd/user" "$H/.config/pip
 install -o "$U" -g "$G" -m 755 "$src/cyberdeck-pair" "$B/"
 cat > "$B/cyberdeck-resolution" <<'X'
 #!/bin/bash
-# Square size for the Hyprland screen. Usage: cyberdeck-resolution [SIDE]
+# Size of the Hyprland screen. Usage: cyberdeck-resolution [WIDTH [HEIGHT]]
 # Sunshine runs it before each launch with SUNSHINE_CLIENT_WIDTH/HEIGHT.
 set -euo pipefail
-n=${1:-${SUNSHINE_CLIENT_WIDTH:-}}
-[[ -n ${1:-} ]] || [[ $n == "${SUNSHINE_CLIENT_HEIGHT:-}" ]] || { echo 'Só resoluções quadradas; mantendo a atual.'; exit 0; }
-[[ $n =~ ^[1-9][0-9]{2,3}$ ]] && ((n >= 480 && n <= 2160 && n % 8 == 0)) || { echo 'Resolução fora do limite.' >&2; exit 1; }
-echo "$n" > "$HOME/.local/state/cyberdeck/size" # hypr/cyberdeck.lua reads it on every reload
+w=${1:-${SUNSHINE_CLIENT_WIDTH:-}}; h=${2:-${1:-${SUNSHINE_CLIENT_HEIGHT:-}}}
+[[ $w =~ ^[1-9][0-9]{2,3}$ && $h =~ ^[1-9][0-9]{2,3}$ ]] && ((w >= 320 && w <= 3440 && h >= 320 && h <= 3440 && w * h <= 2160 * 2160 && w % 8 == 0 && h % 8 == 0)) || { echo 'Resolução fora do limite.' >&2; exit 1; }
+echo "${w}x$h" > "$HOME/.local/state/cyberdeck/size" # hypr/cyberdeck.lua reads it on every reload
 hyprctl reload >/dev/null
-for i in {1..30}; do hyprctl -j monitors | python3 -c 'import json,sys; m=json.load(sys.stdin)[0]; sys.exit((m["width"],m["height"])!=(int(sys.argv[1]),)*2)' "$n" && exit 0; sleep .1; done
+for i in {1..30}; do hyprctl -j monitors | python3 -c 'import json,sys; m=json.load(sys.stdin)[0]; sys.exit((m["width"],m["height"])!=(int(sys.argv[1]),int(sys.argv[2])))' "$w" "$h" && exit 0; sleep .1; done
 echo 'A tela não aceitou a resolução.' >&2; exit 1
 X
 chmod 755 "$B/cyberdeck-resolution"
@@ -57,9 +56,10 @@ cat > "$H/.config/hypr/cyberdeck.lua" <<'X'
 -- Managed by Cyberdeck (tools/guest/setup-omarchy.sh).
 local home = os.getenv("HOME")
 local f = io.open(home .. "/.local/state/cyberdeck/size")
-local n = f and f:read("n") or 1080
+local size = f and f:read("l") or "1080x1080"
 if f then f:close() end
-hl.monitor({ output = "", mode = n .. "x" .. n .. "@60", position = "auto", scale = 1 })
+if not size:find("x") then size = size .. "x" .. size end -- written by an older version
+hl.monitor({ output = "", mode = size .. "@60", position = "auto", scale = 1 })
 hl.device({ name = "libvirtualhid-keyboard", kb_file = home .. "/.config/cyberdeck-stream/teclado.xkb" })
 X
 L=$H/.config/hypr/monitors.lua

@@ -88,7 +88,7 @@ public class MainActivity extends Activity {
   active=false;connecting=false;onHome=false;getWindow().getDecorView().setSystemUiVisibility(0);page();backButton();header(f.name);tagged(f.user+"@"+f.host);
   if(notice!=null)label(notice,15,ERROR);
   Button ssh=as(Plate.SOLID,button("Terminal SSH")),desktop=as(Plate.SOLID,button("Desktop · Streaming (beta)")),edit=as(Plate.NAV,button("Editar conexão")),remove=as(Plate.DANGER,button("Excluir conexão"));
-  Button size=as(Plate.NAV,button("Resolução: "+Resolution.label(resolution(f.name)).replace(" × ","\u00a0×\u00a0")));
+  Button size=as(Plate.NAV,button("Resolução: "+Resolution.label(resolution(f.name))));
   layout.addView(ssh);layout.addView(desktop);ornament(Motif.CHECKER,Skin.tone(Skin.now.accent,-.45f),8);layout.addView(size);layout.addView(edit);size.setOnClickListener(v->pickResolution(f));
   if(passwords.has(f.name)){Button forget=as(Plate.LINE,button("Esquecer senhas salvas"));layout.addView(forget);forget.setOnClickListener(v->{passwords.forget(f.name);choose(f);});}
   if(streams.paired(f.host)){Button unpair=as(Plate.LINE,button("Esquecer pareamento do streaming"));layout.addView(unpair);unpair.setOnClickListener(v->{streams.forget(f.host);choose(f);});}
@@ -112,7 +112,7 @@ public class MainActivity extends Activity {
  void customResolution(Favorites f){
   EditText side=new EditText(this);side.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);side.setSingleLine(true);side.setText(String.valueOf(resolution(f.name)));side.selectAll();
   LinearLayout box=new LinearLayout(this);box.setPadding(dp(22),dp(4),dp(22),0);box.addView(side,new LinearLayout.LayoutParams(-1,-2));
-  AlertDialog d=new AlertDialog.Builder(this).setTitle("Tamanho do lado").setMessage("A tela é sempre quadrada. Use um número entre "+Resolution.MIN+" e "+Resolution.MAX+". Quanto maior, menores as letras.").setView(box).setPositiveButton("Usar",null).setNegativeButton("Cancelar",null).show();
+  AlertDialog d=new AlertDialog.Builder(this).setTitle("Resolução do lado menor").setMessage("O outro lado acompanha o formato do celular. Use um número entre "+Resolution.MIN+" e "+Resolution.MAX+". Quanto maior, menores as letras.").setView(box).setPositiveButton("Usar",null).setNegativeButton("Cancelar",null).show();
   d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{try{int n=Resolution.parse(side.getText().toString());d.dismiss();setResolution(f,n);}catch(IllegalArgumentException e){side.setError(e.getMessage());}});
  }
  void dropUnusedPairing(String host){
@@ -180,14 +180,16 @@ public class MainActivity extends Activity {
   boolean paired;try{paired=streams.pin(f.host)!=null;}catch(IllegalStateException e){choose(f,"Pareamento salvo ilegível. Use “Esquecer pareamento do streaming” e tente de novo.");return;}
   if(!paired){credentials(f,true);if(!f.pin.isEmpty()&&password.length()>0)start();return;}
   chosen=f;toStream=true;onHome=false;page();backButton();header("Desktop");tagged(f.name);ornament(Motif.LOADING,Skin.now.accent,18);
-  status=text("Conectando…",15,Skin.now.light);layout.addView(status);
+  status=text("Conectando…",15,Skin.now.light);layout.addView(status);openDesktop(f);
+ }
+ private void openDesktop(Favorites f){
   connecting=true;int token=++generation;
   new Thread(()->{
    try{
     final StreamHost.Launch launch=openStream(f,token);
     runOnUiThread(()->{if(token==generation)showStream(f,launch);});
    }catch(Exception|LinkageError e){runOnUiThread(()->{
-    if(token!=generation)return;connecting=false;
+    if(token!=generation)return;connecting=active=false;stream=null;upright();
     if(e instanceof StreamException&&((StreamException)e).notPaired){credentials(f,true);status.setText("A VM não reconhece mais este celular. Conecte por SSH para parear de novo.");}
     else choose(f,e instanceof StreamException?describe((StreamException)e):e instanceof LinkageError?NO_NATIVE:"Não foi possível abrir o streaming.");
    });}
@@ -202,17 +204,39 @@ public class MainActivity extends Activity {
  }
  StreamHost.Launch openStream(Favorites f,int token)throws Exception{
   runOnUiThread(()->{if(token==generation)status.setText("Abrindo a tela da VM…");});
-  return connectHost(f,streams.pin(f.host),token).open(resolution(f.name),resolution(f.name),StreamView.FPS,StreamNative.launchQuery());
+  int[] size=shape(resolution(f.name));
+  return connectHost(f,streams.pin(f.host),token).open(size[0],size[1],StreamView.FPS,StreamNative.launchQuery());
  }
+ boolean wide(){return getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE;}
+ /** Desktop size that fills the screen area of the way the phone is held now. */
+ int[] shape(int side){
+  android.graphics.Point p=new android.graphics.Point();getWindowManager().getDefaultDisplay().getRealSize(p);int small=Math.min(p.x,p.y),large=Math.max(p.x,p.y);
+  WindowInsets in=android.os.Build.VERSION.SDK_INT>=28?getWindow().getDecorView().getRootWindowInsets():null;DisplayCutout notch=in==null?null:in.getDisplayCutout();
+  if(notch!=null)large-=notch.getSafeInsetTop()+notch.getSafeInsetBottom()+notch.getSafeInsetLeft()+notch.getSafeInsetRight();
+  boolean w=openedWide=wide();
+  return Resolution.shape(side,DesktopViewport.width(w?large:small,w,getResources().getDisplayMetrics().density),w?small:large,small);
+ }
+ volatile boolean openedWide;
+ /** The host only takes a new size on a fresh launch. Programs stay open; the last picture stays until the new one. */
+ void turned(){
+  ++generation;stream.close();stream.status.setText("Ajustando a tela…");stream.status.setVisibility(View.VISIBLE);
+  final StreamHost pending=streamHost;streamHost=null;if(pending!=null)new Thread(pending::close,"cyberdeck-stream-cancel").start();
+  openDesktop(chosen);
+ }
+ @Override public void onConfigurationChanged(android.content.res.Configuration c){super.onConfigurationChanged(c);if(stream!=null&&openedWide!=wide())turned();}
  private StreamHost connectHost(Favorites f,java.security.cert.X509Certificate pin,int token)throws Exception{
   StreamHost h=new StreamHost(f.host,StreamHost.HTTP,StreamHost.HTTPS,streams.identity(),pin);
   streamHost=h;if(token!=generation)h.close();return h;
  }
  void showStream(Favorites f,StreamHost.Launch launch){
-  active=true;connecting=false;if(password!=null)password.setText("");
+  boolean first=stream==null;active=true;connecting=false;if(password!=null)password.setText("");
   stream=new StreamView(this,launch,reason->{disconnect();choose(f,describe(reason));});
   setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
   setContentView(stream);immersive();
+  setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR); // the keyboard is only there sideways, so ignore the rotation lock
+  if(openedWide!=wide()){turned();return;} // turned while connecting
+  if(!first)return;
+  if(!openedWide)Toast.makeText(this,"Vire o celular para usar o teclado.",Toast.LENGTH_SHORT).show();
   if(volume()==0)Toast.makeText(this,"O volume de mídia do celular está no zero.",Toast.LENGTH_LONG).show();
  }
  void immersive(){getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY|View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);}
@@ -254,8 +278,9 @@ public class MainActivity extends Activity {
  }
  SharedPreferences favs(){return getSharedPreferences("favorites-v1",MODE_PRIVATE);}
  void openFavorite(String name){try{choose(Favorites.decode(favs().getString(name,"")));}catch(IllegalArgumentException e){new AlertDialog.Builder(this).setMessage("Favorito inválido.").setPositiveButton("Excluir",(a,b)->{passwords.forget(name);favs().edit().remove(name).apply();home();}).setNegativeButton("Voltar",null).show();}}
+ private void upright(){setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);}
  void disconnect(){++generation;
-  if(stream!=null){stream.close();lastSound=stream.sound(volume());stream=null;}
+  if(stream!=null){stream.close();lastSound=stream.sound(volume());stream=null;upright();}
   final StreamHost pending=streamHost;streamHost=null;if(pending!=null)new Thread(pending::close,"cyberdeck-stream-cancel").start();
   if(session!=null){session.close();session=null;}}
  @Override public void onBackPressed(){if(active){new AlertDialog.Builder(this).setMessage("Encerrar esta conexão?").setNegativeButton("Continuar",null).setPositiveButton("Encerrar",(d,w)->{disconnect();home();}).show();}else if(!onHome){disconnect();home();}else super.onBackPressed();}

@@ -10,13 +10,13 @@ install -d -o usuario -g usuario -m 700 "$C" "$H/.local/bin"
 
 cat > "$H/.local/bin/cyberdeck-desktop" <<'E'
 #!/bin/bash
-# Headless square X display (1080 at boot, up to 2160) plus i3. Run by cyberdeck-desktop.service.
+# Headless X display (1080x1080 at boot, up to 3440 either way) plus i3. Run by cyberdeck-desktop.service.
 set -euo pipefail
 umask 077
 export DISPLAY=:1 XAUTHORITY="$HOME/.Xauthority"
 rm -f -- "$XAUTHORITY"; : > "$XAUTHORITY"
 python -c 'import secrets; print("add :1 MIT-MAGIC-COOKIE-1 " + secrets.token_hex(16))' | xauth -q -f "$XAUTHORITY"
-"$HOME/.local/opt/sunshine-ct129/xvfb/usr/bin/Xvfb" :1 -screen 0 2160x2160x24 -noreset -nolisten tcp -auth "$XAUTHORITY" &
+"$HOME/.local/opt/sunshine-ct129/xvfb/usr/bin/Xvfb" :1 -screen 0 3440x3440x24 -noreset -nolisten tcp -auth "$XAUTHORITY" &
 x=$!
 trap 'kill "$x" 2>/dev/null || :' EXIT
 for i in {1..50}; do xdpyinfo >/dev/null 2>&1 && break; kill -0 "$x"; sleep .1; done

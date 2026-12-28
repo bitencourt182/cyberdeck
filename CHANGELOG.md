@@ -4,6 +4,12 @@ Só versões publicadas. Os números que faltam foram versões de teste, incluí
 
 ## Cyberdeck
 
+### v0.37 (28/12/2026)
+- Em pé, a tela da VM ocupa o celular inteiro, sem teclado. As letras continuam do mesmo tamanho.
+- Deitado, a tela fica à esquerda e o teclado inteiro à direita, com as teclas quadradas na ordem do ABNT2.
+- Ao virar o celular, a VM muda de resolução: o vídeo pausa por um instante e os programas continuam abertos. A rotação funciona mesmo com a trava do Android ligada.
+- **Atualize a máquina:** rode de novo o script de instalação dela em `tools/guest`. Sem isso, a imagem continua quadrada, com faixas pretas.
+
 ### v0.36 (28/12/2026)
 - Teclado em pé menos apertado: dez teclas por fileira, maiores, e espaço entre as fileiras que também aceita o toque.
 - `´` e `~` foram para a fileira do Esc; `'`, `;`, Home e End, para `#+=`.

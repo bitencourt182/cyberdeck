@@ -34,7 +34,7 @@ Usa o teclado do Android, com uma fileira extra: Esc, Tab, Ctrl-C, Ctrl-D, Ctrl-
 
 ## Desktop remoto
 
-A tela é sempre quadrada. Vire o celular para trocar de modo; a conexão continua aberta.
+Em pé, a tela da VM ocupa o celular inteiro. Deitado, ela fica à esquerda, com o teclado à direita. Ao virar o celular, a resolução muda e o vídeo pausa por um instante; os programas continuam abertos. A rotação funciona mesmo com a trava do Android ligada.
 
 A própria tela é o touchpad, nos dois modos:
 
@@ -46,12 +46,11 @@ A própria tela é o touchpad, nos dois modos:
 | Rolar | dois dedos para cima ou para baixo |
 
 **Teclado:**
-- Em pé, segue a ordem do ABNT2, com números e acentos à vista. Toque no acento e depois na letra: `~` e `a` dão `ã`; `Shift` e `6` dão o trema. Os outros símbolos, Home e End ficam em `#+=`.
-- Deitado, os números têm uma fileira própria, os símbolos ficam em `123` e os acentos em `´~`.
+- Aparece com o celular deitado e segue a ordem do ABNT2, com números e acentos à vista. Toque no acento e depois na letra: `~` e `a` dão `ã`; `Shift` e `6` dão o trema. Os outros símbolos, Home e End ficam em `#+=`.
 - `Shift`, `Ctrl` e `Super` valem para a próxima tecla. Exemplo: `Super` e depois `Enter`.
 - Segurar `Super` envia a tecla sozinha.
 
-**Resolução:** cada favorito tem a sua: 720, 1080 (padrão), 1440 ou um valor de 480 a 2160. Quanto maior, menores as letras. Vale na próxima conexão e não fecha os programas abertos.
+**Resolução:** cada favorito tem a sua, medida no lado menor do celular: 720, 1080 (padrão), 1440 ou um valor de 480 a 2160. O outro lado acompanha o formato da tela. Quanto maior, menores as letras. Vale na próxima conexão e não fecha os programas abertos.
 
 **Som:** sai pelo volume de mídia do Android.
 
@@ -93,7 +92,7 @@ O que a frase do som significa:
 - Não dá para arrastar segurando o botão esquerdo, então selecionar texto e mover janelas depende do teclado.
 - O login SSH é só por senha.
 - Vídeo em H.264 a 30 quadros por segundo.
-- O terminal SSH não tem o teclado dividido do modo horizontal.
+- O terminal SSH não tem o teclado próprio do desktop.
 
 ## Documentação
 

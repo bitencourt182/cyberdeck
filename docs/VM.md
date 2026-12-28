@@ -131,7 +131,7 @@ Entre por SSH **com o usuário do favorito** (não por `su`) e rode:
 | `ls -l ~/.local/bin/cyberdeck-{pair,resolution,abnt2}` | Os três arquivos, com permissão de execução (`x`) |
 | `ls -l ~/.config/cyberdeck-stream/admin.json` | O arquivo existe |
 | `ss -Hltn \| grep -E '47984\|47989'` | As duas portas em `0.0.0.0`. Se aparecer `127.0.0.1`, o Sunshine ainda não foi aberto para a rede |
-| `DISPLAY=:1 xrandr \| head -1` | `current` com largura e altura iguais, como `1080 x 1080` |
+| `DISPLAY=:1 xrandr \| head -1` | `current` com `1080 x 1080` antes da primeira conexão; depois, o tamanho muda conforme o celular |
 | `DISPLAY=:1 xmodmap -pke \| grep 'keycode 191 '` | Uma linha com `ccedilla` |
 | `pactl get-default-sink` | `cyberdeck` |
 | `locale \| grep LANG=` | Um idioma terminado em `UTF-8` |
